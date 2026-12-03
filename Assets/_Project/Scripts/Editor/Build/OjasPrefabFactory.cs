@@ -20,7 +20,7 @@ namespace Ojas.EditorTools.Build
     /// </summary>
     public static class OjasPrefabFactory
     {
-        public const int Ground = 8, PlayerLayer = 9, Enemy = 10, Hazard = 11, Breakable = 12;
+        public const int Ground = 8, PlayerLayer = 9, Enemy = 10, Hazard = 11, Breakable = 12, CameraBounds = 13;
         public const string Art = "Assets/_Project/Art/Sprites/Generated/";
         public const string Mats = "Assets/_Project/Art/Materials/";
         public const string VfxDir = "Assets/_Project/Art/VFX/";
@@ -49,6 +49,7 @@ namespace Ojas.EditorTools.Build
             TrapPrefabs();
             EnemyPrefabs();
             FeaturePrefabs();
+            UpgradeDiya();
             UpgradeOjas();
             AssetDatabase.SaveAssets();
             Debug.Log("[OjasPrefabFactory] Prefabs built.");
@@ -69,6 +70,11 @@ namespace Ojas.EditorTools.Build
                 Physics2D.IgnoreLayerCollision(Enemy, i, i != Ground && i != Breakable);
                 Physics2D.IgnoreLayerCollision(Hazard, i, i != PlayerLayer);
             }
+            // CameraBounds: only the camera confiner's shape lives here; it touches nothing.
+            layers.GetArrayElementAtIndex(CameraBounds).stringValue = "CameraBounds";
+            tm.ApplyModifiedPropertiesWithoutUndo();
+            for (int i = 0; i < 32; i++) Physics2D.IgnoreLayerCollision(CameraBounds, i, true);
+
             var physics = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset");
             if (physics.Length > 0) EditorUtility.SetDirty(physics[0]);
         }
@@ -85,6 +91,7 @@ namespace Ojas.EditorTools.Build
             MakeMat("VFX_Spark", unlit, Tex("VFX/VFX_Spark"));
             MakeMat("VFX_Slash", unlit, Tex("VFX/VFX_Slash"));
             MakeMat("VFX_Glow", unlit, Tex("Features/Glow_Soft"));
+            MakeMat("VFX_GlowAdd", Shader.Find("OJAS/Sprite Additive"), Tex("Features/Glow_Soft"));
         }
 
         static void MakeMat(string name, Shader shader, Texture tex)
@@ -459,17 +466,22 @@ namespace Ojas.EditorTools.Build
             // Rahu's eyes (placed on the sky layer by the level builder).
             {
                 var go = Root("RahuEyes", 0);
-                var eyes = new Object[2]; var pupils = new Object[2]; var pupilR = new Object[2];
+                // Behind every background layer: sky -100 < glow -98 < eye -97 < pupil -96 < cloud wisps -94 < far -90.
+                var eyes = new Object[2]; var pupils = new Object[2]; var pupilR = new Object[2]; var glows = new Object[2];
                 for (int i = 0; i < 2; i++)
                 {
-                    var e = Sprite(go.transform, "Eye_" + i, "Features/Rahu_Eye", new Vector3(i == 0 ? -5f : 5f, 0f, 0f), -94, SpriteUnlit);
+                    var e = Sprite(go.transform, "Eye_" + i, "Features/Rahu_Eye", new Vector3(i == 0 ? -5f : 5f, 0f, 0f), -97, SpriteUnlit);
                     e.flipX = i == 1;
-                    var p = Sprite(e.transform, "Pupil", "Features/Rahu_Pupil", Vector3.zero, -93, SpriteUnlit);
-                    e.enabled = false; p.enabled = false; // hidden until a moment plays
-                    eyes[i] = e; pupils[i] = p.transform; pupilR[i] = p;
+                    var g = Sprite(e.transform, "Glow", "Features/Rahu_EyeGlow", Vector3.zero, -98, Mat("VFX_GlowAdd"));
+                    g.transform.localScale = new Vector3(1.5f, 1.9f, 1f);
+                    g.color = new Color(1f, 0.28f, 0.12f, 0f);
+                    var p = Sprite(e.transform, "Pupil", "Features/Rahu_Pupil", Vector3.zero, -96, SpriteUnlit);
+                    p.transform.localScale = new Vector3(0.9f, 0.68f, 1f); // slit stays inside the lids
+                    e.enabled = false; p.enabled = false; g.enabled = false; // hidden until a moment plays
+                    eyes[i] = e; pupils[i] = p.transform; pupilR[i] = p; glows[i] = g;
                 }
                 var r = go.AddComponent<RahuEyes>();
-                SetArr(r, "eyes", eyes); SetArr(r, "pupils", pupils); SetArr(r, "pupilRenderers", pupilR);
+                SetArr(r, "eyes", eyes); SetArr(r, "pupils", pupils); SetArr(r, "pupilRenderers", pupilR); SetArr(r, "glowRenderers", glows);
                 Save(go, Prefabs + "World/RahuEyes.prefab");
             }
             // Rahu's hand (chase). Root = palm centre; the kill box covers palm and fingers, a little smaller than the art.
@@ -488,6 +500,77 @@ namespace Ojas.EditorTools.Build
                 SetArr(h, "renderers", new Object[] { art, dark }); Set(h, "smoke", smoke); Set(h, "burnVfx", Vfx("VFX_RahuBurn"));
                 Save(go, Prefabs + "World/RahuHand.prefab");
             }
+        }
+
+        // ------------------------------------------------------------------ Diya
+        /// <summary>
+        /// Diya v2: about twice the old size. A clay lamp on a small stone stand, pivot on the ground, a brighter
+        /// flame with an additive halo. Values are absolute, so re-running never compounds them.
+        /// </summary>
+        static void UpgradeDiya()
+        {
+            string path = Prefabs + "World/Diya.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Transform stand = root.transform.Find("Stand");
+                if (stand == null) stand = Sprite(root.transform, "Stand", "World/Diya_Stand", Vector3.zero, 2, WorldUnlit).transform;
+                stand.SetSiblingIndex(0);
+
+                var lamp = root.transform.Find("Lamp").GetComponent<SpriteRenderer>();
+                lamp.sprite = LoadSprite("World/Diya_Clay");
+                lamp.sortingOrder = 3;
+                lamp.transform.localPosition = new Vector3(0f, 1.66f, 0f);
+                lamp.transform.localScale = Vector3.one;
+
+                Vector3 wick = new Vector3(0.95f, 1.98f, 0f);
+                var flameT = root.transform.Find("Flame");
+                flameT.localPosition = wick;
+                var flame = flameT.GetComponent<ParticleSystem>();
+                var main = flame.main;
+                main.startSize = new ParticleSystem.MinMaxCurve(0.32f, 0.5f);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.3f);
+                main.gravityModifier = -0.25f;
+                main.maxParticles = 14;
+                var em = flame.emission; em.rateOverTime = 26f;
+                var sh = flame.shape; sh.radius = 0.06f;
+                flame.GetComponent<ParticleSystemRenderer>().sortingOrder = 5;
+
+                // Halo: a soft pulsing glow around the flame (child, so the Diya starts/stops it with the flame).
+                Transform halo = flameT.Find("Halo");
+                if (halo == null) halo = Child(flameT, "Halo", Vector3.zero).transform;
+                Particles(halo.gameObject, new Burst { mat = "VFX_GlowAdd", life = V(1.2f, 1.6f), speed = V(0f, 0f), size = V(2.2f, 2.8f), a = new Color(1f, 0.7f, 0.3f, 0.35f), b = new Color(1f, 0.6f, 0.25f, 0.3f), radius = 0.01f }, true, 1.6f);
+                var hm = halo.GetComponent<ParticleSystem>().main; hm.maxParticles = 3; hm.playOnAwake = false; hm.simulationSpace = ParticleSystemSimulationSpace.Local;
+                halo.GetComponent<ParticleSystemRenderer>().sortingOrder = 1;
+
+                var lightT = root.transform.Find("FlameLight");
+                lightT.localPosition = wick + new Vector3(0f, 0.2f, 0f);
+                var light = lightT.GetComponent<Light2D>();
+                light.intensity = 1.4f;
+                light.pointLightOuterRadius = 3.5f;
+                light.pointLightInnerRadius = 0.4f;
+
+                root.transform.Find("SpawnPoint").localPosition = new Vector3(1.4f, 0.55f, 0f);
+                var box = root.GetComponent<BoxCollider2D>();
+                box.size = new Vector2(1.8f, 2.6f);
+                box.offset = new Vector2(0f, 1.3f);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+
+            // Great Diya: the same lamp, 1.6x bigger again (its own light values stay as overrides).
+            string greatPath = Prefabs + "World/GreatDiya.prefab";
+            GameObject great = PrefabUtility.LoadPrefabContents(greatPath);
+            try
+            {
+                great.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+                var gl = great.transform.Find("FlameLight").GetComponent<Light2D>();
+                gl.intensity = 1.8f;
+                gl.pointLightOuterRadius = 6f;
+                PrefabUtility.SaveAsPrefabAsset(great, greatPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(great); }
         }
 
         // ------------------------------------------------------------------ Ojas

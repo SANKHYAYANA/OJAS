@@ -23,7 +23,8 @@ half3 OjasApplyColorRestore(half3 color, float2 positionWS)
         if (i >= count) break;
         float4 c = _OjasRestoreCircles[i];
         float d = distance(positionWS, c.xy);
-        amount = max(amount, saturate((c.z - d) * invEdge));
+        // Smoothstep over a wide band: no visible line between colour and grey.
+        amount = max(amount, smoothstep(0.0, 1.0, saturate((c.z - d) * invEdge)));
     }
     return lerp(gray.xxx, color, (half)amount);
 }

@@ -18,11 +18,14 @@ namespace Ojas.World.Visual
         [Tooltip("Each eye's pupil (moves toward Ojas).")]
         [SerializeField] private Transform[] pupils = System.Array.Empty<Transform>();
         [SerializeField] private SpriteRenderer[] pupilRenderers = System.Array.Empty<SpriteRenderer>();
+        [Tooltip("Additive outer glows (children of the eyes, so they open with the lids).")]
+        [SerializeField] private SpriteRenderer[] glowRenderers = System.Array.Empty<SpriteRenderer>();
+        [SerializeField, Range(0f, 1f)] private float glowAlpha = 0.55f;
         [SerializeField, Min(0.1f)] private float openTime = 1.5f;
         [SerializeField, Min(0.1f)] private float watchTime = 2f;
         [SerializeField, Min(0.1f)] private float closeTime = 1.5f;
         [Tooltip("Dim on purpose: they must never compete with real hazards.")]
-        [SerializeField, Range(0f, 1f)] private float maxAlpha = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float maxAlpha = 0.6f;
         [SerializeField, Min(0f)] private float pupilTravel = 0.18f;
 
         private Phase phase;
@@ -98,9 +101,18 @@ namespace Ojas.World.Visual
                 SpriteRenderer p = pupilRenderers[i];
                 if (p == null) continue;
                 Color col = p.color;
-                col.a = alpha;
+                col.a = Mathf.Clamp01(maxAlpha * 1.6f * alpha); // as faint as the eyes, a little darker
                 p.color = col;
                 p.enabled = alpha > 0.001f;
+            }
+            for (int i = 0; i < glowRenderers.Length; i++)
+            {
+                SpriteRenderer g = glowRenderers[i];
+                if (g == null) continue;
+                Color col = g.color;
+                col.a = glowAlpha * alpha;
+                g.color = col;
+                g.enabled = alpha > 0.001f;
             }
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -321,23 +322,134 @@ namespace Ojas.EditorTools.Art
             star.Polygon(new[] { V(16, 31), V(18.5f, 18.5f), V(31, 16), V(18.5f, 13.5f), V(16, 1), V(13.5f, 13.5f), V(1, 16), V(13.5f, 18.5f) }, White);
             Save(star, "Features/Star", SpriteSettings.Make(64, Center, false, default, false, 32, true));
 
-            // Rahu's eye (almond, red) and pupil (dark slit). Low PPU: huge in the sky.
+            // Rahu's eye: a glowing ember with soft, blurred edges (no hard outline), hot near the pupil,
+            // deep red at the rim, with smouldering veins. Low PPU: huge and distant in the sky.
             var eye = new ArtCanvas(256, 128);
-            eye.Glow(128, 64, 63, new Color(0.9f, 0.2f, 0.16f, 0.6f), 1.4f);
-            var almond = new Vector2[40];
-            for (int i = 0; i < 20; i++)
-            {
-                float t = i / 19f, x = 16 + t * 224, h = Mathf.Sin(t * Mathf.PI) * 44;
-                almond[i] = V(x, 64 + h);
-                almond[39 - i] = V(x, 64 - h);
-            }
-            eye.Polygon(almond, Red);
-            eye.Ellipse(128, 64, 40, 38, Hex(0xFF7A3A));
-            Save(eye, "Features/Rahu_Eye", SpriteSettings.Make(32, Center));
+            for (int y = 0; y < 128; y++)
+                for (int x = 0; x < 256; x++)
+                {
+                    float u = (x + 0.5f - 128f) / 118f;                       // -1..1 along the eye
+                    float half = Mathf.Max(0.001f, Mathf.Pow(Mathf.Max(0f, 1f - u * u), 0.75f) * 46f);
+                    float m = Mathf.Abs(y + 0.5f - 64f) / half;               // 0 centre .. 1 lid edge
+                    float edge = Mathf.Max(m, Mathf.Abs(u));
+                    float a = 1f - Smooth(0.55f, 1.05f, edge);      // soft lids
+                    if (a <= 0f) continue;
+                    float r = Mathf.Sqrt(u * u * 4f + (y - 64f) * (y - 64f) / 1600f); // iris distance
+                    Color hot = Color.Lerp(new Color(1f, 0.82f, 0.4f), new Color(1f, 0.38f, 0.12f), Mathf.Clamp01(r * 1.4f));
+                    Color c = Color.Lerp(hot, new Color(0.55f, 0.06f, 0.03f), Smooth(0.35f, 1.1f, r));
+                    float vein = Mathf.PerlinNoise(x * 0.05f, y * 0.12f);
+                    c = Color.Lerp(c, new Color(0.3f, 0.02f, 0.01f), Mathf.Clamp01((vein - 0.55f) * 2.5f) * Mathf.Clamp01(r));
+                    eye.Blend(x, y, new Color(c.r, c.g, c.b, a));
+                }
+            Save(eye, "Features/Rahu_Eye", SpriteSettings.Make(32, Center, false, default, false, 256, true));
 
-            var pupil = new ArtCanvas(40, 96);
-            pupil.Ellipse(20, 48, 11, 40, Hex(0x140404));
-            Save(pupil, "Features/Rahu_Pupil", SpriteSettings.Make(32, Center));
+            // Pupil: a dark vertical slit with blurred edges.
+            var pupil = new ArtCanvas(48, 112);
+            for (int y = 0; y < 112; y++)
+                for (int x = 0; x < 48; x++)
+                {
+                    float nx = (x + 0.5f - 24f) / 9f, ny = (y + 0.5f - 56f) / 50f;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float a = 1f - Smooth(0.6f, 1.15f, d);
+                    if (a > 0f) pupil.Blend(x, y, new Color(0.07f, 0f, 0f, a));
+                }
+            Save(pupil, "Features/Rahu_Pupil", SpriteSettings.Make(32, Center, false, default, false, 128, true));
+
+            // Outer glow around each eye (drawn with the additive material).
+            var eyeGlow = new ArtCanvas(256, 160);
+            for (int y = 0; y < 160; y++)
+                for (int x = 0; x < 256; x++)
+                {
+                    float nx = (x + 0.5f - 128f) / 128f, ny = (y + 0.5f - 80f) / 80f;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (d < 1f) eyeGlow.Blend(x, y, new Color(1f, 1f, 1f, Mathf.Pow(1f - d, 1.8f)));
+                }
+            Save(eyeGlow, "Features/Rahu_EyeGlow", SpriteSettings.Make(32, Center, false, default, false, 256, true));
+
+            // Cloud wisps drifting in front of the eyes: soft streaks, tileable sideways (16 x 4 units).
+            var wisps = new ArtCanvas(1024, 256) { WrapX = true };
+            float[] bandY = { 70, 120, 170, 205 }, bandT = { 22, 16, 26, 14 };
+            int[] k1 = { 2, 3, 1, 4 }, k2 = { 5, 7, 4, 9 };
+            for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 1024; x++)
+                {
+                    float t = x / 1024f * Mathf.PI * 2f, a = 0f;
+                    for (int b = 0; b < bandY.Length; b++)
+                    {
+                        float wave = bandY[b] + 10f * Mathf.Sin(k1[b] * t + b);
+                        float dy = (y - wave) / bandT[b];
+                        float along = Mathf.Clamp01(0.5f + 0.5f * Mathf.Sin(k1[b] * t + b * 2f) + 0.3f * Mathf.Sin(k2[b] * t));
+                        a += Mathf.Exp(-dy * dy) * along;
+                    }
+                    if (a > 0.01f) wisps.Blend(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(a) * 0.8f));
+                }
+            Save(wisps, "Background/BG_Wisps", SpriteSettings.Make(64, Center, true, default, true, 1024, true));
+
+            // Closed temple gate (end of the built part of a level) and a small plaque for hint text.
+            var gate = new ArtCanvas(384, 448);
+            Color goldLine = new Color(Gold.r, Gold.g, Gold.b, 0.9f);
+            gate.FillRect(0, 0, 384, 24, Black);                       // steps
+            gate.FillRect(16, 24, 368, 40, Black);
+            gate.FillRect(28, 40, 92, 330, Black);                     // pillars
+            gate.FillRect(292, 40, 356, 330, Black);
+            gate.FillRect(10, 330, 374, 362, Black);                   // lintel
+            var top = new Vector2[22];                                  // small shikhara over the gate
+            for (int i = 0; i <= 10; i++)
+            {
+                float t = i / 10f, half = 120f * (1f - t * t * 0.9f);
+                top[i] = V(192 - half, 362 + t * 78);
+                top[21 - i] = V(192 + half, 362 + t * 78);
+            }
+            gate.Polygon(top, Black);
+            gate.Circle(192, 444, 6, Black);
+            gate.FillRect(92, 40, 292, 300, StoneLine);                // closed doors
+            gate.Polygon(new[] { V(92, 300), V(192, 330), V(292, 300) }, StoneLine);
+            gate.Line(192, 40, 192, 326, 3, Black);
+            for (int y = 70; y < 290; y += 44)
+                for (int x = 112; x < 290; x += 40) gate.Circle(x + (x > 192 ? 4 : 0), y, 3.5f, goldLine);   // studs
+            gate.Line(28, 330, 356, 330, 2, goldLine);
+            gate.Line(28, 362, 356, 362, 2, goldLine);
+            gate.Line(60, 60, 60, 310, 2, new Color(Gold.r, Gold.g, Gold.b, 0.5f));
+            gate.Line(324, 60, 324, 310, 2, new Color(Gold.r, Gold.g, Gold.b, 0.5f));
+            Save(gate, "Props/Prop_TempleGate", SpriteSettings.Make(64, Bottom));
+
+            var plaque = new ArtCanvas(288, 80);
+            plaque.FillRect(4, 4, 284, 76, Hex(0x1A1410));
+            plaque.FillRect(4, 4, 284, 8, goldLine); plaque.FillRect(4, 72, 284, 76, goldLine);
+            plaque.FillRect(4, 4, 8, 76, goldLine); plaque.FillRect(280, 4, 284, 76, goldLine);
+            Save(plaque, "Props/Sign_Plaque", SpriteSettings.Make(64, Center, false, default, false, 512, true));
+
+            // Diya: a clay lamp (light clay, tinted by the Diya from grey to warm orange) on a small stone stand.
+            var lamp = new ArtCanvas(128, 80);
+            var bowl = new List<Vector2>();
+            for (int i = 0; i <= 16; i++)                                  // underside arc, left rim to spout base
+            {
+                float a = Mathf.PI + i / 16f * Mathf.PI * 0.85f;
+                bowl.Add(V(60 + Mathf.Cos(a) * 50, 50 + Mathf.Sin(a) * 32));
+            }
+            bowl.Add(V(124, 58));                                          // spout tip
+            bowl.Add(V(100, 54));
+            bowl.Add(V(60, 52));
+            bowl.Add(V(10, 54));
+            lamp.Polygon(bowl.ToArray(), new Color(0.93f, 0.9f, 0.86f));
+            lamp.FillRect(46, 10, 76, 20, new Color(0.8f, 0.77f, 0.73f));  // foot
+            lamp.Ellipse(58, 50, 44, 7, new Color(0.32f, 0.27f, 0.22f));   // oil
+            lamp.Ellipse(58, 51, 44, 3, new Color(0.45f, 0.38f, 0.3f));
+            for (int i = 0; i < 7; i++) lamp.Circle(26 + i * 11, 34 - Mathf.Abs(i - 3) * 2.2f, 2.2f, new Color(0.6f, 0.56f, 0.52f)); // painted dots
+            lamp.Line(14, 40, 104, 40, 1.6f, new Color(0.7f, 0.66f, 0.62f));
+            lamp.Line(110, 56, 124, 58, 3f, new Color(0.25f, 0.2f, 0.16f)); // wick
+            Save(lamp, "World/Diya_Clay", SpriteSettings.Make(64, Center));
+
+            var stand = new ArtCanvas(112, 80);
+            Color st = Hex(0x1B1B22);
+            stand.FillRect(0, 0, 112, 10, st);
+            stand.FillRect(12, 10, 100, 20, st);
+            stand.FillRect(30, 20, 82, 66, st);
+            stand.FillRect(8, 66, 104, 78, st);
+            stand.FillRect(30, 40, 82, 43, StoneLine);
+            stand.FillRect(8, 66, 104, 68, StoneLine);
+            for (int i = 0; i < 3; i++) stand.Circle(42 + i * 14, 54, 3f, StoneLine);
+            Save(stand, "World/Diya_Stand", SpriteSettings.Make(64, Bottom));
 
             // Rahu's hand: rises from the void, reaching right. Red glow in the creases.
             var hand = new ArtCanvas(512, 512);
@@ -546,6 +658,8 @@ namespace Ojas.EditorTools.Art
             c.Save(Root + name + ".png", s);
         }
         static Vector2 V(float x, float y) => new Vector2(x, y);
+        /// <summary>Shader-style smoothstep: 0 below e0, 1 above e1 (Mathf.SmoothStep is an interpolation, not this).</summary>
+        static float Smooth(float e0, float e1, float x) { float t = Mathf.Clamp01((x - e0) / (e1 - e0)); return t * t * (3f - 2f * t); }
         static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, 1f);
     }
 }

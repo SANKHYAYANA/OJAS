@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WorldConfig
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.World.WorldConfig
   colorWaveSpeed: 12
-  colorWaveEdge: 1.5
+  colorWaveEdge: 5
   diyaRestoreRadius: 12
   greatDiyaRestoreRadius: 80
   diyaLightFadeTime: 0.3

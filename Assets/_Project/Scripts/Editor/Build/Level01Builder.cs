@@ -98,20 +98,21 @@ namespace Ojas.EditorTools.Build
                 Prop(groups["Props"], "Props/Prop_Pillar", new Vector3(-0.5f, startTop, 0f), new Vector2(1.6f, 1.7f), OjasPrefabFactory.OrderTerrain + 1, Color.black);
             }
 
-            // Temporary end of the build: ground continues 4 units, then a wall (removed when Section 2 is built).
+            // Temporary end of the build: a closed temple gate with a hint sign; the camera stops before the
+            // unfinished area (removed when the next section is built).
+            float cameraRight = maxX + 8f;
             if (last < 5)
             {
                 float endTop = heights.TryGetValue(Mathf.RoundToInt(maxX) - 1, out float t) ? t : 4f;
-                for (int x = Mathf.RoundToInt(maxX); x < maxX + 4; x++) heights[x] = endTop;
-                var wall = OjasPrefabFactory.Child(groups["Terrain"], "TempEndWall", new Vector3(maxX + 3.5f, endTop, 0f));
-                wall.layer = OjasPrefabFactory.Ground;
-                var box = wall.AddComponent<BoxCollider2D>(); box.size = new Vector2(1f, 30f); box.offset = new Vector2(0f, 15f);
-                Prop(groups["Props"], "Props/Prop_Pillar", new Vector3(maxX + 3.5f, endTop, 0f), new Vector2(1.6f, 1.7f), OjasPrefabFactory.OrderTerrain + 1, Color.black);
+                for (int x = Mathf.RoundToInt(maxX); x < maxX + 10; x++) heights[x] = endTop;
+                EndGate(groups["Props"], groups["Terrain"], maxX + 3.5f, endTop, last + 1);
+                cameraRight = maxX + 9f;
             }
 
             TerrainShapes(groups["Terrain"], heights);
             Section1Decor(groups["Props"], heights);
             SetupSystems(start, scene.path);
+            CameraBounds(-3f, cameraRight);
             Background(start);
             Ambience(groups["Atmosphere"]);
 
@@ -260,9 +261,9 @@ namespace Ojas.EditorTools.Build
 
         static void Diya(Transform parent, string prefab, float x, float row)
         {
-            var go = Place(prefab, parent, new Vector3(x, row + 0.5f, 0f));
+            var go = Place(prefab, parent, new Vector3(x, row, 0f)); // pivot on the ground
             // Fireflies around every Diya (GDD 10: ambience near Diyas).
-            var ff = OjasPrefabFactory.Child(go.transform, "Fireflies", new Vector3(0f, 1f, 0f));
+            var ff = OjasPrefabFactory.Child(go.transform, "Fireflies", new Vector3(0f, 1.8f, 0f));
             var ps = ff.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
@@ -360,6 +361,74 @@ namespace Ojas.EditorTools.Build
             Prop(props, "Props/Prop_Rubble", new Vector3(87f, H(87), 0f), new Vector2(0.8f, 0.8f), OjasPrefabFactory.OrderTerrain + 2, front);
         }
 
+        /// <summary>Closed temple gate at the end of the built sections, with a glowing "coming soon" plaque.</summary>
+        static void EndGate(Transform props, Transform terrain, float x, float ground, int nextSection)
+        {
+            var gate = new GameObject("TempEndGate").transform;
+            gate.SetParent(props, false);
+            gate.position = new Vector3(x + 1.5f, ground, 0f);
+            var art = OjasPrefabFactory.Sprite(gate, "Gate", "Props/Prop_TempleGate", Vector3.zero, OjasPrefabFactory.OrderTerrain + 1, OjasPrefabFactory.SpriteUnlit);
+            art.color = Color.white;
+
+            // Solid: Ojas stops at the doors.
+            var wall = OjasPrefabFactory.Child(terrain, "TempEndWall", new Vector3(x - 1f, ground, 0f));
+            wall.layer = OjasPrefabFactory.Ground;
+            var box = wall.AddComponent<BoxCollider2D>(); box.size = new Vector2(1f, 30f); box.offset = new Vector2(0f, 15f);
+
+            // Glowing plaque on the doors.
+            var glow = OjasPrefabFactory.Sprite(gate, "SignGlow", "Features/Glow_Soft", new Vector3(0f, 2.6f, 0f), OjasPrefabFactory.OrderTerrain + 2, AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + "VFX_GlowAdd.mat"));
+            glow.transform.localScale = new Vector3(3.2f, 1.4f, 1f);
+            glow.color = new Color(1f, 0.72f, 0.3f, 0.55f);
+            var plaque = OjasPrefabFactory.Sprite(gate, "Sign", "Props/Sign_Plaque", new Vector3(0f, 2.6f, 0f), OjasPrefabFactory.OrderTerrain + 3, OjasPrefabFactory.SpriteUnlit);
+            plaque.transform.localScale = new Vector3(0.62f, 0.62f, 1f);
+            var textGo = OjasPrefabFactory.Child(gate, "SignText", new Vector3(0f, 2.6f, 0f));
+            var text = textGo.AddComponent<TextMesh>();
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = font;
+            text.text = "Section " + nextSection + "\ncoming soon";
+            text.fontSize = 64;
+            text.characterSize = 0.045f;
+            text.lineSpacing = 0.9f;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = new Color(1f, 0.82f, 0.45f);
+            var mr = textGo.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = font.material;
+            mr.sortingOrder = OjasPrefabFactory.OrderTerrain + 4;
+        }
+
+        /// <summary>Confines the follow camera to the built part of the level (eases near the edges).</summary>
+        static void CameraBounds(float left, float right)
+        {
+            var go = GameObject.Find("CameraBounds") ?? new GameObject("CameraBounds");
+            go.layer = OjasPrefabFactory.CameraBounds;
+            var poly = go.GetComponent<PolygonCollider2D>();
+            if (poly == null) poly = go.AddComponent<PolygonCollider2D>();
+            poly.isTrigger = true;
+            poly.SetPath(0, new[] { new Vector2(left, -16f), new Vector2(right, -16f), new Vector2(right, 60f), new Vector2(left, 60f) });
+            var cm = Object.FindFirstObjectByType<CinemachineCamera>();
+            var confiner = cm.GetComponent<CinemachineConfiner2D>();
+            if (confiner == null) confiner = cm.gameObject.AddComponent<CinemachineConfiner2D>();
+            confiner.BoundingShape2D = poly;
+            confiner.Damping = 0.4f;
+            confiner.SlowingDistance = 2f;
+        }
+
+        /// <summary>A drifting strip of cloud wisps on the sky layer, in front of Rahu's eyes.</summary>
+        static void Wisps(Transform sky, float y, float alpha, float speed, float scale)
+        {
+            var sr = OjasPrefabFactory.Sprite(sky, "CloudWisps", "Background/BG_Wisps", new Vector3(0f, y, 0f), -94, OjasPrefabFactory.SpriteUnlit);
+            sr.drawMode = SpriteDrawMode.Tiled;
+            sr.size = new Vector2(64f, 4f);
+            sr.transform.localScale = new Vector3(scale, scale, 1f);
+            sr.color = new Color(0.86f, 0.87f, 0.9f, alpha);
+            var drift = sr.gameObject.AddComponent<DriftingStrip>();
+            var so = new SerializedObject(drift);
+            so.FindProperty("speed").floatValue = speed;
+            so.FindProperty("tileWidth").floatValue = 16f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ------------------------------------------------------------------ systems, camera, background
         static void SetupSystems(Vector2 start, string scenePath)
         {
@@ -411,8 +480,11 @@ namespace Ojas.EditorTools.Build
             skySr.transform.localScale = new Vector3(30f, 1.3f, 1f);
             var eyesAsset = AssetDatabase.LoadAssetAtPath<GameObject>(OjasPrefabFactory.Prefabs + "World/RahuEyes.prefab");
             var eyes = (GameObject)PrefabUtility.InstantiatePrefab(eyesAsset, sky);
-            eyes.transform.localPosition = new Vector3(0f, 3.3f, 0f);
-            eyes.transform.localScale = Vector3.one * 0.55f;
+            eyes.transform.localPosition = new Vector3(0f, 3.4f, 0f);
+            eyes.transform.localScale = Vector3.one * 0.7f;
+            // Cloud wisps drifting in front of the eyes (still behind every other layer).
+            Wisps(sky, 3.0f, 0.38f, 0.3f, 1.2f);
+            Wisps(sky, 4.4f, 0.28f, -0.18f, 1f);
             foreach (var m in pendingEyesMoments) if (m != null) OjasPrefabFactory.Set(m, "eyes", eyes.GetComponent<RahuEyes>());
             pendingEyesMoments.Clear();
 
