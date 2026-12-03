@@ -4,12 +4,14 @@
 - OJAS: 2D level-based action platformer (Red Ball + Sqube Darkness style).
 - Story: Rahu swallowed the Sun; God sends Ojas, a divine orb of light, to restore light.
 - Art style: black-and-white silhouettes, golden light, color returns when Diyas are lit.
-- Engine: Unity 6.3 LTS, URP 2D Renderer. Target: Android first (low-end phones, 2–3 GB RAM).
+- Engine: Unity 6.3 LTS, URP 2D Renderer. Target: Android first. Main target: 4 GB RAM phones (Medium quality); 3 GB and below run on Low.
 - The full Game Design Document is at Docs/GDD.md. Read the relevant section before building any feature, and follow its values (section 5 mechanics, section 6 obstacles/enemies, section 7 levels, section 12 technical design). If a request conflicts with the GDD, ask before changing it.
 
 ## Performance targets (never break these)
-- 60 FPS on mid-range Android, minimum 30 FPS on low-end (2 GB RAM).
-- Total memory under 300 MB at runtime.
+- High quality (6 GB+ RAM): full effects, 60 FPS.
+- Medium quality (default, 4 GB RAM): rich but optimized effects, bloom on, 60 FPS target, never below 45 FPS.
+- Low quality (3 GB RAM and below): reduced particles, no post-processing, 30 FPS, must never crash.
+- Total memory under 350 MB at runtime.
 - APK/AAB download size under 80 MB.
 - Level load time under 2 seconds.
 - Draw calls under 100 per frame; avoid more than 4 active 2D lights on screen.
@@ -44,7 +46,8 @@
 - Post-processing: only Bloom + Vignette on mobile; provide a "Low Quality" toggle that disables them.
 
 ## Quality settings
-- Provide Low / Medium / High quality presets; auto-pick Low on devices with < 3 GB RAM.
+- Provide Low / Medium / High quality presets: auto-pick Low at 3 GB RAM or less, Medium above 3 GB, High at 6 GB+.
+- Every particle effect takes its counts from config and scales them by the quality level.
 - Target frame rate set explicitly (Application.targetFrameRate = 60).
 - Use IL2CPP + ARM64 for release builds; enable code stripping (Medium).
 

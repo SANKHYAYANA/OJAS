@@ -466,22 +466,26 @@ namespace Ojas.EditorTools.Build
             // Rahu's eyes (placed on the sky layer by the level builder).
             {
                 var go = Root("RahuEyes", 0);
-                // Behind every background layer: sky -100 < glow -98 < eye -97 < pupil -96 < cloud wisps -94 < far -90.
+                // Behind every background layer: sky -100 < storm cloud -99 < glow -98 < eye -97 < pupil -96 < wisps -94 < far -90.
+                var cloud = Sprite(go.transform, "StormCloud", "Features/Rahu_StormCloud", new Vector3(0f, 0.2f, 0f), -99, SpriteUnlit);
+                cloud.transform.localScale = new Vector3(1.25f, 1.1f, 1f);
+                cloud.color = new Color(1f, 1f, 1f, 0f);
+                cloud.enabled = false;
                 var eyes = new Object[2]; var pupils = new Object[2]; var pupilR = new Object[2]; var glows = new Object[2];
                 for (int i = 0; i < 2; i++)
                 {
                     var e = Sprite(go.transform, "Eye_" + i, "Features/Rahu_Eye", new Vector3(i == 0 ? -5f : 5f, 0f, 0f), -97, SpriteUnlit);
                     e.flipX = i == 1;
                     var g = Sprite(e.transform, "Glow", "Features/Rahu_EyeGlow", Vector3.zero, -98, Mat("VFX_GlowAdd"));
-                    g.transform.localScale = new Vector3(1.5f, 1.9f, 1f);
-                    g.color = new Color(1f, 0.28f, 0.12f, 0f);
+                    g.transform.localScale = new Vector3(1.15f, 1.35f, 1f); // tight
+                    g.color = new Color(1f, 0.2f, 0.03f, 0f);              // deep ember, never pink
                     var p = Sprite(e.transform, "Pupil", "Features/Rahu_Pupil", Vector3.zero, -96, SpriteUnlit);
                     p.transform.localScale = new Vector3(0.9f, 0.68f, 1f); // slit stays inside the lids
                     e.enabled = false; p.enabled = false; g.enabled = false; // hidden until a moment plays
                     eyes[i] = e; pupils[i] = p.transform; pupilR[i] = p; glows[i] = g;
                 }
                 var r = go.AddComponent<RahuEyes>();
-                SetArr(r, "eyes", eyes); SetArr(r, "pupils", pupils); SetArr(r, "pupilRenderers", pupilR); SetArr(r, "glowRenderers", glows);
+                SetArr(r, "eyes", eyes); SetArr(r, "pupils", pupils); SetArr(r, "pupilRenderers", pupilR); SetArr(r, "glowRenderers", glows); SetArr(r, "cloudRenderers", new Object[] { cloud });
                 Save(go, Prefabs + "World/RahuEyes.prefab");
             }
             // Rahu's hand (chase). Root = palm centre; the kill box covers palm and fingers, a little smaller than the art.

@@ -349,7 +349,7 @@ namespace Ojas.EditorTools.Build
             Prop(props, "Props/Prop_HouseRuin", new Vector3(-2f, H(0), 0f), new Vector2(1.1f, 1.2f), o, back);
             Prop(props, "Props/Prop_HouseRuin", new Vector3(40f, H(40), 0f), new Vector2(1.25f, 0.85f), o, back);
             Prop(props, "Props/Prop_HouseRuin", new Vector3(47f, H(47), 0f), new Vector2(1.0f, 1.3f), o - 1, back * 1.15f);
-            Prop(props, "Props/Prop_HouseRuin", new Vector3(55.5f, H(55), 0f), new Vector2(1.7f, 1.75f), o - 2, back * 1.3f);
+            Prop(props, "Props/Prop_HouseRuin", new Vector3(55.5f, H(55), 0f), new Vector2(1.6f, 1.1f), o - 2, back * 1.3f);
             Prop(props, "Props/Prop_Tree", new Vector3(66f, H(66), 0f), new Vector2(1.3f, 1.2f), o, back);
             Prop(props, "Props/Prop_Pillar", new Vector3(83f, H(83), 0f), new Vector2(1.1f, 1.1f), o, back);
             Prop(props, "Props/Prop_Pillar", new Vector3(91f, H(91), 0f), new Vector2(1.1f, 1.3f), o, back);
@@ -479,18 +479,18 @@ namespace Ojas.EditorTools.Build
             var skySr = OjasPrefabFactory.Sprite(sky, "Gradient", "Background/BG_Sky", Vector3.zero, -100, world);
             skySr.transform.localScale = new Vector3(30f, 1.3f, 1f);
             var eyesAsset = AssetDatabase.LoadAssetAtPath<GameObject>(OjasPrefabFactory.Prefabs + "World/RahuEyes.prefab");
-            var eyes = (GameObject)PrefabUtility.InstantiatePrefab(eyesAsset, sky);
-            eyes.transform.localPosition = new Vector3(0f, 3.4f, 0f);
-            eyes.transform.localScale = Vector3.one * 0.7f;
+            // Not on the camera-locked sky layer: RahuEyes frames itself against the camera when a moment plays.
+            var eyes = (GameObject)PrefabUtility.InstantiatePrefab(eyesAsset, root);
+            eyes.transform.position = new Vector3(cam.x, cam.y + 3f, 0f);
             // Cloud wisps drifting in front of the eyes (still behind every other layer).
             Wisps(sky, 3.0f, 0.38f, 0.3f, 1.2f);
             Wisps(sky, 4.4f, 0.28f, -0.18f, 1f);
             foreach (var m in pendingEyesMoments) if (m != null) OjasPrefabFactory.Set(m, "eyes", eyes.GetComponent<RahuEyes>());
             pendingEyesMoments.Clear();
 
-            Strip(root, "Far", "Background/BG_Far", new Vector2(0.9f, 0.85f), cam, -6.2f, 150f, -90, world, new Color(0.75f, 0.78f, 0.86f, 0.45f), 5f);
-            Strip(root, "Mid", "Background/BG_Mid", new Vector2(0.75f, 0.7f), cam, -6.8f, 220f, -80, world, new Color(0.7f, 0.72f, 0.8f, 0.35f), 4f);
-            Strip(root, "Near", "Background/BG_Near", new Vector2(0.5f, 0.5f), cam, -7.2f, 380f, -70, world, new Color(0.6f, 0.62f, 0.7f, 0.25f), 3f, 0.8f);
+            Strip(root, "Far", "Background/BG_Far", new Vector2(0.9f, 0.85f), cam, -7.4f, 150f, -90, world, new Color(0.75f, 0.78f, 0.86f, 0.45f), 5f);
+            Strip(root, "Mid", "Background/BG_Mid", new Vector2(0.75f, 0.7f), cam, -8.8f, 220f, -80, world, new Color(0.7f, 0.72f, 0.8f, 0.35f), 4f);
+            Strip(root, "Near", "Background/BG_Near", new Vector2(0.5f, 0.5f), cam, -9.7f, 380f, -70, world, new Color(0.6f, 0.62f, 0.7f, 0.25f), 3f, 0.8f);
         }
 
         static Transform Layer(Transform root, string name, Vector2 factor, bool isSky, Vector3 pos)

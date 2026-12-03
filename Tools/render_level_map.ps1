@@ -28,6 +28,7 @@ function Flush($s) {
       'C' { for ($y = $a[2]; $y -le $a[3]; $y++) { Span $a[0] $a[1] $y 'C' } }
       '%' { for ($y = $a[2]; $y -le $a[3]; $y++) { Span $a[0] $a[1] $y '%' } }
       'LANT' { for ($x = $a[0]; $x -lt $a[1]; $x += 4) { Put $x $a[2] 'L' } }   # lantern row: x1 x2 y
+      'SWING' { Put $a[0] $a[1] '+'; for ($y = $a[1]-1; $y -gt $a[1]-$a[2]; $y--) { Put $a[0] $y ':' }; Put ($a[0]-2) ($a[1]-$a[2]) 'J'; Put $a[0] ($a[1]-$a[2]) 'J'; Put ($a[0]+2) ($a[1]-$a[2]) 'J' }  # swinging log: pivot, rope, log
       'CAGE' { Put $a[0] $a[1] 'K' }                                        # light-spirit cage
       'EYES' { Put $a[0] $a[1] 'E'; Put ($a[0] + 2) $a[1] 'E' }             # Rahu's eyes open in the far background
       'HAND' {                                                              # Rahu's hand rises at x1 and chases to x2 (drawn in empty space only)

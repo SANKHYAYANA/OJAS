@@ -34,7 +34,7 @@ Every feature must support at least one pillar. If it supports none, it is cut.
 1. **Light is power.** Light is how you move, fight, survive and solve. Darkness is always the threat.
 2. **Readable and fair.** Every death must feel like the player's mistake, never the game's. No hidden information, no surprise kills.
 3. **Satisfying feel.** Every action has instant feedback: sound, particles, small camera motion.
-4. **Small and polished.** Fewer features, done well. Runs smoothly on a 2 GB RAM Android phone.
+4. **Small and polished.** Fewer features, done well. Built for 4 GB RAM Android phones, and still runs (on Low quality) on 3 GB phones.
 
 ## 2. Story and world
 
@@ -308,8 +308,9 @@ Each obstacle and enemy is one prefab with one script and its own config values.
 | Spikes | 1 | Static, red-tipped | Instant death | Sizes: 1, 2, 3 units wide |
 | Pushable stone box | 4 | Physics box Ojas can push | Platform to climb | Mass 2, friction 0.6 |
 | Moving platform | 1 | Moves between two points (or up and down) with eased stops | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
-| Falling platform | 1 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch, respawns after 3 s (at once if Ojas respawns) |
+| Falling platform | 1 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch (1.2 s "slow" version in Level 1 Section 1), respawns after 3 s (at once if Ojas respawns) |
 | Collapsing bridge | 1 | Row of tiles; each tile Ojas steps on shakes, then drops (the next tile follows 0.15 s later) | Fall risk: keep moving | Shake 0.35 s per tile, tiles return after 4 s or when Ojas respawns |
+| Swinging log | 1 | Heavy log on two ropes, swinging slowly like a pendulum from a fixed beam; dust and creak at each end of the swing | Instant death on touch | Period 3.6 s, swing 50 degrees each side, rope 4 units, eased at the ends; its shadow on the ground shows where it will pass |
 | Crusher | 1 | Heavy stone block that slams down on a fixed timer | Instant death if under it during the slam | Every 2.2 s; 0.7 s warning (shake, falling dust, red underside glows); slam 22 units/s; stays down 0.6 s; rises 2.5 units/s |
 | Dart shooter | 1 | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
 | Cracked wall | 1 | Stone wall with glowing cracks | Blocks the way until broken | Breaks with one Light Strike; usually hides a secret |
@@ -404,15 +405,17 @@ World 1, "The Fallen Village", has 10 levels. Each one teaches one new idea, tes
 
 **Level 1: First Light**
 
-A long showcase level (about 617 units, 4 to 4.5 minutes for a first-time player) through the ruined village and up to the temple. Each of its 5 sections introduces one thing and ends with a Diya. The full map is in `Docs/Levels/Level01_FirstLight_Layout.txt` (render it with `Tools/render_level_map.ps1`).
+A long showcase level (about 739 units, 5 to 6 minutes for a first-time player) through the ruined village and up to the temple. Each of its 5 sections introduces one thing and ends with a Diya; Section 1 is a longer tutorial with an extra Diya in the middle. The full map is in `Docs/Levels/Level01_FirstLight_Layout.txt` (render it with `Tools/render_level_map.ps1`).
 
-1. **Awakening (x 0 to 112).** Movement, tap and hold jumps, light orbs. A landing plaza with an orb line, a low wall and rubble to climb, a 4-unit gap over a shallow pit with no death (Ojas just climbs back out), a rooftop high route with orbs above a street low route, a sunken lane, temple steps. Hanging lanterns along the street, the rooftop beam and the temple steps light up as Ojas passes. **Rahu's eyes, moment 1:** above the rooftops, the eyes open in the far clouds for the first time. **Spirit cage 1** is half hidden behind rubble in the sunken lane. **Diya 1:** the first color wave.
-2. **First Shadows (x 110 to 241).** Shadow Slimes, stomp and Light Strike, spikes. The first slime has a ledge above it, so the natural move is to drop onto it. Then a spike pit, two slimes at different heights (the Light Strike hint appears here), and a ledge edge with spikes. **Temple tower:** a 22-unit zig-zag climb (ledges 3 across and 3 up) with an orb on every ledge and **Shard 1** on top, then a leap off the top across a void into a long drop past a trail of orbs. Then spike pits with a slime between them, and an optional slime-bounce ledge with orbs and **spirit cage 2** at its far end. Lantern rows hang over the two village streets at the start. **Diya 2.**
-3. **The Broken Bridge (x 241 to 359).** Falling platforms over a ravine, with a safe stone ledge between the 2nd and 3rd so first-time players can stop. Then a 24-unit collapsing bridge, a horizontal moving platform under a Shadow Bat, a vertical moving platform up to a high ledge, and stairs down. **Shard 2** is on a risky route of falling platforms above the bridge. **Rahu's eyes, moment 2:** they watch Ojas cross the collapsing bridge. **Spirit cage 3** is at the back of the high ledge after the vertical mover. **Diya 3.**
-4. **Temple Gate (x 357 to 469).** A covered hall with 3 crushers out of step and safe spots between them, then a vertical climb past one dart shooter. Then a rooftop with spikes and a Shadow Spitter on a raised ledge. **Shard 3** is hidden: from the climb, strike the cracked wall to open a room on the hall roof. **Spirit cage 4** is behind the Spitter. **Diya 4.**
-5. **Escape to the Great Diya (x 467 to 617).** A lantern-lit courtyard with a Shadow Brute: dodge its charge so it crashes into the wall, then strike it while it is stunned. Then a saw on a rail and a half-buried saw. An optional high route over them leads to **spirit cage 5**. A crusher guards the path just before **Diya 5**. **Rahu's eyes, moment 3:** the eyes open above Diya 5 as a warning. **Rahu's Shadow Chase (5.14):** leaving Diya 5, the hand rises from the void under a 24-unit collapsing bridge that falls away behind Ojas, then chases him over falling platforms, a spike pit and a dart shooter: about 12 to 15 seconds of chase. There are no timed waits on this run. Lighting the **Great Diya** burns the hand away.
+1. **Awakening (x 0 to 232, about 1.5 to 2 minutes).** A teaching section in two halves, with a Diya at the end of each so no stretch between checkpoints runs much past 45 seconds. Every trap here is gentle and slow: it is met once safely, then once with a little danger.
+   - **First half (x 0 to 108):** movement, tap and hold jumps, light orbs. A landing plaza with an orb line, a low wall and rubble to climb, a 4-unit gap over a shallow pit with no death (Ojas just climbs back out), a rooftop high route with orbs above a street low route, then a sunken lane where Ojas meets **spikes** for the first time: a single tuft on a flat lane with a long run-up and an orb above showing the hop. Temple steps lead up to **Diya 1a**, the first color wave. Hanging lanterns along the street, the rooftop beam and the temple steps light up as Ojas passes. **Rahu's eyes, moment 1:** above the rooftops, the eyes open in the far clouds for the first time. **Spirit cage 1** is half hidden behind rubble in the sunken lane.
+   - **Second half (x 108 to 232):** a **swinging log** sways slowly above the street; its lowest point clears Ojas, so sliding under is safe and only a jump into it hurts. Then two **slow falling platforms** (1.2 s shake) over a shallow gap: falling only means climbing back out. A **climb** up broken scaffolding (3 across, 3 up, with a floor below to catch misses) reaches a **long rooftop run** over three roofs with short gaps, each gap with a floor just below. From the last roof, a **longer drop** (14 units, with an orb trail) into a **sunken alley**, with an 18-unit landing run before anything dangerous. In the alley each trap comes back with a little danger: the log swings low across the floor (wait, then go), a 4-unit **spike pit** with a clear jump, and a slow falling platform over a short spike pit. A **second, optional high route** of ledges above the alley (jump up from the roof edge) skips the alley for orbs. Steps lead out to **Diya 1b**.
+2. **First Shadows (x 232 to 363).** Shadow Slimes, stomp and Light Strike, spike pits. The first slime has a ledge above it, so the natural move is to drop onto it. Then a spike pit, two slimes at different heights (the Light Strike hint appears here), and a ledge edge with spikes. **Temple tower:** a 22-unit zig-zag climb (ledges 3 across and 3 up) with an orb on every ledge and **Shard 1** on top, then a leap off the top across a void into a long drop past a trail of orbs. Then spike pits with a slime between them, and an optional slime-bounce ledge with orbs and **spirit cage 2** at its far end. Lantern rows hang over the two village streets at the start. **Diya 2.**
+3. **The Broken Bridge (x 363 to 481).** Falling platforms over a ravine, with a safe stone ledge between the 2nd and 3rd so first-time players can stop. Then a 24-unit collapsing bridge, a horizontal moving platform under a Shadow Bat, a vertical moving platform up to a high ledge, and stairs down. **Shard 2** is on a risky route of falling platforms above the bridge. **Rahu's eyes, moment 2:** they watch Ojas cross the collapsing bridge. **Spirit cage 3** is at the back of the high ledge after the vertical mover. **Diya 3.**
+4. **Temple Gate (x 479 to 591).** A covered hall with 3 crushers out of step and safe spots between them, then a vertical climb past one dart shooter. Then a rooftop with spikes and a Shadow Spitter on a raised ledge. **Shard 3** is hidden: from the climb, strike the cracked wall to open a room on the hall roof. **Spirit cage 4** is behind the Spitter. **Diya 4.**
+5. **Escape to the Great Diya (x 589 to 739).** A lantern-lit courtyard with a Shadow Brute: dodge its charge so it crashes into the wall, then strike it while it is stunned. Then a saw on a rail and a half-buried saw. An optional high route over them leads to **spirit cage 5**. A crusher guards the path just before **Diya 5**. **Rahu's eyes, moment 3:** the eyes open above Diya 5 as a warning. **Rahu's Shadow Chase (5.14):** leaving Diya 5, the hand rises from the void under a 24-unit collapsing bridge that falls away behind Ojas, then chases him over falling platforms, a spike pit and a dart shooter: about 12 to 15 seconds of chase. There are no timed waits on this run. Lighting the **Great Diya** burns the hand away.
 
-- **Diyas:** 5 + Great Diya. **Light orbs:** 60 placed (plus one from each defeated enemy). **Shards:** 1 on the path (tower top), 1 on a risky high route, 1 hidden behind a cracked wall. **Light Spirits:** 5 cages, one per section. **Rahu's eyes:** 3 moments (sections 1, 3 and 5).
+- **Diyas:** 6 (1a, 1b, 2, 3, 4, 5) + Great Diya. **Light orbs:** 77 placed (plus one from each defeated enemy). **Shards:** 1 on the path (tower top), 1 on a risky high route, 1 hidden behind a cracked wall. **Light Spirits:** 5 cages, one per section. **Rahu's eyes:** 3 moments (sections 1, 3 and 5).
 - **Goal for the player:** "I understand the game, I can fight, and I want to see what's next."
 
 **Level 2: Shadow Crawlers**
@@ -760,8 +763,9 @@ Write safely: save to a temp file, then replace the real file; keep one backup. 
 
 | Budget | Target |
 | --- | --- |
-| Frame rate | 60 FPS on mid-range Android; at least 30 FPS on 2 GB RAM phones |
-| Runtime memory | Under 300 MB |
+| Main target device | 4 GB RAM Android phone (Medium quality) |
+| Frame rate | High: 60 FPS on 6 GB+ phones. Medium: 60 FPS target on 4 GB phones, never below 45 FPS. Low: 30 FPS on 3 GB and below |
+| Runtime memory | Under 350 MB |
 | Download size | Under 80 MB (AAB) |
 | Level load | Under 2 s |
 | Draw calls | Under 100 per frame |
@@ -783,9 +787,11 @@ Write safely: save to a temp file, then replace the real file; keep one backup. 
 
 | Preset | Auto-selected when | Differences |
 | --- | --- | --- |
-| Low | Under 3 GB RAM | No post-processing, half particles, 2 lights max, 30 FPS cap |
-| Medium | 3 to 6 GB RAM | Bloom only, full particles, 60 FPS |
-| High | Over 6 GB RAM | Bloom + Vignette, all effects, 60 FPS |
+| Low | 3 GB RAM or less | No post-processing, reduced particles (about half, lower caps), 2 lights max, 30 FPS cap. Must never crash |
+| Medium (default) | Over 3 GB and under 6 GB RAM (the main 4 GB target) | Rich but optimized effects: bloom on, full particle effects with mobile caps, 4 lights max, 60 FPS target, never below 45 FPS |
+| High | 6 GB RAM or more | Full effects: bloom + vignette, all particles at full counts, 60 FPS |
+
+Every particle effect reads its counts from config and scales them by the active preset. The player can change the preset in Settings; the "Low Quality" toggle selects Low.
 
 ### 12.9 Third-party services (added in Milestone 4)
 
@@ -865,9 +871,9 @@ The game is tested on real low-end phones throughout development, and success is
 
 | Tier | Example spec | Purpose |
 | --- | --- | --- |
-| Low | 2 GB RAM, older Android 8 to 10 phone | Must run at 30 FPS or better without crashing |
-| Mid | 4 GB RAM, recent budget phone | Main target: steady 60 FPS |
-| High | 8 GB RAM or more | Check all effects on High quality |
+| Low | 3 GB RAM or less, older Android 8 to 10 phone | Low quality: 30 FPS or better, never crashes |
+| Mid | 4 GB RAM, recent budget phone | Main target, Medium quality: 60 FPS, never below 45 FPS |
+| High | 6 GB RAM or more | Check all effects on High quality at 60 FPS |
 
 ### 14.2 Test checklist (every milestone)
 
@@ -879,7 +885,7 @@ The game is tested on real low-end phones throughout development, and success is
 - [ ] Save survives force-close during play and during saving
 - [ ] Game works with no internet (ads and analytics fail quietly)
 - [ ] Unity console shows no errors in a full playthrough
-- [ ] Profiler: zero garbage per frame in gameplay; memory under 300 MB
+- [ ] Profiler: zero garbage per frame in gameplay; memory under 350 MB
 - [ ] 30-minute play session without frame rate dropping (no memory leak)
 - [ ] Buttons usable on small (5.5 inch) and large (6.8 inch) screens, including notch phones
 

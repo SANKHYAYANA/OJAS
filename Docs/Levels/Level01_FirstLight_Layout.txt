@@ -1,9 +1,9 @@
-// Level 1 "First Light" layout (approved 2026-12-03, with changes). Units; 1 unit = 1 tile.
+// Level 1 "First Light" layout (approved 2026-12-03; Section 1 doubled 2026-12-04, pending approval). Units; 1 unit = 1 tile.
 // Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level01_FirstLight_Layout.txt
 //   (set $env:MAP_SECTIONS = "2,3" to render only some sections)
 // Elements (x in units, y = top surface row):
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
-//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y       falling platform / collapsing bridge
+//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
 //   K x1 x2 y            spikes                                       M x1 x2 y       moving platform (horizontal, x1 -> x2)
 //   V x _ y1 y2          moving platform (vertical)                   R x1 x2 y       saw on a rail
 //   C x1 x2 y1 y2        crusher block (hanging)                      % x1 x2 y1 y2   cracked wall
@@ -11,9 +11,11 @@
 //   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
 //   EYES x y       Rahu's eyes open in the far background (shown as EE)
 //   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
-// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew).
+//   SWING x y len  swinging log: pivot at (x, y), rope length len, lowest point at y - len (shown as + : J)
+// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
 
-SECTION | 0 112 -4 9 | SECTION 1 - AWAKENING (x 0-112): village outskirts, learn to move, jump, collect; first Diya
+SECTION | 0 232 -4 18 | SECTION 1 - AWAKENING (x 0-232): village outskirts, learn to move and jump, three gentle traps; Diya 1a mid-way, Diya 1b at the end
+// --- Part A (x 0-108): the approved start, plus the first spikes in the sunken lane ---
 E 0 16 0
 E 16 18 1
 E 18 22 0
@@ -31,7 +33,9 @@ E 74 80 -1
 E 80 84 0
 E 84 88 1
 E 88 92 2
-E 92 112 3
+E 92 118 3
+// Spikes, safe first meeting: one tuft on a flat lane with a long run-up; an orb above shows the hop.
+K 65 66 0
 O 2 1
 o 5 1
 o 7 1
@@ -43,15 +47,79 @@ o 47 6
 o 53 8
 o 55 8
 o 57 8
-D 104 4
+o 65 2
+D 108 4
 LANT 36 50 2
 LANT 52 60 6
 LANT 80 92 4
 LANT 94 102 5
 CAGE 70 -1
 EYES 58 9
+// --- Part B (x 108-232) ---
+// Swinging log, safe first meeting: slow swing above the street, lowest point 0.6 above Ojas. Slide under it; only a jump into it hurts.
+SWING 114 10 4
+// Falling platforms, safe first meeting: slow (1.2 s shake) over a shallow gap. Falling only means climbing back out.
+E 118 128 0
+F 119 122 3 1.2
+F 124 127 3 1.2
+E 128 138 3
+// The climb: broken scaffolding, 3 across and 3 up. A shallow floor below catches misses.
+L 140 143 6
+L 145 148 9
+L 150 153 12
+E 138 155 0
+// Long rooftop run: three roofs, 2-3 unit gaps, each with a floor 2-3 below (a miss costs one jump, not a life).
+E 155 165 12
+E 165 167 10
+E 167 176 13
+E 176 178 10
+E 178 188 12
+// Second high route (optional, harder): jump UP from the roof edge; ledges 4 apart above the alley, then down to the street.
+// The first ledge is 1 above the roof, so sliding off the roof passes under it.
+L 191 195 13
+L 199 203 12
+L 207 211 11
+L 215 219 9
+// Longer drop: slide off the last roof, 14 units down into the sunken alley. A full-speed slide lands about 7 units out,
+// so the floor runs 18 units before the first hazard.
+E 188 206 -2
+// Log with a little danger: swings low across the alley floor (slow, 3.6 s period). Wait, then go.
+SWING 200 4 4
+// Spike pit with a clear 4-unit jump.
+E 206 210 -4
+K 206 210 -3
+E 210 213 -2
+// Slow falling platform over a spike pit (2-unit hops on and off).
+E 213 219 -4
+K 213 219 -3
+F 215 217 -2 1.2
+E 219 222 -2
+// Out of the alley to the street and Diya 1b.
+E 222 225 1
+E 225 232 3
+o 120 5
+o 125 5
+o 141 8
+o 146 11
+o 151 14
+o 160 14
+o 171 15
+o 183 14
+o 191 7
+o 192 2
+o 208 1
+o 216 1
+o 193 15
+o 201 14
+o 209 13
+o 217 11
+D 228 4
+LANT 120 136 6
+LANT 156 186 16
+LANT 196 220 3
 
-SECTION | 110 243 -4 30 | SECTION 2 - FIRST SHADOWS (x 110-241): slimes, first spikes, the temple tower climb and the big drop
+OFFSET 122
+SECTION | 110 243 -4 30 | SECTION 2 - FIRST SHADOWS (x 232-363): slimes, spike pits, the temple tower climb and the big drop
 E 110 112 3
 E 112 128 1
 L 118 124 4
@@ -110,7 +178,7 @@ LANT 112 128 3
 LANT 132 150 5
 CAGE 225 10
 
-SECTION | 241 359 -4 14 | SECTION 3 - THE BROKEN BRIDGE (x 241-359): falling platforms (with a safe stone ledge), collapsing bridge, movers, a bat
+SECTION | 241 359 -4 14 | SECTION 3 - THE BROKEN BRIDGE (x 363-481): falling platforms (with a safe stone ledge), collapsing bridge, movers, a bat
 E 241 249 6
 F 250 254 6
 F 257 261 7
@@ -144,8 +212,8 @@ D 353 6
 CAGE 334 12
 EYES 288 13
 
-OFFSET 25
-SECTION | 332 446 -4 16 | SECTION 4 - TEMPLE GATE (x 357-469): crusher hall, dart-shooter climb, spitter, cracked-wall secret
+OFFSET 147
+SECTION | 332 446 -4 16 | SECTION 4 - TEMPLE GATE (x 479-591): crusher hall, dart-shooter climb, spitter, cracked-wall secret
 E 332 344 5
 E 344 348 3
 E 348 394 2
@@ -183,7 +251,7 @@ o 424 12
 D 438 8
 CAGE 415 16
 
-SECTION | 442 592 -4 16 | SECTION 5 - ESCAPE TO THE GREAT DIYA (x 467-617): brute, saws, combined traps, Diya, finale
+SECTION | 442 592 -4 16 | SECTION 5 - ESCAPE TO THE GREAT DIYA (x 589-739): brute, saws, combined traps, Diya, finale
 E 442 476 7
 L 470 474 10
 E 476 480 11

@@ -322,49 +322,87 @@ namespace Ojas.EditorTools.Art
             star.Polygon(new[] { V(16, 31), V(18.5f, 18.5f), V(31, 16), V(18.5f, 13.5f), V(16, 1), V(13.5f, 13.5f), V(1, 16), V(13.5f, 18.5f) }, White);
             Save(star, "Features/Star", SpriteSettings.Make(64, Center, false, default, false, 32, true));
 
-            // Rahu's eye: a glowing ember with soft, blurred edges (no hard outline), hot near the pupil,
-            // deep red at the rim, with smouldering veins. Low PPU: huge and distant in the sky.
+            // Rahu's eye (the LEFT eye; the right one is flipped): a sharp almond, its inner corner (right end)
+            // lower for a menacing slant, with a bright ember rim, an ember-orange iris and blood-red white.
+            // Only a 2 px anti-aliased edge. Low PPU: huge and distant in the sky.
             var eye = new ArtCanvas(256, 128);
+            Color hotCore = new Color(1f, 0.72f, 0.22f), ember = new Color(0.95f, 0.32f, 0.04f), blood = new Color(0.4f, 0.02f, 0.02f);
+            Color rimCol = new Color(1f, 0.55f, 0.1f), veinCol = new Color(0.2f, 0.01f, 0.01f);
             for (int y = 0; y < 128; y++)
                 for (int x = 0; x < 256; x++)
                 {
-                    float u = (x + 0.5f - 128f) / 118f;                       // -1..1 along the eye
-                    float half = Mathf.Max(0.001f, Mathf.Pow(Mathf.Max(0f, 1f - u * u), 0.75f) * 46f);
-                    float m = Mathf.Abs(y + 0.5f - 64f) / half;               // 0 centre .. 1 lid edge
-                    float edge = Mathf.Max(m, Mathf.Abs(u));
-                    float a = 1f - Smooth(0.55f, 1.05f, edge);      // soft lids
+                    float u = (x + 0.5f - 128f) / 120f;                       // -1 outer corner .. 1 inner corner
+                    if (Mathf.Abs(u) >= 1f) continue;
+                    float yc = 64f - 9f * u;                                  // slant: inner corner lower
+                    float half = 40f * (1f - u * u) * (1f - 0.12f * u);
+                    if (half < 0.5f) continue;
+                    float m = Mathf.Abs(y + 0.5f - yc) / half;                // 0 middle .. 1 lid
+                    float a = 1f - Smooth(0.93f, 1.0f, m);                    // crisp, anti-aliased lid
                     if (a <= 0f) continue;
-                    float r = Mathf.Sqrt(u * u * 4f + (y - 64f) * (y - 64f) / 1600f); // iris distance
-                    Color hot = Color.Lerp(new Color(1f, 0.82f, 0.4f), new Color(1f, 0.38f, 0.12f), Mathf.Clamp01(r * 1.4f));
-                    Color c = Color.Lerp(hot, new Color(0.55f, 0.06f, 0.03f), Smooth(0.35f, 1.1f, r));
-                    float vein = Mathf.PerlinNoise(x * 0.05f, y * 0.12f);
-                    c = Color.Lerp(c, new Color(0.3f, 0.02f, 0.01f), Mathf.Clamp01((vein - 0.55f) * 2.5f) * Mathf.Clamp01(r));
+                    float ir = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(128f, yc)) / 36f;
+                    Color c = Color.Lerp(hotCore, ember, Smooth(0.2f, 0.75f, ir));
+                    c = Color.Lerp(c, blood, Smooth(0.8f, 1.05f, ir));
+                    float vein = Mathf.PerlinNoise(x * 0.06f, y * 0.15f);
+                    c = Color.Lerp(c, veinCol, Mathf.Clamp01((vein - 0.55f) * 2.5f) * Smooth(0.6f, 1.2f, ir) * 0.8f);
+                    float rim = Smooth(0.7f, 0.9f, m);                        // bright burning rim at the lids
+                    c = Color.Lerp(c, rimCol, rim * 0.9f);
                     eye.Blend(x, y, new Color(c.r, c.g, c.b, a));
                 }
             Save(eye, "Features/Rahu_Eye", SpriteSettings.Make(32, Center, false, default, false, 256, true));
 
-            // Pupil: a dark vertical slit with blurred edges.
-            var pupil = new ArtCanvas(48, 112);
+            // Pupil: a narrow black slit, crisp with a 2 px soft edge.
+            var pupil = new ArtCanvas(40, 112);
             for (int y = 0; y < 112; y++)
-                for (int x = 0; x < 48; x++)
+                for (int x = 0; x < 40; x++)
                 {
-                    float nx = (x + 0.5f - 24f) / 9f, ny = (y + 0.5f - 56f) / 50f;
+                    float nx = (x + 0.5f - 20f) / 7f, ny = (y + 0.5f - 56f) / 48f;
                     float d = Mathf.Sqrt(nx * nx + ny * ny);
-                    float a = 1f - Smooth(0.6f, 1.15f, d);
-                    if (a > 0f) pupil.Blend(x, y, new Color(0.07f, 0f, 0f, a));
+                    float a = 1f - Smooth(0.82f, 1.0f, d);
+                    if (a > 0f) pupil.Blend(x, y, new Color(0.03f, 0f, 0f, a));
                 }
             Save(pupil, "Features/Rahu_Pupil", SpriteSettings.Make(32, Center, false, default, false, 128, true));
 
-            // Outer glow around each eye (drawn with the additive material).
+            // Tight outer glow around each eye (additive): falls off fast.
             var eyeGlow = new ArtCanvas(256, 160);
             for (int y = 0; y < 160; y++)
                 for (int x = 0; x < 256; x++)
                 {
                     float nx = (x + 0.5f - 128f) / 128f, ny = (y + 0.5f - 80f) / 80f;
                     float d = Mathf.Sqrt(nx * nx + ny * ny);
-                    if (d < 1f) eyeGlow.Blend(x, y, new Color(1f, 1f, 1f, Mathf.Pow(1f - d, 1.8f)));
+                    if (d < 1f) eyeGlow.Blend(x, y, new Color(1f, 1f, 1f, Mathf.Pow(1f - d, 2.8f)));
                 }
             Save(eyeGlow, "Features/Rahu_EyeGlow", SpriteSettings.Make(32, Center, false, default, false, 256, true));
+
+            // Storm-cloud mass behind the eyes: dark billows with soft edges, faint ember underglow at the centre.
+            var storm = new ArtCanvas(512, 256);
+            var srnd = new System.Random(71);
+            var blobs = new Vector3[34];
+            for (int i = 0; i < blobs.Length; i++)
+            {
+                float bx = 256f + (float)(srnd.NextDouble() * 2 - 1) * 190f;
+                float by = 128f + (float)(srnd.NextDouble() * 2 - 1) * 55f * (1f - Mathf.Abs(bx - 256f) / 300f);
+                blobs[i] = new Vector3(bx, by, 34f + (float)srnd.NextDouble() * 34f);
+            }
+            for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 512; x++)
+                {
+                    float dens = 0f, lit = 0f;
+                    for (int i = 0; i < blobs.Length; i++)
+                    {
+                        float dx = x - blobs[i].x, dy = y - blobs[i].y, r = blobs[i].z;
+                        float g = Mathf.Exp(-(dx * dx + dy * dy) / (r * r));
+                        dens += g;
+                        lit += g * Mathf.Clamp01(dy / r);                     // upper sides catch faint light
+                    }
+                    float edgeFade = 1f - Smooth(0.75f, 1f, Mathf.Max(Mathf.Abs(x - 256f) / 256f, Mathf.Abs(y - 128f) / 128f));
+                    float a = Smooth(0.25f, 0.9f, dens) * edgeFade;
+                    if (a <= 0.003f) continue;
+                    Color c = Color.Lerp(new Color(0.07f, 0.06f, 0.08f), new Color(0.2f, 0.19f, 0.23f), Mathf.Clamp01(lit / Mathf.Max(0.001f, dens)) * 0.8f);
+                    float core = 1f - Mathf.Clamp01(Vector2.Distance(new Vector2(x, y), new Vector2(256f, 128f)) / 170f);
+                    c = Color.Lerp(c, new Color(0.24f, 0.05f, 0.03f), core * core * 0.6f);
+                    storm.Blend(x, y, new Color(c.r, c.g, c.b, a));
+                }
+            Save(storm, "Features/Rahu_StormCloud", SpriteSettings.Make(32, Center, false, default, false, 512, true));
 
             // Cloud wisps drifting in front of the eyes: soft streaks, tileable sideways (16 x 4 units).
             var wisps = new ArtCanvas(1024, 256) { WrapX = true };
