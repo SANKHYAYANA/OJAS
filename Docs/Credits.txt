@@ -1,0 +1,491 @@
+OJAS - Third-party audio credits
+================================
+Every file below is CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Attribution is not required by CC0; it is given here as thanks and to record provenance.
+Downloaded: 2026-12-03. Licenses were checked on each source page (and in each Kenney pack's License.txt) before download.
+
+MUSIC (Assets/_Project/Audio/Music/)
+------------------------------------
+a_newcomer_main_layer.wav, a_newcomer_extra_layer.wav
+  Title:   A Newcomer (Indian tense music) - main and extra layers
+  Author:  emmntt (https://opengameart.org/users/emmntt)
+  Source:  https://opengameart.org/content/a-newcomer-indian-tense-music
+  License: CC0
+
+first_light_particles.mp3   (original file name: first_light_particles_1.mp3)
+  Title:   First Light Particles - CC0 Atmospheric Piano/Ambient Track
+  Author:  yoiyami (https://opengameart.org/users/yoiyami)
+  Source:  https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track
+  License: CC0
+
+dramatic_boss_encounter.mp3   (original file name: Heavy Concept A Bass Master.mp3)
+  Title:   Dramatic Boss Encounter
+  Author:  cynicmusic (https://opengameart.org/users/cynicmusic)
+  Source:  https://opengameart.org/content/dramatic-boss-encounter
+  License: CC0
+
+mystical_enigmatic_background_music.mp3   (original file name: CleytonRX - Mystical Enigmatic Background Music.mp3)
+  Title:   Mystical Enigmatic Background Music
+  Author:  CleytonRX / cleytonkauffman (https://opengameart.org/users/cleytonkauffman)
+  Source:  https://opengameart.org/content/mystical-enigmatic-background-music
+  License: CC0
+
+SOUND EFFECTS (Assets/_Project/Audio/SFX/Kenney/)
+-------------------------------------------------
+Author: Kenney (https://kenney.nl). License: CC0. Only the .ogg files were kept; each pack's Preview.ogg was not imported.
+
+Interface Sounds  (100 files)
+  Source:  https://kenney.nl/assets/interface-sounds
+  License: CC0
+  Files:
+    back_001.ogg
+    back_002.ogg
+    back_003.ogg
+    back_004.ogg
+    bong_001.ogg
+    click_001.ogg
+    click_002.ogg
+    click_003.ogg
+    click_004.ogg
+    click_005.ogg
+    close_001.ogg
+    close_002.ogg
+    close_003.ogg
+    close_004.ogg
+    confirmation_001.ogg
+    confirmation_002.ogg
+    confirmation_003.ogg
+    confirmation_004.ogg
+    drop_001.ogg
+    drop_002.ogg
+    drop_003.ogg
+    drop_004.ogg
+    error_001.ogg
+    error_002.ogg
+    error_003.ogg
+    error_004.ogg
+    error_005.ogg
+    error_006.ogg
+    error_007.ogg
+    error_008.ogg
+    glass_001.ogg
+    glass_002.ogg
+    glass_003.ogg
+    glass_004.ogg
+    glass_005.ogg
+    glass_006.ogg
+    glitch_001.ogg
+    glitch_002.ogg
+    glitch_003.ogg
+    glitch_004.ogg
+    maximize_001.ogg
+    maximize_002.ogg
+    maximize_003.ogg
+    maximize_004.ogg
+    maximize_005.ogg
+    maximize_006.ogg
+    maximize_007.ogg
+    maximize_008.ogg
+    maximize_009.ogg
+    minimize_001.ogg
+    minimize_002.ogg
+    minimize_003.ogg
+    minimize_004.ogg
+    minimize_005.ogg
+    minimize_006.ogg
+    minimize_007.ogg
+    minimize_008.ogg
+    minimize_009.ogg
+    open_001.ogg
+    open_002.ogg
+    open_003.ogg
+    open_004.ogg
+    pluck_001.ogg
+    pluck_002.ogg
+    question_001.ogg
+    question_002.ogg
+    question_003.ogg
+    question_004.ogg
+    scratch_001.ogg
+    scratch_002.ogg
+    scratch_003.ogg
+    scratch_004.ogg
+    scratch_005.ogg
+    scroll_001.ogg
+    scroll_002.ogg
+    scroll_003.ogg
+    scroll_004.ogg
+    scroll_005.ogg
+    select_001.ogg
+    select_002.ogg
+    select_003.ogg
+    select_004.ogg
+    select_005.ogg
+    select_006.ogg
+    select_007.ogg
+    select_008.ogg
+    switch_001.ogg
+    switch_002.ogg
+    switch_003.ogg
+    switch_004.ogg
+    switch_005.ogg
+    switch_006.ogg
+    switch_007.ogg
+    tick_001.ogg
+    tick_002.ogg
+    tick_004.ogg
+    toggle_001.ogg
+    toggle_002.ogg
+    toggle_003.ogg
+    toggle_004.ogg
+
+Impact Sounds  (130 files)
+  Source:  https://kenney.nl/assets/impact-sounds
+  License: CC0
+  Files:
+    footstep_carpet_000.ogg
+    footstep_carpet_001.ogg
+    footstep_carpet_002.ogg
+    footstep_carpet_003.ogg
+    footstep_carpet_004.ogg
+    footstep_concrete_000.ogg
+    footstep_concrete_001.ogg
+    footstep_concrete_002.ogg
+    footstep_concrete_003.ogg
+    footstep_concrete_004.ogg
+    footstep_grass_000.ogg
+    footstep_grass_001.ogg
+    footstep_grass_002.ogg
+    footstep_grass_003.ogg
+    footstep_grass_004.ogg
+    footstep_snow_000.ogg
+    footstep_snow_001.ogg
+    footstep_snow_002.ogg
+    footstep_snow_003.ogg
+    footstep_snow_004.ogg
+    footstep_wood_000.ogg
+    footstep_wood_001.ogg
+    footstep_wood_002.ogg
+    footstep_wood_003.ogg
+    footstep_wood_004.ogg
+    impactBell_heavy_000.ogg
+    impactBell_heavy_001.ogg
+    impactBell_heavy_002.ogg
+    impactBell_heavy_003.ogg
+    impactBell_heavy_004.ogg
+    impactGeneric_light_000.ogg
+    impactGeneric_light_001.ogg
+    impactGeneric_light_002.ogg
+    impactGeneric_light_003.ogg
+    impactGeneric_light_004.ogg
+    impactGlass_heavy_000.ogg
+    impactGlass_heavy_001.ogg
+    impactGlass_heavy_002.ogg
+    impactGlass_heavy_003.ogg
+    impactGlass_heavy_004.ogg
+    impactGlass_light_000.ogg
+    impactGlass_light_001.ogg
+    impactGlass_light_002.ogg
+    impactGlass_light_003.ogg
+    impactGlass_light_004.ogg
+    impactGlass_medium_000.ogg
+    impactGlass_medium_001.ogg
+    impactGlass_medium_002.ogg
+    impactGlass_medium_003.ogg
+    impactGlass_medium_004.ogg
+    impactMetal_heavy_000.ogg
+    impactMetal_heavy_001.ogg
+    impactMetal_heavy_002.ogg
+    impactMetal_heavy_003.ogg
+    impactMetal_heavy_004.ogg
+    impactMetal_light_000.ogg
+    impactMetal_light_001.ogg
+    impactMetal_light_002.ogg
+    impactMetal_light_003.ogg
+    impactMetal_light_004.ogg
+    impactMetal_medium_000.ogg
+    impactMetal_medium_001.ogg
+    impactMetal_medium_002.ogg
+    impactMetal_medium_003.ogg
+    impactMetal_medium_004.ogg
+    impactMining_000.ogg
+    impactMining_001.ogg
+    impactMining_002.ogg
+    impactMining_003.ogg
+    impactMining_004.ogg
+    impactPlank_medium_000.ogg
+    impactPlank_medium_001.ogg
+    impactPlank_medium_002.ogg
+    impactPlank_medium_003.ogg
+    impactPlank_medium_004.ogg
+    impactPlate_heavy_000.ogg
+    impactPlate_heavy_001.ogg
+    impactPlate_heavy_002.ogg
+    impactPlate_heavy_003.ogg
+    impactPlate_heavy_004.ogg
+    impactPlate_light_000.ogg
+    impactPlate_light_001.ogg
+    impactPlate_light_002.ogg
+    impactPlate_light_003.ogg
+    impactPlate_light_004.ogg
+    impactPlate_medium_000.ogg
+    impactPlate_medium_001.ogg
+    impactPlate_medium_002.ogg
+    impactPlate_medium_003.ogg
+    impactPlate_medium_004.ogg
+    impactPunch_heavy_000.ogg
+    impactPunch_heavy_001.ogg
+    impactPunch_heavy_002.ogg
+    impactPunch_heavy_003.ogg
+    impactPunch_heavy_004.ogg
+    impactPunch_medium_000.ogg
+    impactPunch_medium_001.ogg
+    impactPunch_medium_002.ogg
+    impactPunch_medium_003.ogg
+    impactPunch_medium_004.ogg
+    impactSoft_heavy_000.ogg
+    impactSoft_heavy_001.ogg
+    impactSoft_heavy_002.ogg
+    impactSoft_heavy_003.ogg
+    impactSoft_heavy_004.ogg
+    impactSoft_medium_000.ogg
+    impactSoft_medium_001.ogg
+    impactSoft_medium_002.ogg
+    impactSoft_medium_003.ogg
+    impactSoft_medium_004.ogg
+    impactTin_medium_000.ogg
+    impactTin_medium_001.ogg
+    impactTin_medium_002.ogg
+    impactTin_medium_003.ogg
+    impactTin_medium_004.ogg
+    impactWood_heavy_000.ogg
+    impactWood_heavy_001.ogg
+    impactWood_heavy_002.ogg
+    impactWood_heavy_003.ogg
+    impactWood_heavy_004.ogg
+    impactWood_light_000.ogg
+    impactWood_light_001.ogg
+    impactWood_light_002.ogg
+    impactWood_light_003.ogg
+    impactWood_light_004.ogg
+    impactWood_medium_000.ogg
+    impactWood_medium_001.ogg
+    impactWood_medium_002.ogg
+    impactWood_medium_003.ogg
+    impactWood_medium_004.ogg
+
+Digital Audio  (62 files)
+  Source:  https://kenney.nl/assets/digital-audio
+  License: CC0
+  Files:
+    highDown.ogg
+    highUp.ogg
+    laser1.ogg
+    laser2.ogg
+    laser3.ogg
+    laser4.ogg
+    laser5.ogg
+    laser6.ogg
+    laser7.ogg
+    laser8.ogg
+    laser9.ogg
+    lowDown.ogg
+    lowRandom.ogg
+    lowThreeTone.ogg
+    pepSound1.ogg
+    pepSound2.ogg
+    pepSound3.ogg
+    pepSound4.ogg
+    pepSound5.ogg
+    phaseJump1.ogg
+    phaseJump2.ogg
+    phaseJump3.ogg
+    phaseJump4.ogg
+    phaseJump5.ogg
+    phaserDown1.ogg
+    phaserDown2.ogg
+    phaserDown3.ogg
+    phaserUp1.ogg
+    phaserUp2.ogg
+    phaserUp3.ogg
+    phaserUp4.ogg
+    phaserUp5.ogg
+    phaserUp6.ogg
+    phaserUp7.ogg
+    powerUp1.ogg
+    powerUp10.ogg
+    powerUp11.ogg
+    powerUp12.ogg
+    powerUp2.ogg
+    powerUp3.ogg
+    powerUp4.ogg
+    powerUp5.ogg
+    powerUp6.ogg
+    powerUp7.ogg
+    powerUp8.ogg
+    powerUp9.ogg
+    spaceTrash1.ogg
+    spaceTrash2.ogg
+    spaceTrash3.ogg
+    spaceTrash4.ogg
+    spaceTrash5.ogg
+    threeTone1.ogg
+    threeTone2.ogg
+    tone1.ogg
+    twoTone1.ogg
+    twoTone2.ogg
+    zap1.ogg
+    zap2.ogg
+    zapThreeToneDown.ogg
+    zapThreeToneUp.ogg
+    zapTwoTone.ogg
+    zapTwoTone2.ogg
+
+Casino Audio  (54 files)
+  Source:  https://kenney.nl/assets/casino-audio
+  License: CC0
+  Files:
+    card-fan-1.ogg
+    card-fan-2.ogg
+    card-place-1.ogg
+    card-place-2.ogg
+    card-place-3.ogg
+    card-place-4.ogg
+    card-shove-1.ogg
+    card-shove-2.ogg
+    card-shove-3.ogg
+    card-shove-4.ogg
+    card-shuffle.ogg
+    card-slide-1.ogg
+    card-slide-2.ogg
+    card-slide-3.ogg
+    card-slide-4.ogg
+    card-slide-5.ogg
+    card-slide-6.ogg
+    card-slide-7.ogg
+    card-slide-8.ogg
+    cards-pack-open-1.ogg
+    cards-pack-open-2.ogg
+    cards-pack-take-out-1.ogg
+    cards-pack-take-out-2.ogg
+    chip-lay-1.ogg
+    chip-lay-2.ogg
+    chip-lay-3.ogg
+    chips-collide-1.ogg
+    chips-collide-2.ogg
+    chips-collide-3.ogg
+    chips-collide-4.ogg
+    chips-handle-1.ogg
+    chips-handle-2.ogg
+    chips-handle-3.ogg
+    chips-handle-4.ogg
+    chips-handle-5.ogg
+    chips-handle-6.ogg
+    chips-stack-1.ogg
+    chips-stack-2.ogg
+    chips-stack-3.ogg
+    chips-stack-4.ogg
+    chips-stack-5.ogg
+    chips-stack-6.ogg
+    dice-grab-1.ogg
+    dice-grab-2.ogg
+    dice-shake-1.ogg
+    dice-shake-2.ogg
+    dice-shake-3.ogg
+    dice-throw-1.ogg
+    dice-throw-2.ogg
+    dice-throw-3.ogg
+    die-throw-1.ogg
+    die-throw-2.ogg
+    die-throw-3.ogg
+    die-throw-4.ogg
+
+Music Jingles  (85 files)
+  Source:  https://kenney.nl/assets/music-jingles
+  License: CC0
+  Files:
+    8-Bit jingles/jingles_NES00.ogg
+    8-Bit jingles/jingles_NES01.ogg
+    8-Bit jingles/jingles_NES02.ogg
+    8-Bit jingles/jingles_NES03.ogg
+    8-Bit jingles/jingles_NES04.ogg
+    8-Bit jingles/jingles_NES05.ogg
+    8-Bit jingles/jingles_NES06.ogg
+    8-Bit jingles/jingles_NES07.ogg
+    8-Bit jingles/jingles_NES08.ogg
+    8-Bit jingles/jingles_NES09.ogg
+    8-Bit jingles/jingles_NES10.ogg
+    8-Bit jingles/jingles_NES11.ogg
+    8-Bit jingles/jingles_NES12.ogg
+    8-Bit jingles/jingles_NES13.ogg
+    8-Bit jingles/jingles_NES14.ogg
+    8-Bit jingles/jingles_NES15.ogg
+    8-Bit jingles/jingles_NES16.ogg
+    Hit jingles/jingles_HIT00.ogg
+    Hit jingles/jingles_HIT01.ogg
+    Hit jingles/jingles_HIT02.ogg
+    Hit jingles/jingles_HIT03.ogg
+    Hit jingles/jingles_HIT04.ogg
+    Hit jingles/jingles_HIT05.ogg
+    Hit jingles/jingles_HIT06.ogg
+    Hit jingles/jingles_HIT07.ogg
+    Hit jingles/jingles_HIT08.ogg
+    Hit jingles/jingles_HIT09.ogg
+    Hit jingles/jingles_HIT10.ogg
+    Hit jingles/jingles_HIT11.ogg
+    Hit jingles/jingles_HIT12.ogg
+    Hit jingles/jingles_HIT13.ogg
+    Hit jingles/jingles_HIT14.ogg
+    Hit jingles/jingles_HIT15.ogg
+    Hit jingles/jingles_HIT16.ogg
+    Pizzicato jingles/jingles_PIZZI00.ogg
+    Pizzicato jingles/jingles_PIZZI01.ogg
+    Pizzicato jingles/jingles_PIZZI02.ogg
+    Pizzicato jingles/jingles_PIZZI03.ogg
+    Pizzicato jingles/jingles_PIZZI04.ogg
+    Pizzicato jingles/jingles_PIZZI05.ogg
+    Pizzicato jingles/jingles_PIZZI06.ogg
+    Pizzicato jingles/jingles_PIZZI07.ogg
+    Pizzicato jingles/jingles_PIZZI08.ogg
+    Pizzicato jingles/jingles_PIZZI09.ogg
+    Pizzicato jingles/jingles_PIZZI10.ogg
+    Pizzicato jingles/jingles_PIZZI11.ogg
+    Pizzicato jingles/jingles_PIZZI12.ogg
+    Pizzicato jingles/jingles_PIZZI13.ogg
+    Pizzicato jingles/jingles_PIZZI14.ogg
+    Pizzicato jingles/jingles_PIZZI15.ogg
+    Pizzicato jingles/jingles_PIZZI16.ogg
+    Sax jingles/jingles_SAX00.ogg
+    Sax jingles/jingles_SAX01.ogg
+    Sax jingles/jingles_SAX02.ogg
+    Sax jingles/jingles_SAX03.ogg
+    Sax jingles/jingles_SAX04.ogg
+    Sax jingles/jingles_SAX05.ogg
+    Sax jingles/jingles_SAX06.ogg
+    Sax jingles/jingles_SAX07.ogg
+    Sax jingles/jingles_SAX08.ogg
+    Sax jingles/jingles_SAX09.ogg
+    Sax jingles/jingles_SAX10.ogg
+    Sax jingles/jingles_SAX11.ogg
+    Sax jingles/jingles_SAX12.ogg
+    Sax jingles/jingles_SAX13.ogg
+    Sax jingles/jingles_SAX14.ogg
+    Sax jingles/jingles_SAX15.ogg
+    Sax jingles/jingles_SAX16.ogg
+    Steel jingles/jingles_STEEL00.ogg
+    Steel jingles/jingles_STEEL01.ogg
+    Steel jingles/jingles_STEEL02.ogg
+    Steel jingles/jingles_STEEL03.ogg
+    Steel jingles/jingles_STEEL04.ogg
+    Steel jingles/jingles_STEEL05.ogg
+    Steel jingles/jingles_STEEL06.ogg
+    Steel jingles/jingles_STEEL07.ogg
+    Steel jingles/jingles_STEEL08.ogg
+    Steel jingles/jingles_STEEL09.ogg
+    Steel jingles/jingles_STEEL10.ogg
+    Steel jingles/jingles_STEEL11.ogg
+    Steel jingles/jingles_STEEL12.ogg
+    Steel jingles/jingles_STEEL13.ogg
+    Steel jingles/jingles_STEEL14.ogg
+    Steel jingles/jingles_STEEL15.ogg
+    Steel jingles/jingles_STEEL16.ogg

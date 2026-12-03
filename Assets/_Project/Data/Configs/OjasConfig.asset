@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4c98a745e2f16d4893d6036cd51e658, type: 3}
+  m_Name: OjasConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Player.OjasConfig
+  maxSlideSpeed: 7
+  accelerationTime: 0.35
+  decelerationTime: 0.15
+  airControl: 0.7
+  jumpHeightTap: 2.5
+  jumpHeightHold: 4
+  maxJumpHoldTime: 0.25
+  gravityScale: 3
+  coyoteTime: 0.1
+  jumpBufferTime: 0.12
+  maxFallSpeed: 18
+  flipAngle: 90
+  flipDuration: 0.3
+  landingSquashScale: {x: 1.25, y: 0.75}
+  squashRecoveryTime: 0.12
+  minSquashFallSpeed: 2

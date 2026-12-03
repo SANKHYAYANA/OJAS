@@ -17,7 +17,7 @@ OJAS is a 2D level-based action platformer where the player is a divine orb of l
 | Target audience | Ages 8 to 30, casual-to-mid-core players who like short, skill-based levels |
 | Primary market | India first, then global |
 | Business model | Free to play: rewarded ads, light interstitials, Remove Ads purchase, cosmetic skins |
-| Session length | 1 to 3 minutes per level; 10 to 15 minutes per sitting |
+| Session length | 3 to 5 minutes per level (5 sections with a Diya after each); 10 to 15 minutes per sitting |
 | Team | Solo developer working with Claude Code connected to Unity |
 
 ### Unique selling points
@@ -78,11 +78,12 @@ There are three kinds of characters in World 1: the hero Ojas, the villain Rahu,
 
 ### Ojas (player)
 
-- **What:** a small golden orb of divine energy with two simple white eyes.
-- **Personality:** brave, curious, a little playful. Expresses emotion only through eyes, squash and stretch, and small sounds.
-- **Look:** warm golden core, soft outer glow, faint particle trail while moving.
-- **Size:** 1 Unity unit in diameter (the reference size for all level design).
-- **States:** idle (gentle pulse), rolling, jumping, falling, landing (squash), dashing (stretched streak), hurt (white flash), low light (dimmer, smaller glow), death (bursts into sparks).
+- **What:** a small glowing golden cube of divine energy with a simple sun/lotus symbol on its face.
+- **Personality:** brave, curious, a little playful. Expresses emotion only through the face symbol (brightness and pulse), squash and stretch, and small sounds.
+- **Look:** warm golden body with slightly rounded corners, a brighter warm-white sun/lotus symbol on the face, soft outer glow, faint particle trail while moving.
+- **Size:** 1 x 1 Unity unit (the reference size for all level design).
+- **Motion:** Ojas slides along the ground and never rolls. In the air it flips 90 degrees (visual only) and always lands flat on a face. Every landing squashes it briefly.
+- **States:** idle (gentle pulse of the symbol), sliding, jumping (90-degree flip), falling, landing (squash), dashing (stretched streak), hurt (white flash), low light (dimmer, smaller glow), death (bursts into sparks).
 
 ### Rahu (villain)
 
@@ -96,8 +97,10 @@ All enemies share one visual language: black body, glowing red eyes, slight smok
 
 | Enemy | First level | Look | Weak point |
 | --- | --- | --- | --- |
-| Shadow Slime | 2 | Small black blob that squishes as it moves | Stomp from above |
-| Shadow Bat | 6 | Flapping black shape with red eyes | Stomp, or Light Burst |
+| Shadow Slime | 1 | Small black blob that squishes as it moves | Stomp from above, or Light Strike |
+| Shadow Bat | 1 | Flapping black shape with red eyes | Light Strike, stomp, or Light Burst |
+| Shadow Spitter | 1 | Hunched black plant-like shape rooted to a ledge | Light Strike (its spit orbs can be struck too) |
+| Shadow Brute | 1 | Big hulking walker with heavy shoulders | From behind, or while stunned after it crashes into a wall |
 | Dark Guardian (mini-boss) | 5 | Large stone golem made of shadow | Head, when stunned |
 | Rahu's Shadow (boss) | 10 | Giant smoky upper body with arms | Glowing cracks, when exposed |
 
@@ -105,20 +108,20 @@ Full behaviour values are in section 6.
 
 ## 4. Core gameplay loop and controls
 
-The player rolls Ojas through a dark level, uses light to reveal paths and beat enemies, lights Diyas, and reaches the Great Diya at the end.
+The player slides Ojas through a dark level, uses light to reveal paths and beat enemies, lights Diyas, and reaches the Great Diya at the end.
 
 ### Moment-to-moment loop (seconds)
 
-1. Roll and jump through the level.
+1. Slide and jump through the level.
 2. Bring Ojas's glow near hidden platforms to make them solid.
-3. Stomp enemies or avoid traps.
+3. Beat enemies with Light Strike or a stomp, and avoid traps.
 4. Collect Surya Shards and light orbs.
 5. Light the next Diya: checkpoint saved, color spreads, light refilled.
 
 ### Level loop (minutes)
 
 1. Choose a level on the World Map.
-2. Play the level (1 to 3 minutes).
+2. Play the level (3 to 5 minutes, in 5 sections).
 3. Light the Great Diya at the end: the whole level bursts into color.
 4. Results screen: shards collected (0 to 3), time, deaths.
 5. Next level unlocks. Return to the map or replay for missing shards.
@@ -133,18 +136,20 @@ The player rolls Ojas through a dark level, uses light to reveal paths and beat 
 
 | Input | Location | Action |
 | --- | --- | --- |
-| Left button | Bottom-left | Roll left |
-| Right button | Bottom-left, next to Left | Roll right |
+| Left button | Bottom-left | Slide left |
+| Right button | Bottom-left, next to Left | Slide right |
 | Jump button | Bottom-right | Jump (hold for higher jump) |
+| Attack button | Bottom-right, left of Jump (from Level 1) | Light Strike in the facing direction |
 | Dash button | Bottom-right, above Jump (unlocks in Level 7) | Divine Dash in the facing direction |
-| Burst button | Bottom-right, left of Jump (unlocks in Level 8) | Light Burst |
+| Burst button | Bottom-right, above Attack (unlocks in Level 8) | Light Burst |
 | Pause | Top-right corner | Pause menu |
 
 Control rules:
 
 - Buttons are large (at least 120 x 120 px on a 1080p screen) and semi-transparent.
 - Settings allow button size and opacity changes, and swapping sides for left-handed players.
-- On web and PC: A/D or arrow keys to move, Space to jump, Shift to dash, E for Light Burst, Esc to pause.
+- The Attack and Jump buttons sit side by side so a thumb can roll from one to the other (jump, then strike in the air).
+- On web and PC: A/D or arrow keys to move, Space to jump, J for Light Strike, Shift to dash, E for Light Burst, Esc to pause.
 - Optional later: gamepad support on PC.
 
 ## 5. Mechanics and systems
@@ -153,11 +158,17 @@ All numbers below are starting values for the prototype. They will be tuned thro
 
 ### 5.1 Movement (Ojas)
 
-Ojas is a physics ball (Rigidbody2D + CircleCollider2D) that rolls with torque plus a small direct force for responsive control.
+Ojas is a physics cube (Rigidbody2D + BoxCollider2D) that slides: movement sets horizontal velocity directly toward a target speed, with no torque and no rolling. The Rigidbody2D has rotation frozen, and the collider uses a zero-friction physics material so Ojas never sticks to walls; ground deceleration is handled in code.
+
+The flip and squash are visual only. They are applied to a child sprite object, never to the Rigidbody2D or collider, so they never change physics or hitboxes.
+
+- **Jump flip:** on jump, the visual rotates 90 degrees in the facing direction over the time it takes to reach the top of the jump, eased. On landing it snaps to the nearest 90-degree angle, so Ojas always lands flat on a face. Because the cube is symmetric, every face looks the same.
+- **Landing squash:** on landing, the visual squashes (wider and shorter), then springs back with easing. The squash is scaled by fall speed; tiny drops give only a small squash.
 
 | Parameter | Start value | Notes |
 | --- | --- | --- |
-| Max roll speed | 7 units/s | Feels quick but controllable |
+| Max slide speed | 7 units/s | Feels quick but controllable |
+| Ground deceleration | max to 0 in 0.15 s | Stops quickly when input is released; no ice feel |
 | Acceleration | 0 to max in 0.35 s | Snappy start |
 | Air control | 70% of ground control | Can still steer mid-jump |
 | Jump height (tap) | 2.5 units | Short hop |
@@ -166,6 +177,11 @@ Ojas is a physics ball (Rigidbody2D + CircleCollider2D) that rolls with torque p
 | Coyote time | 0.1 s | Can still jump just after leaving a ledge |
 | Jump buffer | 0.12 s | A jump pressed just before landing still counts |
 | Max fall speed | 18 units/s | Prevents passing through thin colliders |
+| Jump flip angle | 90 degrees | Visual only; direction follows facing |
+| Jump flip duration | 0.3 s | Eased; snaps to nearest 90 degrees on landing |
+| Landing squash | scale X 1.25, Y 0.75 at full strength | Visual only; full strength at max fall speed |
+| Squash recovery | 0.12 s | Eased spring back to 1 x 1 |
+| Min squash fall speed | 2 units/s | Below this, no squash |
 
 ### 5.2 Light radius (Ojas's glow)
 
@@ -236,8 +252,50 @@ Ojas's glow is a circle of light around the orb. It is the core mechanic.
 | Item | Per level | Effect |
 | --- | --- | --- |
 | Surya Shard | 3 (one on the main path, two hidden) | Counts toward level rating and world unlocks |
-| Light orb | 20 to 40 | Refills 15 energy; counted for a level score |
+| Light orb | 40 to 60 (about 10 to 12 per section) | Refills 15 energy; counted for a level score. Defeated enemies also drop one |
+| Light Spirit | 5 per level, each in a hidden cage | Freed with Light Strike; shown on the Results screen as "Spirits freed x/5" (see 5.13) |
 | Hidden Tejas Gem | 0 or 1 (from Level 4 on) | Unlocks lore entries and a secret skin |
+
+### 5.12 Light Strike (from Level 1)
+
+Ojas's basic attack: a short golden slash of light in front of it.
+
+| Parameter | Start value | Notes |
+| --- | --- | --- |
+| Range | 1.5 units in front of Ojas | Hit area 1.5 x 1.3 units, in the facing direction |
+| Active time | 0.15 s | Each target can be hit once per strike |
+| Cooldown | 0.4 s | From one strike to the next |
+| Damage | 1 | Stomping an enemy also does 1 damage |
+| Knockback | 6 units/s | Pushes enemies away; heavy enemies take less |
+| Forward lunge | 0.3 units over 0.08 s | Small step forward with every strike, on the ground or in the air |
+| Hit-stop | 0.04 s | A tiny freeze-frame when a strike or stomp lands |
+
+- **What it hits:** enemies, enemy projectiles (Shadow Spitter orbs), and cracked walls (which break and often hide secrets).
+- **Feel:** a quick golden slash VFX, a whoosh sound, a hit sound plus a gold spark on contact, and a very small screen shake (can be turned off).
+- **Stomp still works:** landing on an enemy from above does 1 damage and bounces Ojas 3 units up. Some enemies block hits from certain sides (see 6.2).
+- Strike costs no energy. All values live in OjasConfig.
+
+### 5.13 Trapped Light Spirits (from Level 1)
+
+Rahu has locked small spirits of light in dark cages. Freeing them is optional and rewards exploration.
+
+- **5 cages per level,** always off the main path: behind rubble, on optional high routes, behind enemies, inside secret rooms. A faint gold flicker inside each cage gives it away to a sharp-eyed player.
+- **Freeing:** one Light Strike breaks the cage (stomps don't). Its red-glowing bars shatter into smoke.
+- **The spirit:** a small golden wisp that follows Ojas for 2 s with a happy chirp, circling it. Then it rises into the sky and becomes a star that stays in the background for the rest of the level.
+- **Counted:** the Results screen shows "Spirits freed 3/5". The best count per level is saved. Later this may unlock lore entries or a skin; for now it is a completion goal only.
+- Freed spirits stay freed after a death. The cage stays broken.
+
+### 5.14 Rahu's Shadow Chase (level finale event)
+
+A chase that turns the end of a level into an escape. First used in Level 1, Section 5.
+
+- **Start:** after the last checkpoint Diya, when Ojas crosses a trigger point, a giant dark hand of Rahu rises from the void behind him. It takes 1.2 s to rise (the warning), with a deep roar and a short screen shake.
+- **Chase:** the hand sweeps after Ojas at 6.3 units/s (90% of Ojas's top speed, 7). If it falls more than 12 units behind, it speeds up to 7.5 units/s, so it always stays on screen just behind Ojas. Touching it is instant death.
+- **Pressure, not unfairness:** the chase route has no timed traps that force the player to stop and wait (no crushers, no rail saws). It uses only jump-timing hazards: falling platforms, spike pits, darts that can be jumped over. At top speed Ojas pulls slowly ahead; small mistakes cost distance, not life.
+- **Presentation:** faster music (the boss track crossfades in over 0.5 s), the camera leads further ahead so more of the route is visible, and the screen darkens behind the hand with smoke trailing from its fingers.
+- **Death during the chase:** Ojas respawns at the last Diya, the hand sinks back into the void, and the chase restarts when Ojas crosses the trigger again.
+- **End:** lighting the Great Diya burns the hand away. The color wave hits it, it dissolves into smoke with Rahu's roar, and the music returns to the light theme and the victory jingle.
+- All values (speeds, catch-up distance, rise time, trigger and end points) live in a ChaseConfig asset and in the level.
 
 ## 6. Obstacles and enemies catalogue
 
@@ -247,23 +305,38 @@ Each obstacle and enemy is one prefab with one script and its own config values.
 
 | Obstacle | First level | Behaviour | Effect on Ojas | Start values |
 | --- | --- | --- | --- | --- |
-| Spikes | 3 | Static, red-tipped | Instant death | Sizes: 1, 2, 3 units wide |
+| Spikes | 1 | Static, red-tipped | Instant death | Sizes: 1, 2, 3 units wide |
 | Pushable stone box | 4 | Physics box Ojas can push | Platform to climb | Mass 2, friction 0.6 |
-| Moving platform | 6 | Moves between two points | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
-| Falling platform | 6 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch, respawns after 3 s |
+| Moving platform | 1 | Moves between two points (or up and down) with eased stops | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
+| Falling platform | 1 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch, respawns after 3 s (at once if Ojas respawns) |
+| Collapsing bridge | 1 | Row of tiles; each tile Ojas steps on shakes, then drops (the next tile follows 0.15 s later) | Fall risk: keep moving | Shake 0.35 s per tile, tiles return after 4 s or when Ojas respawns |
+| Crusher | 1 | Heavy stone block that slams down on a fixed timer | Instant death if under it during the slam | Every 2.2 s; 0.7 s warning (shake, falling dust, red underside glows); slam 22 units/s; stays down 0.6 s; rises 2.5 units/s |
+| Dart shooter | 1 | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
+| Cracked wall | 1 | Stone wall with glowing cracks | Blocks the way until broken | Breaks with one Light Strike; usually hides a secret |
+| Spirit cage | 1 | Small black cage with red-glowing bars and a gold spirit inside | Harmless | Breaks with one Light Strike; frees a Light Spirit (5.13) |
+| Rahu's hand (chase) | 1 | Giant shadow hand that rises from the void and chases Ojas (5.14) | Instant death on touch | Rise 1.2 s; 6.3 units/s, 7.5 units/s when more than 12 units behind |
 | Shadow wall | 7 | Thin wall of smoke | Blocks path; Dash passes through | Thickness 0.5 units |
 | Darkness pool | 8 | Swirling black liquid | Drains 25 energy/s | Any width; no instant death |
-| Spinning saw | 9 | Rotates on a fixed point or rail | Instant death | Spin 360 deg/s, rail speed 2.5 units/s |
+| Spinning saw | 1 | Rotates on a fixed point or on a visible rail | Instant death | Spin 360 deg/s, rail speed 2.5 units/s, 0.3 s pause at rail ends |
 | Saw switch | 9 | Button on the floor | Stops linked saws | Saws stop for 4 s, with a visible countdown ring |
 | Light Platform | 3 (intro), core from 6 | Solid only inside glow | See 5.3 | Fade in 0.15 s, grace 0.4 s |
 | Eclipse shelter | 8 | Stone arch with a lotus mark | Safe zone from the eclipse | Width 2 units |
+
+Trap rules:
+
+- Every trap is a black silhouette with red danger accents. Red always means "this can hurt you".
+- Every moving or timed trap warns before it can hurt: shaking, dust, a red glow or a flashing red eye, plus a sound. Static traps (spikes, saws) are always visible before Ojas can reach them (7.1 rule 4).
+- Traps run on fixed timers or player contact, never at random, so players can learn them.
+- Trap sounds fade with distance from the camera, so off-screen traps stay quiet.
 
 ### 6.2 Enemies
 
 | Enemy | Movement | How it hurts | How to defeat | Start values |
 | --- | --- | --- | --- | --- |
-| Shadow Slime | Patrols between two points; turns at edges | Side contact: -34 energy | Stomp from above, or Light Burst | Speed 1.5 units/s; Ojas bounces 3 units up after a stomp |
-| Shadow Bat | Flies in a sine wave or dives toward Ojas when within 5 units | Contact: -34 energy | Stomp, Dash, or Light Burst | Speed 2.5 units/s; dive warning: eyes flash 0.5 s before |
+| Shadow Slime | Patrols between platform edges (never walks off). When Ojas is within 4 units it hops toward him (only where it can land safely) | Side contact: -34 energy | Stomp, Light Strike, or Light Burst | Health 2; speed 1.5 units/s; hop warning: crouch + eyes flash 0.5 s; hop 2 units across, 1.2 high |
+| Shadow Bat | Flies a sine-wave patrol. When Ojas is within 5 units it hovers, flashes its eyes 0.5 s, dives at where Ojas was, then flies back up | Contact: -34 energy | Light Strike, stomp, Dash, or Light Burst | Health 1; speed 2.5 units/s; dive 7 units/s; 1.5 s between dives |
+| Shadow Spitter | Rooted on a ledge; turns to face Ojas within 8 units. Glows red and flashes its eyes 0.6 s, then spits a slow dark orb that arcs toward Ojas | Contact or spit orb: -34 energy | Light Strike or stomp. Spit orbs can be destroyed with Light Strike | Health 3; one spit every 2.5 s; orb flight 1.3 s, low gravity |
+| Shadow Brute | A big walker that patrols edge to edge. When Ojas is in front of it within 7 units and at a similar height, it roars for 1 s (wind-up, eyes flash, body shakes), then charges | Contact or charge: -34 energy | Only from behind, or while stunned. Charging into a wall stuns it for 1.5 s | Health 4; patrol 1.2 units/s; charge 7 units/s up to 10 units; stops at ledges; frontal hits clang off |
 | Dark Guardian (Level 5 mini-boss) | See 6.3 | Slam shockwave, rolling boulders | 3 head stomps while stunned | Health 3 |
 | Rahu's Shadow (Level 10 boss) | See 6.4 | Falling darkness, sweeping hands, eclipse | Hit glowing cracks; light 3 arena Diyas | Health 3 phases |
 
@@ -272,6 +345,9 @@ Enemy fairness rules:
 - Every enemy attack is shown at least 0.5 s before it happens (eyes flash, wind-up pose, sound).
 - Enemies never spawn off-screen next to the player.
 - Defeated enemies burst into gray smoke that turns into a light orb.
+- Walkers never walk or get knocked off ledges. Only flyers leave the ground.
+- Every enemy has a black body, glowing red eyes and a little smoke at its edges, flashes white when hit, and is knocked back.
+- When Ojas respawns, living enemies return to where they started; defeated enemies stay defeated.
 
 ### 6.3 Dark Guardian (Level 5)
 
@@ -299,19 +375,21 @@ World 1, "The Fallen Village", has 10 levels. Each one teaches one new idea, tes
 ### 7.1 Level design rules (apply to every level)
 
 1. **Teach, test, twist.** Show a new element safely first, then add danger, then combine it with something the player already knows.
-2. **One new element per level** at most. Bosses introduce none.
-3. **Diyas every 30 to 45 seconds of play.** A player should never repeat more than 45 seconds after a death.
+2. **Sections.** A level has 5 sections of 40 to 60 seconds each (about 90 to 120 units). Each section introduces at most one new idea (or one small group of related ideas), teaches it safely, then tests it; the last section combines what came before. Bosses introduce nothing new.
+3. **A Diya at the end of every section** (and one more before the final run of the last section). A player should never repeat more than about 60 seconds after a death.
 4. **Read before risk.** Every hazard is visible on screen at least 1 second before Ojas can reach it at full speed. The camera looks ahead in the direction of travel.
 5. **Shard placement.** Shard 1 sits on the main path. Shard 2 needs a small detour or skill. Shard 3 is hidden, usually behind a Light Platform route or a fake wall.
 6. **No blind jumps.** The landing spot of every required jump is visible before the jump.
 7. **Grid.** Levels are built on a 1-unit tile grid. Standard jump gap: up to 4 units across, up to 3 units up.
-8. **Length.** Levels 1 to 4: 60 to 90 s for a first-time player. Levels 6 to 9: 90 to 150 s. Bosses: 2 to 3 min.
+8. **Length.** Every normal level: 3 to 5 minutes for a first-time player, 450 to 600 units long. Bosses: 2 to 3 min.
+9. **Variety.** Every section mixes long flowing runs with high and low paths, climbs, drops and gaps, and offers at least one optional higher or riskier route with orbs. Terrain reads as ruined village and temple, never as a row of boxes.
+10. **Jump range.** Required jumps stay inside Ojas's real range from OjasConfig: up to 4 units across and 3 units up (a full hold jump reaches 4 up and about 7 across at top speed, so this leaves a margin). Wider gaps are only for optional routes or are taken with a running start on flat ground.
 
 ### 7.2 Difficulty curve
 
 | Level | Difficulty (1 to 10) | Expected deaths, first try |
 | --- | --- | --- |
-| 1 | 1 | 0 |
+| 1 | 2 | 1 to 3 |
 | 2 | 2 | 0 to 1 |
 | 3 | 3 | 1 to 2 |
 | 4 | 3 | 1 to 2 |
@@ -326,10 +404,16 @@ World 1, "The Fallen Village", has 10 levels. Each one teaches one new idea, tes
 
 **Level 1: First Light**
 
-- **Teaches:** rolling, jumping, collecting light orbs, lighting a Diya.
-- **Layout:** (a) flat ground with the intro animation of Ojas landing; on-screen hint arrows for move and jump. (b) Small steps and 1-unit gaps. (c) A 3-unit gap over a shallow pit with no death (Ojas just rolls back out). (d) First Diya: the color wave plays for the first time. (e) A short slope down to the Great Diya.
-- **Diyas:** 1 + Great Diya. **Shards:** on the path, on top of a small ledge, inside a small cave reached by rolling under a low roof.
-- **Goal for the player:** "I understand the game and it feels good."
+A long showcase level (about 593 units, 4 to 4.5 minutes for a first-time player) through the ruined village and up to the temple. Each of its 5 sections introduces one thing and ends with a Diya. The full map is in `Docs/Levels/Level01_FirstLight_Layout.txt` (render it with `Tools/render_level_map.ps1`).
+
+1. **Awakening (x 0 to 112).** Movement, tap and hold jumps, light orbs. A landing plaza with an orb line, a low wall and rubble to climb, a 4-unit gap over a shallow pit with no death (Ojas just climbs back out), a rooftop high route with orbs above a street low route, a sunken lane, temple steps. Hanging lanterns along the street, the rooftop beam and the temple steps light up as Ojas passes. **Rahu's eyes, moment 1:** above the rooftops, the eyes open in the far clouds for the first time. **Spirit cage 1** is half hidden behind rubble in the sunken lane. **Diya 1:** the first color wave.
+2. **First Shadows (x 110 to 241).** Shadow Slimes, stomp and Light Strike, spikes. The first slime has a ledge above it, so the natural move is to drop onto it. Then a spike pit, two slimes at different heights (the Light Strike hint appears here), and a ledge edge with spikes. **Temple tower:** a 22-unit zig-zag climb (ledges 3 across and 3 up) with an orb on every ledge and **Shard 1** on top, then a leap off the top across a void into a long drop past a trail of orbs. Then spike pits with a slime between them, and an optional slime-bounce ledge with orbs and **spirit cage 2** at its far end. Lantern rows hang over the two village streets at the start. **Diya 2.**
+3. **The Broken Bridge (x 241 to 359).** Falling platforms over a ravine, with a safe stone ledge between the 2nd and 3rd so first-time players can stop. Then a 24-unit collapsing bridge, a horizontal moving platform under a Shadow Bat, a vertical moving platform up to a high ledge, and stairs down. **Shard 2** is on a risky route of falling platforms above the bridge. **Rahu's eyes, moment 2:** they watch Ojas cross the collapsing bridge. **Spirit cage 3** is at the back of the high ledge after the vertical mover. **Diya 3.**
+4. **Temple Gate (x 357 to 469).** A covered hall with 3 crushers out of step and safe spots between them, then a vertical climb past one dart shooter. Then a rooftop with spikes and a Shadow Spitter on a raised ledge. **Shard 3** is hidden: from the climb, strike the cracked wall to open a room on the hall roof. **Spirit cage 4** is behind the Spitter. **Diya 4.**
+5. **Escape to the Great Diya (x 467 to 593).** A lantern-lit courtyard with a Shadow Brute: dodge its charge so it crashes into the wall, then strike it while it is stunned. Then a saw on a rail and a half-buried saw. An optional high route over them leads to **spirit cage 5**. A crusher guards the path just before **Diya 5**. **Rahu's eyes, moment 3:** the eyes open above Diya 5 as a warning. **Rahu's Shadow Chase (5.14):** leaving Diya 5, the hand rises from the void and chases Ojas over falling platforms, a spike pit and a dart shooter. There are no timed waits on this run. Lighting the **Great Diya** burns the hand away.
+
+- **Diyas:** 5 + Great Diya. **Light orbs:** 60 placed (plus one from each defeated enemy). **Shards:** 1 on the path (tower top), 1 on a risky high route, 1 hidden behind a cracked wall. **Light Spirits:** 5 cages, one per section. **Rahu's eyes:** 3 moments (sections 1, 3 and 5).
+- **Goal for the player:** "I understand the game, I can fight, and I want to see what's next."
 
 **Level 2: Shadow Crawlers**
 
@@ -498,6 +582,10 @@ OJAS uses a minimal silhouette style: a black-and-gray world, a single golden li
 | Dark Guardian | Vector body parts, animated by code | Claude + manual polish |
 | Rahu's Shadow | Large vector silhouette + smoke particles + glow cracks | Claude + manual polish; optional artist |
 | Village backgrounds (3 parallax layers) | Silhouette houses, trees, temple | Free silhouette packs (itch.io, Kenney) |
+| Rahu's hand (chase) | Large silhouette hand + smoke particles + red glow in the palm creases | Claude (generated) + manual polish |
+| Rahu's eyes | Pair of huge eye sprites with lids, set into the far cloud layer | Claude (generated) |
+| Spirit cages, Light Spirits | Small cage silhouette with red bars; gold wisp with tiny wings; star sprite | Claude (generated) |
+| Hanging lanterns | Unlit gray lantern sprite + warm glow sprite (no Light2D) | Claude (generated) |
 | UI (buttons, panels, icons) | UI Toolkit + SVG icons | Claude |
 | Story panels (5 total) | Silhouette illustrations | Free packs + manual composition, or an artist |
 | App icon, store art | Polished illustration of Ojas | Manual, or a small artist commission |
@@ -528,6 +616,18 @@ OJAS uses a minimal silhouette style: a black-and-gray world, a single golden li
 | Dash streak | Dash | 15 |
 | Light Burst ring | Burst | 30 |
 | Smoke | Enemies, Rahu, looping | 10 per enemy, 40 for Rahu |
+| Light Strike slash | Strike | 1 to 3 (one arc sprite plus sparks) |
+| Strike hit spark | Strike lands | 8 |
+| Cage break | Spirit cage broken | 12 |
+| Spirit trail | Freed spirit following Ojas, then rising | 10 |
+| Lantern flare | Lantern lights up | 6 |
+| Rahu's hand smoke | During the chase | 30 |
+
+### 10.6 World reactions (atmosphere, no gameplay effect)
+
+- **Hanging lanterns:** paper and brass lanterns hang along village streets and rooftops. Unlit they are dark gray. When Ojas passes within 3 units, each one lights with a small flare and a soft tick, giving a warm glow (a glow sprite, not a Light2D, to stay inside the 4-light budget). Rows of them light up one by one as Ojas runs, and they stay lit, so the path behind him glows.
+- **Rahu's eyes:** 2 to 3 times per level, at fixed points, a pair of huge red eyes opens in the far background clouds. They open over 1.5 s, slowly follow Ojas for about 2 s, then close and fade over 1.5 s, with a low rumble. They are dim and sit behind the fog, so they never compete with real hazards. Each moment plays once per level, not again after a death.
+- **Rahu's Shadow Chase look:** the screen darkens behind the hand with a soft gradient that follows its leading edge, smoke trails from its fingers, and its palm creases glow red.
 
 ## 11. Audio direction
 
