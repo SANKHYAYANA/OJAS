@@ -5066,6 +5066,8 @@ GameObject:
   - component: {fileID: 8765554138778443389}
   - component: {fileID: 1928629264747143658}
   - component: {fileID: 1804549954605575538}
+  - component: {fileID: 6987546596595974536}
+  - component: {fileID: 6811143339157693307}
   m_Layer: 9
   m_Name: Ojas
   m_TagString: Player
@@ -5192,7 +5194,7 @@ MonoBehaviour:
   input: {fileID: 4373697903413389644}
   groundLayers:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 4352
 --- !u!114 &8765554138778443389
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5236,6 +5238,49 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.Player.OjasAudio
   controller: {fileID: 4782344208927176242}
+--- !u!114 &6987546596595974536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4662975703058156359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671aff58ad5108f4db30602cab37f377, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Player.OjasDamage
+  config: {fileID: 11400000, guid: 30a4d2f22b19cfa4bad560ca78240777, type: 2}
+  controller: {fileID: 4782344208927176242}
+  energy: {fileID: 1928629264747143658}
+  body: {fileID: 1793746039489896617}
+  blinkRenderers:
+  - {fileID: 7107078867392690032}
+  - {fileID: 8882743988763700443}
+  glow: {fileID: 8662699994097020539}
+  hitVfx: {fileID: 830227001183732333, guid: f9b6688cbefa54d4db2b87833ff285b9, type: 3}
+  deathVfx: {fileID: 3596616344195823988, guid: b6bd8730ebee811458d1cd3002147cc8, type: 3}
+--- !u!114 &6811143339157693307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4662975703058156359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 187b43ccbb710894e8df9b7ee0427b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Player.LightStrike
+  config: {fileID: 11400000, guid: 30a4d2f22b19cfa4bad560ca78240777, type: 2}
+  input: {fileID: 4373697903413389644}
+  controller: {fileID: 4782344208927176242}
+  body: {fileID: 1793746039489896617}
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 6144
+  slashVfx: {fileID: 5097166950281823017, guid: 4a14e8cf950d9f74e9008592226fd757, type: 3}
+  hitVfx: {fileID: 6150944394817709931, guid: 17ee92778554d8e4a8bfb4f990601822, type: 3}
 --- !u!1 &4778252145489993743
 GameObject:
   m_ObjectHideFlags: 0

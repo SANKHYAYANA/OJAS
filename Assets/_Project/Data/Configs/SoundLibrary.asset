@@ -67,6 +67,162 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 5b6e1093b2fff5a4aa36c107b10f9d29, type: 3}
     volume: 0.7
     pitchRange: {x: 1, y: 1}
+  - id: 10
+    clips:
+    - {fileID: 8300000, guid: 7e999c71d8c6d1b45ab748752f8532fe, type: 3}
+    - {fileID: 8300000, guid: 50a06c7ba924762498287e7c808463b4, type: 3}
+    - {fileID: 8300000, guid: 30bf2f2fc4eeb6c418248bf5f9f027b4, type: 3}
+    volume: 0.8
+    pitchRange: {x: 1.1, y: 1.3}
+  - id: 11
+    clips:
+    - {fileID: 8300000, guid: b69c12d62f2e33b4787fcd20ed8698f2, type: 3}
+    - {fileID: 8300000, guid: fede65a10f1d45846b18dbe08063630a, type: 3}
+    - {fileID: 8300000, guid: 8b9662ae63a2002489819d0e5cd0b726, type: 3}
+    volume: 0.9
+    pitchRange: {x: 0.95, y: 1.1}
+  - id: 12
+    clips:
+    - {fileID: 8300000, guid: 89392286dba9ce049adf6b649f3f841b, type: 3}
+    - {fileID: 8300000, guid: 6b7cdca1db320064a93e7b3c55c921c3, type: 3}
+    - {fileID: 8300000, guid: 45bf82966fa3c01438ef43709856fe5f, type: 3}
+    volume: 0.9
+    pitchRange: {x: 0.9, y: 1.1}
+  - id: 13
+    clips:
+    - {fileID: 8300000, guid: 7c02ab48f20779a4ca034a21ddb42470, type: 3}
+    - {fileID: 8300000, guid: 72a3de2eb195d214ebdbe68054343f1e, type: 3}
+    volume: 1
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 14
+    clips:
+    - {fileID: 8300000, guid: 709f2805a019f9d4c8baa8d3a7145cd3, type: 3}
+    volume: 0.6
+    pitchRange: {x: 0.9, y: 1}
+  - id: 15
+    clips:
+    - {fileID: 8300000, guid: 3777a945dac72a6438e958710efa6e89, type: 3}
+    - {fileID: 8300000, guid: 18c8cd7d74811484a94a383f7b36fc7f, type: 3}
+    - {fileID: 8300000, guid: d12ec5f0f46096446898336822205b16, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.8, y: 1}
+  - id: 16
+    clips:
+    - {fileID: 8300000, guid: 574211dc04c7f8a478933564a5c128dd, type: 3}
+    - {fileID: 8300000, guid: 8c3149bf45da8ac4b80410ac31ec6df1, type: 3}
+    - {fileID: 8300000, guid: 0999beb4efba42f45aec1a07b2196b93, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.9, y: 1.1}
+  - id: 17
+    clips:
+    - {fileID: 8300000, guid: 7592ee589b1d2104595635f12ffa615e, type: 3}
+    - {fileID: 8300000, guid: bdfff929008efcf47b54149785ad1332, type: 3}
+    volume: 0.7
+    pitchRange: {x: 0.6, y: 0.7}
+  - id: 18
+    clips:
+    - {fileID: 8300000, guid: 87dda770859f107409e7c2b70388d9fe, type: 3}
+    volume: 1
+    pitchRange: {x: 0.6, y: 0.65}
+  - id: 19
+    clips:
+    - {fileID: 8300000, guid: de80aacd0d586c248bafbeedc69fca68, type: 3}
+    - {fileID: 8300000, guid: ff7a04f4f74f45842a08e897174b84bb, type: 3}
+    volume: 1
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 20
+    clips:
+    - {fileID: 8300000, guid: cbd8afa25f46a424daf118cde0126203, type: 3}
+    - {fileID: 8300000, guid: da7b0e245712fff43ba8a3f90e6d59d9, type: 3}
+    - {fileID: 8300000, guid: ba6d6e9dc06dc2a4396d25fdc6c65b59, type: 3}
+    volume: 0.6
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 21
+    clips:
+    - {fileID: 8300000, guid: 2ec8855e40f40124b9c6e73d475cbbd1, type: 3}
+    - {fileID: 8300000, guid: 9e8215b9f4779e34798c41ea7ed746b0, type: 3}
+    - {fileID: 8300000, guid: 84aa76da47a264044b8612403abd4962, type: 3}
+    volume: 1
+    pitchRange: {x: 0.7, y: 0.8}
+  - id: 22
+    clips:
+    - {fileID: 8300000, guid: aa437772d23c710418c3dc9153c18ee5, type: 3}
+    - {fileID: 8300000, guid: e06d35fec12e0214b89545c30f8883bc, type: 3}
+    volume: 0.6
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 23
+    clips:
+    - {fileID: 8300000, guid: ad7ac915940155d4a95959554c53b2c3, type: 3}
+    volume: 0.6
+    pitchRange: {x: 0.55, y: 0.65}
+  - id: 24
+    clips:
+    - {fileID: 8300000, guid: d97fc95e9794d6b46a5a2e912c3ad93b, type: 3}
+    - {fileID: 8300000, guid: 47edd1c57847ca24996d3fe9d1d217dd, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 25
+    clips:
+    - {fileID: 8300000, guid: 78e95d56d3fa1d84f857275f12193cc8, type: 3}
+    - {fileID: 8300000, guid: 094b4c679bfd46c459ba1e5ef868d790, type: 3}
+    - {fileID: 8300000, guid: 36dbe44d4b1c67f468fbfb7fe5a223e3, type: 3}
+    volume: 0.7
+    pitchRange: {x: 0.9, y: 1.1}
+  - id: 26
+    clips:
+    - {fileID: 8300000, guid: 2ea3c6ab7ea5baf4e896f9f9306ed4b6, type: 3}
+    - {fileID: 8300000, guid: d3f20d7323cf8464289f9a803e83de67, type: 3}
+    - {fileID: 8300000, guid: 9754f80ebd8ffae448f82aebd4329100, type: 3}
+    volume: 1
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 27
+    clips:
+    - {fileID: 8300000, guid: 1366e24dcc017e14d8f44efca05348ca, type: 3}
+    - {fileID: 8300000, guid: 46910a5b2e0f8f147b94d6bbc01e7003, type: 3}
+    - {fileID: 8300000, guid: 2f7359536ef6f8a428ce644016232b6f, type: 3}
+    volume: 0.7
+    pitchRange: {x: 0.9, y: 1.1}
+  - id: 28
+    clips:
+    - {fileID: 8300000, guid: a7924de5dbe110344925ad296fab62ff, type: 3}
+    - {fileID: 8300000, guid: d5727a6acbd190c48aaf84f2a26d0906, type: 3}
+    - {fileID: 8300000, guid: 8baa3779832e14448b8507643c09d56e, type: 3}
+    volume: 0.5
+    pitchRange: {x: 1.1, y: 1.3}
+  - id: 29
+    clips:
+    - {fileID: 8300000, guid: fc071dd6ad1ad7348a18563aaf152bbb, type: 3}
+    - {fileID: 8300000, guid: 62321603b85e02c4cbfdca354df436ee, type: 3}
+    volume: 0.9
+    pitchRange: {x: 0.8, y: 0.9}
+  - id: 30
+    clips:
+    - {fileID: 8300000, guid: e832cc7cdd6f25d46a464e305c702fc4, type: 3}
+    - {fileID: 8300000, guid: 2deae12b188266f448e6c40a0e102173, type: 3}
+    volume: 0.7
+    pitchRange: {x: 1.5, y: 1.7}
+  - id: 31
+    clips:
+    - {fileID: 8300000, guid: dee0b2a41b3d3d941a23b441aca5c5ff, type: 3}
+    volume: 0.5
+    pitchRange: {x: 1, y: 1.05}
+  - id: 32
+    clips:
+    - {fileID: 8300000, guid: d17829c4922afdb47b6236c8f8c467e3, type: 3}
+    - {fileID: 8300000, guid: 5fbaa3d7513bf704695f1b9e061bfead, type: 3}
+    - {fileID: 8300000, guid: 8378c15c2f664d34fa61866a43ffd497, type: 3}
+    volume: 0.3
+    pitchRange: {x: 1.1, y: 1.3}
+  - id: 33
+    clips:
+    - {fileID: 8300000, guid: 47e5e6f1c1393af47af8bda3a67f57a9, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.45, y: 0.5}
+  - id: 34
+    clips:
+    - {fileID: 8300000, guid: 87dda770859f107409e7c2b70388d9fe, type: 3}
+    volume: 1
+    pitchRange: {x: 0.42, y: 0.45}
   landMinFallSpeed: 1.5
   landFullVolumeFallSpeed: 18
   landMinVolume: 0.25
@@ -78,6 +234,8 @@ MonoBehaviour:
   orbChainWindow: 0.6
   orbChainPitchStep: 0.06
   orbChainMaxSteps: 8
+  worldFullVolumeDistance: 11
+  worldSilentDistance: 18
   darkLayer: {fileID: 8300000, guid: 09a0aa6f97dc5f6468027cdead53d5bf, type: 3}
   lightLayer: {fileID: 8300000, guid: 1f8cac78ca8202a4ab720d443d6635aa, type: 3}
   menuMusic: {fileID: 8300000, guid: d2f291a1b9a6a0343bd4057c3800a0fc, type: 3}

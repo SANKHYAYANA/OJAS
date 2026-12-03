@@ -35,6 +35,12 @@ namespace Ojas.Systems
         WallBreak = 26,
         ProjectileBreak = 27,
         SlimeHop = 28,
+        CageBreak = 29,
+        SpiritChirp = 30,
+        SpiritRise = 31,
+        LanternLight = 32,
+        RahuRumble = 33,
+        RahuRoar = 34,
     }
 
     /// <summary>One sound: a few clip variants picked at random, with volume and a random pitch range.</summary>

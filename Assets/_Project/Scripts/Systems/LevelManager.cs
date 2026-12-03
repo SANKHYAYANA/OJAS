@@ -23,6 +23,8 @@ namespace Ojas.Systems
         public int ShardMask { get; private set; }
         public int OrbsCollected { get; private set; }
         public int Deaths { get; private set; }
+        /// <summary>Light Spirits freed this run (GDD 5.13; shown on the Results screen).</summary>
+        public int SpiritsFreed { get; private set; }
         public bool IsComplete { get; private set; }
         public float ElapsedTime => (IsComplete ? completeTime : Time.time) - startTime;
 
@@ -52,7 +54,10 @@ namespace Ojas.Systems
             GameEvents.ShardCollected += OnShardCollected;
             GameEvents.OrbCollected += OnOrbCollected;
             GameEvents.PlayerDied += OnPlayerDied;
+            GameEvents.SpiritFreed += OnSpiritFreed;
         }
+
+        private void OnSpiritFreed() => SpiritsFreed++;
 
         private void OnDisable()
         {
@@ -60,6 +65,7 @@ namespace Ojas.Systems
             GameEvents.ShardCollected -= OnShardCollected;
             GameEvents.OrbCollected -= OnOrbCollected;
             GameEvents.PlayerDied -= OnPlayerDied;
+            GameEvents.SpiritFreed -= OnSpiritFreed;
         }
 
         private void OnDiyaLit(Diya diya)
@@ -90,7 +96,7 @@ namespace Ojas.Systems
             completeTime = Time.time;
             player.InputEnabled = false;
             GameEvents.RaiseLevelCompleted();
-            Debug.Log($"[LevelManager] Level complete. Shards {ShardsCollected}/{totalShards}, orbs {OrbsCollected}, deaths {Deaths}, time {ElapsedTime:F1} s.", this);
+            Debug.Log($"[LevelManager] Level complete. Shards {ShardsCollected}/{totalShards}, orbs {OrbsCollected}, spirits {SpiritsFreed}, deaths {Deaths}, time {ElapsedTime:F1} s.", this);
         }
     }
 }

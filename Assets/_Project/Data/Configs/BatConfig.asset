@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fe4c742fda6df498646a727361b479, type: 3}
+  m_Name: BatConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.BatConfig
+  maxHealth: 1
+  hitFlashTime: 0.08
+  hitStunTime: 0.3
+  knockbackScale: 1
+  stompBounceHeight: 3
+  detectRange: 4
+  loseRange: 7
+  attackWarnTime: 0.5
+  orbDropDelay: 0.25
+  flySpeed: 2.5
+  patrolHalfWidth: 3
+  waveHeight: 0.6
+  waveFrequency: 1.5
+  diveSpeed: 7
+  diveOvershoot: 1
+  returnSpeed: 3
+  diveCooldown: 1.5

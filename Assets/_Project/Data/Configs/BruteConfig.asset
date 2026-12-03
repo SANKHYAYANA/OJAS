@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c718be65cf5f14d9ac7009103397eb, type: 3}
+  m_Name: BruteConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.BruteConfig
+  maxHealth: 1
+  hitFlashTime: 0.08
+  hitStunTime: 0.3
+  knockbackScale: 1
+  stompBounceHeight: 3
+  detectRange: 4
+  loseRange: 7
+  attackWarnTime: 0.5
+  orbDropDelay: 0.25
+  patrolSpeed: 1.2
+  roarTime: 1
+  chargeSpeed: 7
+  maxChargeDistance: 10
+  wallStunTime: 1.5
+  chargeRecoverTime: 0.8
+  chargeHeightTolerance: 1.5
+  gravityScale: 3

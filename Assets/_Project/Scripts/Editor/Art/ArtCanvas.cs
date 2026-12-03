@@ -182,6 +182,7 @@ namespace Ojas.EditorTools.Art
             imp.alphaIsTransparency = true;
             imp.filterMode = FilterMode.Bilinear;
             imp.wrapMode = settings.Repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (settings.Repeat && settings.ClampV) imp.wrapModeV = TextureWrapMode.Clamp; // horizontal strips: no top/bottom bleed
             imp.maxTextureSize = settings.MaxSize;
             imp.textureCompression = settings.Uncompressed ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
 
@@ -213,6 +214,8 @@ namespace Ojas.EditorTools.Art
         public Vector4 Border;
         public bool FullRect;
         public bool Repeat;
+        /// <summary>Repeat horizontally only (strips that tile sideways).</summary>
+        public bool ClampV;
         public bool Uncompressed;
         public int MaxSize;
 

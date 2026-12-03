@@ -28,7 +28,8 @@ namespace Ojas.World.Traps
         }
 
 #if UNITY_EDITOR
-        private void OnValidate() => ApplyWidth();
+        // Deferred: changing a SpriteRenderer's size inside OnValidate logs SendMessage warnings.
+        private void OnValidate() => UnityEditor.EditorApplication.delayCall += () => { if (this != null) ApplyWidth(); };
 
         /// <summary>Editor: resizes the sprite and trigger to the width. The trigger is a little smaller than the art (fair hitbox).</summary>
         public void ApplyWidth()

@@ -27,6 +27,15 @@ namespace Ojas.Core
         /// <summary>The Great Diya was lit.</summary>
         public static event Action LevelCompleted;
 
+        /// <summary>A trapped Light Spirit was freed (GDD 5.13).</summary>
+        public static event Action SpiritFreed;
+
+        /// <summary>Rahu's Shadow Chase started (true) or ended (false) (GDD 5.14).</summary>
+        public static event Action<bool> ChaseChanged;
+
+        public static void RaiseSpiritFreed() => SpiritFreed?.Invoke();
+        public static void RaiseChaseChanged(bool active) => ChaseChanged?.Invoke(active);
+
         public static void RaiseDiyaLit(Diya diya) => DiyaLit?.Invoke(diya);
         public static void RaisePlayerDied() => PlayerDied?.Invoke();
         public static void RaisePlayerRespawned(Vector2 position) => PlayerRespawned?.Invoke(position);
@@ -44,6 +53,8 @@ namespace Ojas.Core
             OrbCollected = null;
             ShardCollected = null;
             LevelCompleted = null;
+            SpiritFreed = null;
+            ChaseChanged = null;
         }
     }
 }

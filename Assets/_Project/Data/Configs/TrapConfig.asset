@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fba1f52f132b5574a971052d6a8319b2, type: 3}
+  m_Name: TrapConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.World.Traps.TrapConfig
+  sawSpinSpeed: 360
+  sawRailSpeed: 2.5
+  sawRailPause: 0.3
+  fallShakeTime: 0.6
+  fallShakeAmount: 0.06
+  fallGravity: 30
+  fallRespawnTime: 3
+  fallFadeInTime: 0.25
+  moveSpeed: 2
+  movePause: 0.5
+  crusherInterval: 2.2
+  crusherWarnTime: 0.7
+  crusherShakeAmount: 0.08
+  crusherSlamSpeed: 22
+  crusherHoldTime: 0.6
+  crusherRiseSpeed: 2.5
+  dartInterval: 2
+  dartWarnTime: 0.5
+  dartSpeed: 7
+  dartMaxDistance: 18
+  bridgeShakeTime: 0.35
+  bridgeChainDelay: 0.15
+  bridgeShakeAmount: 0.05
+  bridgeFallGravity: 30
+  bridgeRespawnTime: 4

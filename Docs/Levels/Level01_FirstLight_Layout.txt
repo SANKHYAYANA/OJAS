@@ -183,7 +183,7 @@ o 424 12
 D 438 8
 CAGE 415 16
 
-SECTION | 442 568 -4 16 | SECTION 5 - ESCAPE TO THE GREAT DIYA (x 467-593): brute, saws, combined traps, Diya, finale
+SECTION | 442 592 -4 16 | SECTION 5 - ESCAPE TO THE GREAT DIYA (x 467-617): brute, saws, combined traps, Diya, finale
 E 442 476 7
 L 470 474 10
 E 476 480 11
@@ -193,33 +193,34 @@ L 492 498 13
 R 484 494 10
 @ 500 9
 E 506 516 9
-F 518 522 9
-F 525 529 10
+F 516 540 9
+F 542 546 9
+F 549 553 10
 // Crusher moved before Diya 5: the chase after Diya 5 must never force a wait (fairness).
 W 498 508 15 15
 C 502 504 12 13
-E 532 542 10
-E 542 546 7
-K 542 546 8
-E 546 554 10
-W 554 556 10 12
-A 554 11
-E 556 568 8
+E 556 566 10
+E 566 570 7
+K 566 570 8
+E 570 578 10
+W 578 580 10 12
+A 578 11
+E 580 592 8
 X 458 8
 D 510 10
-G 562 9
+G 586 9
 LANT 444 468 11
 CAGE 496 14
 EYES 504 16
-// Rahu's Shadow Chase: after Diya 5 the hand rises from the void at x 518 and chases Ojas to the Great Diya.
-HAND 518 560 6
+// Rahu's Shadow Chase (about 12 s): the hand rises under the collapsing bridge after Diya 5 and chases Ojas to the Great Diya.
+HAND 517 584 6
 o 450 8
 o 466 8
 o 472 11
 o 485 14
 o 495 14
 o 497 10
-o 520 10
-o 527 11
-o 537 11
-o 550 11
+o 544 10
+o 551 11
+o 561 11
+o 574 11
