@@ -1,0 +1,825 @@
+# OJAS — Game Design Document
+
+Dec 3, 2026 · @san · Version 1.0 (World 1)
+
+## 1. Game overview
+
+OJAS is a 2D level-based action platformer where the player is a divine orb of light, and light is both the weapon and the path. Version 1.0 covers World 1: 10 levels, one mini-boss and one boss.
+
+| Item | Decision |
+| --- | --- |
+| Title | OJAS (Sanskrit: divine energy, vital power) |
+| Logline | Rahu swallowed the Sun and plunged the world into darkness. God sends Ojas, a small orb of divine light, to bring it back. |
+| Genre | 2D action platformer with light puzzles (Red Ball + Sqube Darkness style) |
+| Engine | Unity 6, URP 2D Renderer |
+| Platforms | Android first; web portals (CrazyGames, Poki, itch.io) second; iOS later |
+| Orientation | Landscape |
+| Target audience | Ages 8 to 30, casual-to-mid-core players who like short, skill-based levels |
+| Primary market | India first, then global |
+| Business model | Free to play: rewarded ads, light interstitials, Remove Ads purchase, cosmetic skins |
+| Session length | 1 to 3 minutes per level; 10 to 15 minutes per sitting |
+| Team | Solo developer working with Claude Code connected to Unity |
+
+### Unique selling points
+
+1. **Light makes the world real.** Some platforms and bridges exist only inside Ojas's glow. Move away and they vanish.
+2. **Rahu's eclipse.** A darkness wave sweeps levels on a timer; the player must reach light before it hits.
+3. **The world regains color.** Every level starts black and white and turns gold and colorful as Diyas are lit.
+4. **Indian mythology.** Rahu, Diyas and Sanskrit names give a fresh setting that very few platformers use.
+
+### Design pillars
+
+Every feature must support at least one pillar. If it supports none, it is cut.
+
+1. **Light is power.** Light is how you move, fight, survive and solve. Darkness is always the threat.
+2. **Readable and fair.** Every death must feel like the player's mistake, never the game's. No hidden information, no surprise kills.
+3. **Satisfying feel.** Every action has instant feedback: sound, particles, small camera motion.
+4. **Small and polished.** Fewer features, done well. Runs smoothly on a 2 GB RAM Android phone.
+
+## 2. Story and world
+
+The story is told almost entirely through visuals: a 3-panel intro, one line before each boss, and a color-restoring ending. Players can skip any story moment in one tap.
+
+### Background
+
+The world was once full of color, warmth and light, all fed by the Sun. Rahu, the shadow demon who swallows the Sun during eclipses, devoured it completely. The Sun Stone shattered into shards that scattered across the land. The world turned black and gray, and Rahu's shadow creatures took over.
+
+### The hero's mission
+
+God sends Ojas, a small orb of divine energy, down to earth. Ojas must:
+
+1. Relight the ancient **Diyas** (sacred lamps) that once kept the land bright.
+2. Collect the **Surya Shards** (pieces of the Sun Stone).
+3. Defeat Rahu's shadow form and free the Sun.
+
+### Story beats for World 1: The Fallen Village
+
+| Moment | What the player sees | Text (max one line) |
+| --- | --- | --- |
+| Intro panel 1 | A bright, colorful village under the Sun | "Once, the world was full of light." |
+| Intro panel 2 | Rahu's giant shadow swallowing the Sun; everything turns gray | "Then Rahu swallowed the Sun." |
+| Intro panel 3 | A small golden orb falling from the sky | "But one light remained: Ojas." |
+| Level 1 end | The first Diya lights; color returns to the screen | None |
+| Before Level 5 | The Dark Guardian rises from the ground | "The Guardian of Rahu blocks the way." |
+| Before Level 10 | Rahu's shadow form towers over the village temple | "You cannot defeat the night, little light." |
+| World 1 end | The village turns fully golden; a sliver of the Sun appears in the sky | "The village is free. The Sun waits." |
+
+### Lore rule for sequels
+
+In mythology Rahu cannot be truly killed: he drank the nectar of immortality. Each world ends with Rahu's shadow form defeated, but Rahu himself escapes. This gives a natural reason for World 2, World 3 and future updates.
+
+### Tone
+
+Hopeful, mythic and gentle. Dark, never gory. Suitable for ages 8 and up.
+
+## 3. Characters
+
+There are three kinds of characters in World 1: the hero Ojas, the villain Rahu, and Rahu's shadow creatures.
+
+### Ojas (player)
+
+- **What:** a small golden orb of divine energy with two simple white eyes.
+- **Personality:** brave, curious, a little playful. Expresses emotion only through eyes, squash and stretch, and small sounds.
+- **Look:** warm golden core, soft outer glow, faint particle trail while moving.
+- **Size:** 1 Unity unit in diameter (the reference size for all level design).
+- **States:** idle (gentle pulse), rolling, jumping, falling, landing (squash), dashing (stretched streak), hurt (white flash), low light (dimmer, smaller glow), death (bursts into sparks).
+
+### Rahu (villain)
+
+- **What:** the shadow demon who swallowed the Sun. Appears as a huge silhouette with burning red eyes and a crown of smoke.
+- **Role in World 1:** speaks one line before Level 10, then fights as "Rahu's Shadow" (a partial form). His true form is saved for later worlds.
+- **Visual rule:** pure black with red eyes and slow-moving smoke particles. Never shown in color.
+
+### Rahu's shadow creatures (enemies)
+
+All enemies share one visual language: black body, glowing red eyes, slight smoke at the edges. Red always means danger.
+
+| Enemy | First level | Look | Weak point |
+| --- | --- | --- | --- |
+| Shadow Slime | 2 | Small black blob that squishes as it moves | Stomp from above |
+| Shadow Bat | 6 | Flapping black shape with red eyes | Stomp, or Light Burst |
+| Dark Guardian (mini-boss) | 5 | Large stone golem made of shadow | Head, when stunned |
+| Rahu's Shadow (boss) | 10 | Giant smoky upper body with arms | Glowing cracks, when exposed |
+
+Full behaviour values are in section 6.
+
+## 4. Core gameplay loop and controls
+
+The player rolls Ojas through a dark level, uses light to reveal paths and beat enemies, lights Diyas, and reaches the Great Diya at the end.
+
+### Moment-to-moment loop (seconds)
+
+1. Roll and jump through the level.
+2. Bring Ojas's glow near hidden platforms to make them solid.
+3. Stomp enemies or avoid traps.
+4. Collect Surya Shards and light orbs.
+5. Light the next Diya: checkpoint saved, color spreads, light refilled.
+
+### Level loop (minutes)
+
+1. Choose a level on the World Map.
+2. Play the level (1 to 3 minutes).
+3. Light the Great Diya at the end: the whole level bursts into color.
+4. Results screen: shards collected (0 to 3), time, deaths.
+5. Next level unlocks. Return to the map or replay for missing shards.
+
+### Long-term loop (days)
+
+1. Collect shards to unlock the next world and cosmetic skins for Ojas.
+2. Beat the World boss to restore a piece of the Sun.
+3. Replay levels for 3 shards and best times.
+
+### Controls (mobile, landscape)
+
+| Input | Location | Action |
+| --- | --- | --- |
+| Left button | Bottom-left | Roll left |
+| Right button | Bottom-left, next to Left | Roll right |
+| Jump button | Bottom-right | Jump (hold for higher jump) |
+| Dash button | Bottom-right, above Jump (unlocks in Level 7) | Divine Dash in the facing direction |
+| Burst button | Bottom-right, left of Jump (unlocks in Level 8) | Light Burst |
+| Pause | Top-right corner | Pause menu |
+
+Control rules:
+
+- Buttons are large (at least 120 x 120 px on a 1080p screen) and semi-transparent.
+- Settings allow button size and opacity changes, and swapping sides for left-handed players.
+- On web and PC: A/D or arrow keys to move, Space to jump, Shift to dash, E for Light Burst, Esc to pause.
+- Optional later: gamepad support on PC.
+
+## 5. Mechanics and systems
+
+All numbers below are starting values for the prototype. They will be tuned through play-testing and must live in ScriptableObject config files, never hard-coded.
+
+### 5.1 Movement (Ojas)
+
+Ojas is a physics ball (Rigidbody2D + CircleCollider2D) that rolls with torque plus a small direct force for responsive control.
+
+| Parameter | Start value | Notes |
+| --- | --- | --- |
+| Max roll speed | 7 units/s | Feels quick but controllable |
+| Acceleration | 0 to max in 0.35 s | Snappy start |
+| Air control | 70% of ground control | Can still steer mid-jump |
+| Jump height (tap) | 2.5 units | Short hop |
+| Jump height (hold) | 4 units | Full jump, hold up to 0.25 s |
+| Gravity scale | 3 | Falling faster than rising feels better |
+| Coyote time | 0.1 s | Can still jump just after leaving a ledge |
+| Jump buffer | 0.12 s | A jump pressed just before landing still counts |
+| Max fall speed | 18 units/s | Prevents passing through thin colliders |
+
+### 5.2 Light radius (Ojas's glow)
+
+Ojas's glow is a circle of light around the orb. It is the core mechanic.
+
+- **Radius:** 3 units at full light, shrinking to 1.5 units at low light.
+- **What the glow does:** makes Light Platforms solid, reveals hidden paths and shards, and slowly pushes back small darkness patches.
+- **Implementation:** a Light2D for visuals, plus a separate trigger circle (CircleCollider2D, isTrigger) that tells Light Platforms when they are inside the glow.
+
+### 5.3 Light Platforms (signature mechanic)
+
+- Drawn as faint outlines when outside the glow; they have no collider.
+- When any part of a Light Platform is inside Ojas's glow, it fades in over 0.15 s and its collider turns on.
+- When the glow leaves, it stays solid for 0.4 s (grace time), then fades out over 0.2 s and its collider turns off.
+- Diyas also create a permanent glow area: Light Platforms near a lit Diya stay solid forever.
+- Rule for fairness: a Light Platform never disappears while Ojas is standing on it.
+
+### 5.4 Light energy meter
+
+- Ojas has 100 light energy, shown as the brightness and size of the orb plus a thin arc around it. No separate HUD bar is needed.
+- **Drains:** touching a darkness pool (25 per second), getting hit by an enemy (34 per hit, so 3 hits empty a full meter), using Light Burst (40).
+- **Refills:** light orbs (+15 each), lighting a Diya (refills to 100), standing near a lit Diya (+20 per second).
+- **At 0 energy:** Ojas fades out and respawns at the last lit Diya.
+
+### 5.5 Divine Dash (unlocks in Level 7)
+
+- A fast horizontal burst: 6 units in 0.18 s, ignoring gravity during the dash.
+- Passes through thin shadow walls and through Shadow Bats (destroying them).
+- One dash in the air; refreshes on landing. Cooldown on ground: 0.6 s.
+- Costs no energy.
+
+### 5.6 Light Burst (unlocks in Level 8)
+
+- Ojas releases a ring of light: 4-unit radius, 0.3 s duration.
+- Destroys Shadow Slimes and Shadow Bats in range, stuns larger enemies for 2 s, and lights unlit Diyas in range.
+- Costs 40 energy, so the player has to decide when it is worth it.
+
+### 5.7 Diyas (checkpoints)
+
+- An unlit Diya is a gray clay lamp. Rolling through it lights it.
+- Lighting it saves the checkpoint, refills energy to 100, plays a chime, and starts the color wave.
+- Respawn at the last lit Diya takes under 1 second: fade to black for 0.3 s, Ojas reappears with a small sparkle.
+- **Great Diya:** the large lamp at the end of every level. Lighting it ends the level.
+
+### 5.8 Color restoration (visual system)
+
+- Every level renders through a grayscale filter at the start.
+- Each lit Diya starts a color wave: a circle expanding from the Diya at 12 units/s up to a set radius, removing the grayscale inside it.
+- The Great Diya sends a final wave that colors the whole level.
+- Implementation: one global shader that knows the positions and radii of all restored circles (up to 16 per level). No per-object scripts.
+
+### 5.9 Rahu's Eclipse (from Level 8)
+
+- A wall of darkness sweeps from one side of the screen to the other on a fixed timer, shown 3 seconds ahead by a warning: red edge glow, rising drum sound, the screen darkening slightly.
+- Ojas is safe if it is inside the glow of a lit Diya or under a marked stone shelter when the wave passes.
+- Caught outside: Ojas loses all energy and respawns at the last Diya.
+- During the eclipse wave, all Light Platforms outside Diya glow switch off.
+- The timer and direction are set per level in its data, never random, so players can learn them.
+
+### 5.10 Damage and death
+
+- Enemy hit: -34 energy, Ojas flashes white, knockback of 2 units, 1 second of invulnerability (blinking).
+- Instant death (respawn at the last Diya): spikes, saws, falling off the level, being crushed, eclipse.
+- No lives system in World 1. Death only costs time. This keeps the game friendly for younger players.
+
+### 5.11 Collectibles
+
+| Item | Per level | Effect |
+| --- | --- | --- |
+| Surya Shard | 3 (one on the main path, two hidden) | Counts toward level rating and world unlocks |
+| Light orb | 20 to 40 | Refills 15 energy; counted for a level score |
+| Hidden Tejas Gem | 0 or 1 (from Level 4 on) | Unlocks lore entries and a secret skin |
+
+## 6. Obstacles and enemies catalogue
+
+Each obstacle and enemy is one prefab with one script and its own config values. Level designers build levels only from this catalogue.
+
+### 6.1 Obstacles
+
+| Obstacle | First level | Behaviour | Effect on Ojas | Start values |
+| --- | --- | --- | --- | --- |
+| Spikes | 3 | Static, red-tipped | Instant death | Sizes: 1, 2, 3 units wide |
+| Pushable stone box | 4 | Physics box Ojas can push | Platform to climb | Mass 2, friction 0.6 |
+| Moving platform | 6 | Moves between two points | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
+| Falling platform | 6 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch, respawns after 3 s |
+| Shadow wall | 7 | Thin wall of smoke | Blocks path; Dash passes through | Thickness 0.5 units |
+| Darkness pool | 8 | Swirling black liquid | Drains 25 energy/s | Any width; no instant death |
+| Spinning saw | 9 | Rotates on a fixed point or rail | Instant death | Spin 360 deg/s, rail speed 2.5 units/s |
+| Saw switch | 9 | Button on the floor | Stops linked saws | Saws stop for 4 s, with a visible countdown ring |
+| Light Platform | 3 (intro), core from 6 | Solid only inside glow | See 5.3 | Fade in 0.15 s, grace 0.4 s |
+| Eclipse shelter | 8 | Stone arch with a lotus mark | Safe zone from the eclipse | Width 2 units |
+
+### 6.2 Enemies
+
+| Enemy | Movement | How it hurts | How to defeat | Start values |
+| --- | --- | --- | --- | --- |
+| Shadow Slime | Patrols between two points; turns at edges | Side contact: -34 energy | Stomp from above, or Light Burst | Speed 1.5 units/s; Ojas bounces 3 units up after a stomp |
+| Shadow Bat | Flies in a sine wave or dives toward Ojas when within 5 units | Contact: -34 energy | Stomp, Dash, or Light Burst | Speed 2.5 units/s; dive warning: eyes flash 0.5 s before |
+| Dark Guardian (Level 5 mini-boss) | See 6.3 | Slam shockwave, rolling boulders | 3 head stomps while stunned | Health 3 |
+| Rahu's Shadow (Level 10 boss) | See 6.4 | Falling darkness, sweeping hands, eclipse | Hit glowing cracks; light 3 arena Diyas | Health 3 phases |
+
+Enemy fairness rules:
+
+- Every enemy attack is shown at least 0.5 s before it happens (eyes flash, wind-up pose, sound).
+- Enemies never spawn off-screen next to the player.
+- Defeated enemies burst into gray smoke that turns into a light orb.
+
+### 6.3 Dark Guardian (Level 5)
+
+A single-room fight that tests jumping and timing.
+
+1. **Walk phase:** the Guardian walks toward Ojas slowly (1 unit/s).
+2. **Slam:** it raises both arms (1 s warning), then slams the ground. A shockwave runs along the floor; Ojas must jump over it.
+3. **Stun:** after each slam its arms are stuck in the ground for 2.5 s and its head glows. Ojas jumps on its head: 1 hit.
+4. **After hit 2:** it also kicks 2 boulders that roll across the floor.
+5. **After hit 3:** it crumbles, and the arena Diya lights automatically.
+
+### 6.4 Rahu's Shadow (Level 10)
+
+A 3-phase arena fight, about 2 to 3 minutes total. Three unlit Diyas sit around the arena.
+
+1. **Phase 1, Rain of Night:** darkness drops fall from above with shadows on the ground showing where they land. After 15 s, one of Rahu's hands rests on a platform, showing a glowing crack. Stomp it to light the first Diya.
+2. **Phase 2, Sweeping Hands:** hands sweep the floor left to right (jump over) and right to left (stay on a Light Platform near the glow). Crack exposed on the hand after 3 sweeps. Stomp it to light the second Diya.
+3. **Phase 3, Eclipse:** Rahu calls eclipse waves every 8 s. Ojas must shelter in lit Diya glow, then reach the final crack on Rahu's chest using Light Platforms. Stomp it to light the third Diya.
+4. **End:** all three Diyas light, the color wave covers the arena, and Rahu's shadow breaks apart with a roar. A sliver of the Sun appears.
+
+## 7. Level design
+
+World 1, "The Fallen Village", has 10 levels. Each one teaches one new idea, tests it, then combines it with earlier ideas.
+
+### 7.1 Level design rules (apply to every level)
+
+1. **Teach, test, twist.** Show a new element safely first, then add danger, then combine it with something the player already knows.
+2. **One new element per level** at most. Bosses introduce none.
+3. **Diyas every 30 to 45 seconds of play.** A player should never repeat more than 45 seconds after a death.
+4. **Read before risk.** Every hazard is visible on screen at least 1 second before Ojas can reach it at full speed. The camera looks ahead in the direction of travel.
+5. **Shard placement.** Shard 1 sits on the main path. Shard 2 needs a small detour or skill. Shard 3 is hidden, usually behind a Light Platform route or a fake wall.
+6. **No blind jumps.** The landing spot of every required jump is visible before the jump.
+7. **Grid.** Levels are built on a 1-unit tile grid. Standard jump gap: up to 4 units across, up to 3 units up.
+8. **Length.** Levels 1 to 4: 60 to 90 s for a first-time player. Levels 6 to 9: 90 to 150 s. Bosses: 2 to 3 min.
+
+### 7.2 Difficulty curve
+
+| Level | Difficulty (1 to 10) | Expected deaths, first try |
+| --- | --- | --- |
+| 1 | 1 | 0 |
+| 2 | 2 | 0 to 1 |
+| 3 | 3 | 1 to 2 |
+| 4 | 3 | 1 to 2 |
+| 5 (mini-boss) | 5 | 1 to 3 |
+| 6 | 4 | 2 to 3 |
+| 7 | 5 | 2 to 4 |
+| 8 | 6 | 3 to 5 |
+| 9 | 7 | 4 to 6 |
+| 10 (boss) | 8 | 4 to 8 |
+
+### 7.3 Level-by-level design
+
+**Level 1: First Light**
+
+- **Teaches:** rolling, jumping, collecting light orbs, lighting a Diya.
+- **Layout:** (a) flat ground with the intro animation of Ojas landing; on-screen hint arrows for move and jump. (b) Small steps and 1-unit gaps. (c) A 3-unit gap over a shallow pit with no death (Ojas just rolls back out). (d) First Diya: the color wave plays for the first time. (e) A short slope down to the Great Diya.
+- **Diyas:** 1 + Great Diya. **Shards:** on the path, on top of a small ledge, inside a small cave reached by rolling under a low roof.
+- **Goal for the player:** "I understand the game and it feels good."
+
+**Level 2: Shadow Crawlers**
+
+- **Teaches:** Shadow Slimes; stomp to defeat.
+- **Layout:** (a) one slime on flat ground with a high ledge above, so the natural move is to jump on it. (b) Two slimes patrolling on separate platforms. (c) A slime on a narrow platform: stomp it or jump over. (d) Diya. (e) Chain: stomping a slime bounces Ojas up to a higher ledge (stomp-bounce as a tool). (f) Great Diya.
+- **Diyas:** 2 + Great Diya. **Shards:** path; reached only by a stomp-bounce; hidden behind a cracked wall.
+
+**Level 3: Spikes and First Glow**
+
+- **Teaches:** spikes (instant death) and the first Light Platform.
+- **Layout:** (a) spikes in a pit with a clear jump over. (b) Spikes on a ledge edge, forcing a precise landing. (c) Diya. (d) A gap with a faint outline of a platform; as Ojas rolls near, it appears. Tutorial hint: "Your light reveals the way." (e) Two more Light Platforms over a spike pit. (f) Great Diya.
+- **Diyas:** 2 + Great Diya. **Shards:** path; over a spike pit; above a hidden Light Platform route upward.
+
+**Level 4: Heavy Stones**
+
+- **Teaches:** pushable boxes.
+- **Layout:** (a) a ledge too high to jump; push the box to the wall and climb. (b) Push a box into a spike pit to make a safe bridge. (c) Diya. (d) Two boxes stacked to reach a high exit. (e) A box pushed onto a Light Platform (it stays solid only while Ojas is near: plan the timing). (f) Great Diya.
+- **Diyas:** 2 + Great Diya. **Shards:** path; on top of a box tower; hidden room. **First Tejas Gem** here.
+
+**Level 5: The Dark Guardian (mini-boss)**
+
+- **Tests:** jumping, timing, stomping.
+- **Layout:** a short run-in corridor with one Diya, then a closed arena with flat ground and two small side ledges for escaping shockwaves. Fight as described in 6.3.
+- **Shards:** one in the run-in corridor, one on a side ledge in the arena, one awarded for winning.
+
+**Level 6: Moving Ruins**
+
+- **Teaches:** moving and falling platforms; Light Platforms become a main tool; Shadow Bats appear.
+- **Layout:** (a) a single moving platform across a wide gap. (b) Falling platforms in a row: keep moving. (c) Diya. (d) Light Platforms that must be crossed while riding a moving platform. (e) First Shadow Bat over a falling-platform section. (f) Diya. (g) Climb up a vertical shaft of alternating moving and Light Platforms. (h) Great Diya.
+- **Diyas:** 3 + Great Diya. **Shards:** path; at the end of a falling-platform chain; hidden above the vertical shaft.
+
+**Level 7: Divine Dash**
+
+- **Teaches:** the Dash ability (unlocked at the start with a short glow animation and hint).
+- **Layout:** (a) a shadow wall blocking the path: dash through. (b) A gap too wide to jump: jump plus dash. (c) Diya. (d) Bats in the way: dash through them. (e) Dash between two Light Platforms before they fade. (f) Diya. (g) A combined run of walls, gaps and bats. (h) Great Diya.
+- **Diyas:** 3 + Great Diya. **Shards:** path; behind a hidden shadow wall; at the end of a long dash-jump chain.
+
+**Level 8: Pools of Night**
+
+- **Teaches:** darkness pools, Light Burst, and the first eclipse wave.
+- **Layout:** (a) a short darkness pool to cross: Ojas dims, showing the energy rule. (b) Light orbs placed after pools so players learn to refill. (c) Diya; Light Burst unlocks with a hint. (d) A group of slimes beside a pool: burst them. (e) Diya. (f) First eclipse: one slow wave with a long 5-second warning and a shelter right next to the player. (g) Second wave: shelter is further away. (h) Great Diya.
+- **Diyas:** 3 + Great Diya. **Shards:** path; across a long pool, needing smart refills; hidden behind a Light Burst-activated Diya.
+
+**Level 9: The Grinding Gate**
+
+- **Teaches:** spinning saws and saw switches; combines everything.
+- **Layout:** (a) a static saw to jump over. (b) A saw on a rail. (c) A switch that stops two saws for 4 s: hit it, then run. (d) Diya. (e) Saws plus Light Platforms. (f) Eclipse waves every 12 s while crossing a saw corridor. (g) Diya. (h) Final gate: dash, burst, switch and Light Platforms in one sequence. (i) Great Diya.
+- **Diyas:** 3 + Great Diya. **Shards:** path; behind saws timed by a switch; hidden Light Platform route above the gate.
+
+**Level 10: Rahu's Shadow (boss)**
+
+- **Tests:** everything from World 1.
+- **Layout:** a short run-in with one Diya and Rahu's line of dialogue, then the arena fight described in 6.4.
+- **Shards:** one in the run-in, one appears during phase 2, one awarded for winning.
+- **After winning:** World 1 end story panel, then the World 2 teaser (locked).
+
+## 8. Progression, economy and monetization
+
+Progress comes from Surya Shards, and money comes mainly from rewarded ads. The game never blocks progress behind a payment.
+
+### 8.1 Unlocks
+
+- Levels unlock in order: finishing a level unlocks the next one.
+- World 2 unlocks after beating Level 10 and holding at least 18 of 30 World 1 shards. This pushes some replay without forcing 100%.
+- Abilities unlock by story: Dash at Level 7, Light Burst at Level 8. They stay unlocked for all levels after that.
+
+### 8.2 Level rating
+
+| Result | Requirement |
+| --- | --- |
+| Complete | Light the Great Diya |
+| Shards | 0 to 3 shown as sun icons on the map |
+| Best time | Saved per level, shown on the results screen |
+| Perfect | All 3 shards and 0 deaths; level icon gets a gold border |
+
+### 8.3 Currency: Light Orbs
+
+- Light orbs collected in levels are banked as currency (first collection of each orb only, so farming one level has limits).
+- Spent in the Skin Shop on cosmetic Ojas skins and trail effects. Cosmetic only, no power.
+- World 1 example prices: trail colors 300, basic skins 800, special skins (Diwali Ojas, Lotus Ojas) 1,500.
+
+### 8.4 Monetization
+
+| Type | Where | Rule |
+| --- | --- | --- |
+| Rewarded ad: Revive | After a death in boss levels or after 3 deaths at one Diya | Revive at the exact death spot with full energy. Optional. |
+| Rewarded ad: Double orbs | Results screen | Doubles light orbs earned in that level |
+| Rewarded ad: Free skin trial | Skin Shop | Try a skin for 3 levels |
+| Interstitial ad | Between levels, only after Level 4 | At most once every 3 minutes of play; never after a death; never before a boss |
+| Remove Ads | Shop | One purchase, about Rs 149 (US$ 2.99 abroad); removes interstitials, keeps optional rewarded ads |
+| Skin packs | Shop | About Rs 79 to Rs 199 for themed cosmetic packs |
+
+Monetization rules:
+
+- No ads during the first session (Levels 1 to 3).
+- Ads never interrupt gameplay.
+- Payments are never needed to finish the game.
+- Prices are final only after a market check before launch.
+
+## 9. UI and UX
+
+The player reaches gameplay in 2 taps from launch (Play, then a level), and every screen fits the dark-gold visual style.
+
+### 9.1 Screens
+
+| Screen | Contents | Goes to |
+| --- | --- | --- |
+| Splash | Studio logo, then OJAS logo with glow (max 3 s total) | Main Menu (first launch: Intro Story) |
+| Intro Story | 3 story panels; Skip button | Level 1 directly |
+| Main Menu | Play, Skins, Settings; Ojas floating in the dark | World Map, Skin Shop, Settings |
+| World Map | Path of 10 level nodes over the village; shards per level; locked World 2 | Level (gameplay), Main Menu |
+| Gameplay HUD | Move, Jump, Dash, Burst buttons; Pause; shard counter (3 small suns, top-left) | Pause, Results, Death |
+| Pause | Resume, Restart, Settings, Exit to Map | Gameplay, Settings, World Map |
+| Death | Instant respawn at last Diya (no screen). Boss levels: optional Revive ad prompt for 3 s | Gameplay |
+| Results | Shards earned, time, deaths, orbs earned; Next, Replay, Map; Double orbs (ad) | Next level, World Map |
+| Skin Shop | Ojas preview, skins grid, prices, trial button | Main Menu |
+| Settings | Music volume, SFX volume, vibration, screen shake, button size and layout, quality (Low/Medium/High), language, privacy policy, restore purchases | Previous screen |
+
+### 9.2 HUD rules
+
+- The HUD shows only what the player needs: buttons, pause, shards. Energy is shown on Ojas itself.
+- All HUD elements stay inside the phone's safe area (notches and rounded corners).
+- Tutorial hints appear as small glowing text near the relevant object, never as pop-up windows, and fade after the player performs the action.
+
+### 9.3 UX rules
+
+- Every button responds within 100 ms with a press animation and a click sound.
+- Every screen transition is a 0.25 s fade or slide with easing.
+- The game auto-pauses when the app loses focus (calls, notifications).
+- Text sizes: at least 28 px for body text and 40 px for buttons on a 1080p screen.
+- Language: English at launch; Hindi added before the India push. All text lives in a localization table from day one.
+
+## 10. Art direction
+
+OJAS uses a minimal silhouette style: a black-and-gray world, a single golden light, and color that returns only where light has been. Most visuals are made from simple shapes, lights, shaders and particles.
+
+### 10.1 Style rules
+
+1. **Silhouettes first.** Ground, platforms, trees, temples and enemies are flat black or dark-gray shapes with no texture detail.
+2. **Gold means good, red means danger.** Ojas, Diyas, shards and orbs are gold or warm white. Every hazard and enemy carries red.
+3. **Color is a reward.** Before a Diya is lit, the area is grayscale. After, it shows its true colors.
+4. **Readable at a glance.** Gameplay objects (platforms, hazards) always contrast with backgrounds. Backgrounds are lighter gray and blurred.
+
+### 10.2 Palette
+
+| Use | Color | Hex |
+| --- | --- | --- |
+| Foreground (ground, enemies) | Near black | #0D0D10 |
+| Background layers | Grays | #2A2A30 to #6B6B73 |
+| Ojas, Diyas, shards | Divine gold | #FFC24A |
+| Light glow | Warm white | #FFF1C9 |
+| Danger (eyes, spikes, saws) | Ember red | #E5332A |
+| Restored world: sky | Dawn blue | #7FB8E6 |
+| Restored world: plants | Fresh green | #6CC24A |
+| Restored world: flowers and cloth | Marigold orange | #F29C1F |
+
+### 10.3 Asset list for World 1
+
+| Asset | Method | Source |
+| --- | --- | --- |
+| Ojas body, eyes, glow | Circle sprite + Light2D + glow material | Made in Unity (Claude) |
+| Ground and platforms | Sprite Shape / Tilemap with black tiles | Made in Unity (Claude) |
+| Spikes, saws, boxes, switches | Simple vector shapes (SVG) | Claude writes SVG; touch up in Inkscape |
+| Diya (small and Great) | Vector lamp + flame particles + Light2D | Claude SVG + particles |
+| Shadow Slime, Bat | Vector blob shapes, animation by code (squash, flap) | Claude SVG + code animation |
+| Dark Guardian | Vector body parts, animated by code | Claude + manual polish |
+| Rahu's Shadow | Large vector silhouette + smoke particles + glow cracks | Claude + manual polish; optional artist |
+| Village backgrounds (3 parallax layers) | Silhouette houses, trees, temple | Free silhouette packs (itch.io, Kenney) |
+| UI (buttons, panels, icons) | UI Toolkit + SVG icons | Claude |
+| Story panels (5 total) | Silhouette illustrations | Free packs + manual composition, or an artist |
+| App icon, store art | Polished illustration of Ojas | Manual, or a small artist commission |
+
+### 10.4 Shaders and materials
+
+- **Ojas glow:** emissive gold with a gentle 1.5 s pulse.
+- **Grayscale-to-color:** one global post effect (see 5.8).
+- **Light Platform reveal:** dissolve edge with gold sparkle when appearing and fading.
+- **Darkness pool:** animated noise swirl, black with faint purple edges.
+- **Eclipse wave:** dark front with a red glowing edge and distortion.
+- **Hit flash and death dissolve:** shared material for all enemies.
+- **Post-processing (mobile safe):** Bloom and Vignette only. Disabled on Low quality.
+
+### 10.5 VFX list
+
+| Effect | Trigger | Particle budget |
+| --- | --- | --- |
+| Ojas trail | While moving | 20 |
+| Landing dust | Landing after a fall over 2 units | 8 |
+| Jump puff | Jump | 6 |
+| Stomp burst | Enemy stomped | 15 |
+| Orb collect sparkle | Light orb collected | 10 |
+| Shard collect | Shard collected (plus a small screen flash) | 25 |
+| Diya flame | Lit Diya, looping | 12 |
+| Color wave edge | Diya lit | 30 |
+| Death sparks | Ojas dies | 25 |
+| Dash streak | Dash | 15 |
+| Light Burst ring | Burst | 30 |
+| Smoke | Enemies, Rahu, looping | 10 per enemy, 40 for Rahu |
+
+## 11. Audio direction
+
+Music is calm and mythic in the dark, and swells into warmth when light returns. Sound effects are soft, clear and never harsh.
+
+### 11.1 Music
+
+| Track | Used in | Mood and instruments | Length |
+| --- | --- | --- | --- |
+| Main theme | Main Menu, World Map | Hopeful: bansuri flute, soft tanpura drone, light strings | 1:30 loop |
+| Dark village | Levels 1 to 4, 6 to 9 | Quiet and mysterious: low drone, sparse flute, soft bells | 2:00 loop |
+| Light layer | Added on top when a Diya is lit | Warm strings and santoor; fades in over 2 s | Same loop length as Dark village |
+| Guardian | Level 5 | Heavy: tabla, low drums | 1:30 loop |
+| Rahu | Level 10 | Epic: dhol, choir "aah", deep brass | 2:30 loop with phase changes |
+| Victory sting | Results screen | Short rising flute and bells | 4 s |
+
+The light layer is a separate stem that plays in sync with the dark track. Lighting a Diya raises its volume, so the music itself "turns on the light".
+
+### 11.2 Sound effects
+
+| Sound | Notes |
+| --- | --- |
+| Roll | Soft hum that rises in pitch with speed |
+| Jump / land | Small "bwip" / soft thud |
+| Stomp | Squish plus a chime |
+| Orb collect | Bell note; pitch rises with each orb in a quick chain |
+| Shard collect | Bright chord |
+| Diya light | Fire whoosh plus temple bell |
+| Hurt | Muffled hit plus short low tone |
+| Death | Glass-like shimmer burst |
+| Dash | Air whoosh |
+| Light Burst | Deep "whum" plus sparkle |
+| Eclipse warning | Rising drum roll |
+| Eclipse pass | Deep wind roar |
+| Saw | Looping metal whirr (3D sound, louder when near) |
+| Enemy wind-up | Short growl, before every attack |
+| UI tap / back | Soft clicks |
+
+### 11.3 Sources and rules
+
+- Free sources: Pixabay Music and Sound Effects, Freesound.org (check each license; keep a credits list).
+- Music: Vorbis, streamed. SFX: ADPCM, mono, loaded in memory.
+- Maximum 16 sounds playing at once; audio sources are pooled.
+- Every volume level is adjustable in Settings, and audio respects the phone's silent mode on iOS.
+
+## 12. Technical design
+
+OJAS runs on Unity 6 with URP 2D, uses data-driven levels and pooled objects, and must hold 60 FPS on a mid-range Android phone. The project rules file (CLAUDE.md in the project root) enforces these rules for every Claude Code session.
+
+### 12.1 Project setup
+
+| Setting | Value |
+| --- | --- |
+| Unity version | Unity 6 LTS (latest patch) |
+| Template | Universal 2D (URP 2D Renderer) |
+| Scripting backend | IL2CPP, ARM64 only (Android) |
+| Min Android version | Android 8.0 (API 26) |
+| Target API | Latest required by Google Play |
+| Input | Unity Input System package |
+| Version control | Git + Git LFS for art and audio; .gitignore for Unity |
+| Packages | URP, 2D Sprite Shape, 2D Tilemap, Input System, Cinemachine, TextMeshPro, Localization, Addressables (later) |
+| Claude integration | Claude Code + MCP for Unity (CoplayDev) |
+
+### 12.2 Folder structure
+
+```
+Assets/
+  _Project/
+    Art/          Sprites, SVG, Materials, Shaders, VFX
+    Audio/        Music, SFX, Mixers
+    Data/         Configs (ScriptableObjects), Levels, Localization
+    Prefabs/      Player, Obstacles, Enemies, Collectibles, UI, Systems
+    Scenes/       Boot, MainMenu, WorldMap, Levels/Level_01..Level_10
+    Scripts/
+      Core/       GameManager, SceneLoader, ServiceLocator, Events
+      Player/     OjasController, OjasLight, OjasEnergy, OjasAbilities, OjasVisuals
+      World/      Diya, LightPlatform, ColorRestoreController, EclipseController
+      Obstacles/  Spikes, Saw, SawSwitch, MovingPlatform, FallingPlatform, PushBox, DarknessPool, ShadowWall
+      Enemies/    EnemyBase, ShadowSlime, ShadowBat, DarkGuardian, RahuShadowBoss
+      Systems/    LevelManager, SaveSystem, AudioManager, PoolManager, InputReader, CameraController
+      UI/         Screens, HUD, Buttons
+      Services/   IAdsService, IAnalyticsService, IIAPService (+ implementations)
+  Plugins/
+  ThirdParty/
+```
+
+### 12.3 Core scripts and responsibilities
+
+| Script | Responsibility |
+| --- | --- |
+| GameManager | Holds game state (Boot, Menu, Playing, Paused, Results); survives scene loads |
+| SceneLoader | Async scene loading with a fade; never freezes the screen |
+| LevelManager | Starts a level, tracks shards, time, deaths, active checkpoint; ends the level |
+| OjasController | Physics movement, jump (coyote time, buffer), reads input from InputReader |
+| OjasLight | Glow radius, Light2D, trigger circle that activates Light Platforms |
+| OjasEnergy | Energy value, drains and refills, events: OnEnergyChanged, OnEnergyEmpty |
+| OjasAbilities | Dash and Light Burst, unlock flags, cooldowns |
+| Diya | Checkpoint trigger, lights itself, raises OnDiyaLit(position) |
+| ColorRestoreController | Listens to OnDiyaLit, drives the global grayscale shader |
+| LightPlatform | Fades and enables its collider when inside any glow; grace timer |
+| EclipseController | Runs eclipse timing from level data; warning, wave, shelter checks |
+| EnemyBase | Shared health, damage, stomp detection, death to pool |
+| PoolManager | Object pools for VFX, orbs, enemies, audio sources |
+| SaveSystem | JSON save with atomic writes, backup copy, version number |
+| AudioManager | Music stems (dark + light layer), pooled SFX |
+| CameraController | Cinemachine follow with look-ahead, screen shake, boss framing |
+
+### 12.4 Data (ScriptableObjects)
+
+- **OjasConfig:** all movement, light, energy and ability values from section 5.
+- **ObstacleConfig / EnemyConfig:** one asset per type with the values from section 6.
+- **LevelData:** level id, scene name, eclipse timer and direction, music, shard ids, par time, unlock rules.
+- **WorldData:** list of LevelData, required shards to unlock the next world.
+
+Designers tune the game by editing these assets, never by changing code.
+
+### 12.5 Save data
+
+Saved as JSON in Application.persistentDataPath:
+
+- Save version number
+- Unlocked levels; shards per level (bit flags); best time and death count per level
+- Light orbs banked; owned skins; equipped skin
+- Settings (volumes, controls layout, quality, language)
+- Purchases flag (Remove Ads), verified again on launch
+
+Write safely: save to a temp file, then replace the real file; keep one backup. If the file is unreadable, restore the backup; if that fails too, start fresh and log the error. Save after every level, every purchase, every settings change, and on app pause.
+
+### 12.6 Performance budgets
+
+| Budget | Target |
+| --- | --- |
+| Frame rate | 60 FPS on mid-range Android; at least 30 FPS on 2 GB RAM phones |
+| Runtime memory | Under 300 MB |
+| Download size | Under 80 MB (AAB) |
+| Level load | Under 2 s |
+| Draw calls | Under 100 per frame |
+| Active 2D lights on screen | 4 or fewer |
+| Particles alive at once | Under 300 total |
+| Garbage per frame in gameplay | 0 bytes |
+
+### 12.7 Stability and crash prevention
+
+- No Instantiate or Destroy during gameplay; everything that spawns repeatedly is pooled.
+- No allocations in Update loops (no LINQ, no string building, no GetComponent or Find).
+- Every serialized reference is checked in Awake; missing ones log a clear error instead of crashing.
+- Events are unsubscribed in OnDisable.
+- Low-memory warnings clear pools and unload unused assets.
+- Ads, analytics and purchases sit behind interfaces; offline or failing services never block the game.
+- Crash and error reporting through Unity Cloud Diagnostics or Firebase Crashlytics from the first test build.
+
+### 12.8 Quality presets
+
+| Preset | Auto-selected when | Differences |
+| --- | --- | --- |
+| Low | Under 3 GB RAM | No post-processing, half particles, 2 lights max, 30 FPS cap |
+| Medium | 3 to 6 GB RAM | Bloom only, full particles, 60 FPS |
+| High | Over 6 GB RAM | Bloom + Vignette, all effects, 60 FPS |
+
+### 12.9 Third-party services (added in Milestone 4)
+
+- Ads: Unity LevelPlay or Google AdMob (one provider, chosen before integration).
+- Analytics: Firebase Analytics. Events: level\_start, level\_complete, level\_fail (with Diya index), shard\_collected, ad\_shown, ad\_rewarded, purchase.
+- Purchases: Unity IAP.
+
+## 13. Production roadmap
+
+World 1 is planned as six milestones over about 14 weeks for one developer working with Claude Code. Each milestone ends with a gate; if the gate fails, fix it before moving on.
+
+| Milestone | Weeks | Focus | Exit gate |
+| --- | --- | --- | --- |
+| M1 Prototype | 1-2 | Ojas movement, glow, Light Platforms (grey boxes) | Rolling and glow feel fun |
+| M2 Vertical slice | 3-5 | Levels 1-3 with final art, VFX and audio | 5 testers finish Levels 1-3 |
+| M3 Content | 6-9 | Levels 4-10, Dark Guardian and Rahu bosses | World 1 playable start to end |
+| M4 Systems | 10-11 | Menus, save, skins, ads, analytics, IAP | Full game loop works offline |
+| M5 Polish and QA | 12-13 | Performance passes, bug fixing, device tests | No crashes on 3 test phones |
+| M6 Soft launch | 14+ | Google Play India, then measure and iterate | Day-1 retention 35% or more |
+
+Week estimates assume roughly 3 to 4 hours of work a day and will shift after M1 shows the real pace.
+
+### Milestone task lists
+
+**M1 Prototype (weeks 1 to 2)**
+
+- [ ] Unity 6 URP 2D project, Git repository, CLAUDE.md rules file, MCP for Unity connected
+- [ ] OjasController: roll, jump, coyote time, jump buffer
+- [ ] OjasLight glow and LightPlatform mechanic
+- [ ] Diya checkpoint and respawn
+- [ ] One grey-box test level with gaps, spikes and Light Platforms
+- [ ] Build and test on a real Android phone
+
+**M2 Vertical slice (weeks 3 to 5)**
+
+- [ ] ColorRestoreController and grayscale shader
+- [ ] Ojas visuals, trail, squash and stretch, all player VFX
+- [ ] Shadow Slime enemy
+- [ ] Levels 1 to 3 built and polished
+- [ ] Music stems (dark + light layer) and core SFX
+- [ ] Camera controller with look-ahead
+- [ ] Play-test with 5 people; note where they get stuck
+
+**M3 Content (weeks 6 to 9)**
+
+- [ ] Push box, moving and falling platforms, shadow walls, darkness pools, saws and switches
+- [ ] Shadow Bat, Dark Guardian, Rahu's Shadow
+- [ ] Divine Dash, Light Burst, energy meter, eclipse system
+- [ ] Levels 4 to 10
+- [ ] Intro and boss story panels
+
+**M4 Systems (weeks 10 to 11)**
+
+- [ ] Main Menu, World Map, Pause, Results, Settings, Skin Shop
+- [ ] SaveSystem with backup
+- [ ] Ads, analytics and IAP behind interfaces
+- [ ] Localization table (English; Hindi strings prepared)
+
+**M5 Polish and QA (weeks 12 to 13)**
+
+- [ ] Profiler pass on a low-end phone; meet every budget in 12.6
+- [ ] Quality presets and auto-detection
+- [ ] Full test pass (section 14) and bug fixing
+- [ ] App icon, store screenshots, short trailer, privacy policy
+
+**M6 Soft launch (week 14 onward)**
+
+- [ ] Release on Google Play in India (and optionally CrazyGames for web)
+- [ ] Watch analytics for 2 weeks; fix the levels where most players quit
+- [ ] Decide: improve and scale, or change direction
+
+## 14. QA, KPIs, risks and glossary
+
+The game is tested on real low-end phones throughout development, and success is judged by retention numbers in soft launch.
+
+### 14.1 Test devices
+
+| Tier | Example spec | Purpose |
+| --- | --- | --- |
+| Low | 2 GB RAM, older Android 8 to 10 phone | Must run at 30 FPS or better without crashing |
+| Mid | 4 GB RAM, recent budget phone | Main target: steady 60 FPS |
+| High | 8 GB RAM or more | Check all effects on High quality |
+
+### 14.2 Test checklist (every milestone)
+
+- [ ] Every level can be finished, with all 3 shards collectable
+- [ ] Every Diya saves and respawns correctly
+- [ ] Light Platforms never vanish under Ojas
+- [ ] No way to get stuck in walls or fall out of the level
+- [ ] Pause, phone call, notification, screen lock and app switch all resume correctly
+- [ ] Save survives force-close during play and during saving
+- [ ] Game works with no internet (ads and analytics fail quietly)
+- [ ] Unity console shows no errors in a full playthrough
+- [ ] Profiler: zero garbage per frame in gameplay; memory under 300 MB
+- [ ] 30-minute play session without frame rate dropping (no memory leak)
+- [ ] Buttons usable on small (5.5 inch) and large (6.8 inch) screens, including notch phones
+
+### 14.3 Soft launch KPIs
+
+| Metric | Target | What it tells us |
+| --- | --- | --- |
+| Day-1 retention | 35% or more | First impression and fun of the core mechanic |
+| Day-7 retention | 12% or more | Whether the levels stay interesting |
+| Level 3 completion | 70% of new players | Onboarding works |
+| Level 10 completion | 25% of new players | Difficulty curve is fair |
+| Average session | 8 minutes or more | Engagement |
+| Crash-free users | 99.5% or more | Stability |
+| Store rating | 4.3 or more | Overall quality |
+
+### 14.4 Risks and responses
+
+| Risk | Impact | Response |
+| --- | --- | --- |
+| Looks like another Red Ball clone in store screenshots | Few downloads | Lead every screenshot and trailer with the color-restore moment and Light Platforms |
+| Touch controls feel slippery | Bad reviews, early quitting | Tune acceleration and air control early in M1; offer button size and layout settings |
+| Light Platform collider logic feels unfair | Frustration | 0.4 s grace time; never remove a platform under Ojas; test with new players |
+| Scope grows | Never ships | Lock World 1 at 10 levels; new ideas go to a World 2 list |
+| Low ad revenue in India | Low income | Web portals and global release after soft launch; Remove Ads and skins |
+| Performance on cheap phones | Lag, crashes, uninstalls | Test on a low-end phone from M1; follow CLAUDE.md rules |
+| Cultural accuracy of Rahu and Diyas | Negative feedback | Respectful tone; review story text with people familiar with the mythology |
+
+### 14.5 Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Ojas | The player character, a divine orb of light. Sanskrit for vital energy |
+| Rahu | The villain, the shadow demon who swallows the Sun in Indian mythology |
+| Diya | Clay oil lamp. Used as checkpoints; the Great Diya ends each level |
+| Surya Shard | Collectible piece of the Sun Stone; 3 per level |
+| Tejas Gem | Rare hidden collectible that unlocks lore and a secret skin |
+| Light Platform | A platform that is solid only inside light |
+| Eclipse wave | Timed sweep of darkness that the player must shelter from |
+| Color wave | The visual effect that restores color when a Diya is lit |
+| Coyote time | Short time after leaving a ledge in which a jump still works |
+| Jump buffer | Short time before landing in which a pressed jump is remembered |
+| Object pooling | Reusing objects instead of creating and destroying them, to avoid lag |
+| MCP | Model Context Protocol: the connection that lets Claude Code work inside Unity |
