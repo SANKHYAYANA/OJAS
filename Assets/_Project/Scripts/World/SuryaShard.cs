@@ -30,6 +30,7 @@ namespace Ojas.World
             collected = true;
 
             if (PoolManager.Instance != null) PoolManager.Instance.PlayVfx(collectVfx, transform.position);
+            ScreenFlash.Flash();
             GameEvents.RaiseShardCollected(shardIndex); // AudioManager plays the shard sound
             gameObject.SetActive(false);
         }

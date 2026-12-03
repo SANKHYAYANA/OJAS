@@ -66,5 +66,11 @@ namespace Ojas.World.Traps
         [Min(0.1f)] public float bridgeFallGravity = 30f;
         [Tooltip("Time until dropped tiles come back, in seconds.")]
         [Min(0.1f)] public float bridgeRespawnTime = 4f;
+
+        [Header("Swinging log")]
+        [Tooltip("Time for one full swing there and back, in seconds.")]
+        [Min(0.5f)] public float logPeriod = 3.6f;
+        [Tooltip("Swing to each side, in degrees.")]
+        [Range(5f, 80f)] public float logSwingAngle = 50f;
     }
 }

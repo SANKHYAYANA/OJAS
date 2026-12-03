@@ -17,6 +17,8 @@ namespace Ojas.World.Traps
 
         [SerializeField] private LayerMask wallLayers;
         [SerializeField] private PooledVfx impactVfx;
+        [Tooltip("Optional smoke trail (child, world space); cleared each launch so it never streaks from the last hit.")]
+        [SerializeField] private ParticleSystem trail;
 
         private readonly RaycastHit2D[] hits = new RaycastHit2D[MaxHits];
         private ContactFilter2D wallFilter;
@@ -48,6 +50,7 @@ namespace Ojas.World.Traps
             maxDistance = config.dartMaxDistance;
             travelled = 0f;
             flying = true;
+            if (trail != null) { trail.Clear(true); trail.Play(true); }
         }
 
         private void FixedUpdate()

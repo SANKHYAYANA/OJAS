@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8491777943625924218}
   - component: {fileID: 588430011873631799}
   - component: {fileID: 6583040673486159778}
+  - component: {fileID: 8000809034461767136}
   m_Layer: 0
   m_Name: Trail
   m_TagString: Untagged
@@ -108,16 +109,16 @@ ParticleSystem:
       m_RotationOrder: 4
   moveWithTransform: 1
   moveWithCustomTransform: {fileID: 0}
-  scalingMode: 1
+  scalingMode: 0
   randomSeed: 0
   InitialModule:
     serializedVersion: 3
     enabled: 1
     startLifetime:
       serializedVersion: 2
-      minMaxState: 0
-      scalar: 0.4
-      minScalar: 5
+      minMaxState: 3
+      scalar: 0.5
+      minScalar: 0.25
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -168,9 +169,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startSpeed:
       serializedVersion: 2
-      minMaxState: 0
-      scalar: 0
-      minScalar: 5
+      minMaxState: 3
+      scalar: 0.15
+      minScalar: 0
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -221,9 +222,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startColor:
       serializedVersion: 2
-      minMaxState: 0
-      minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.7607843, b: 0.2901961, a: 1}
+      minMaxState: 2
+      minColor: {r: 1, g: 0.95, b: 0.8, a: 0.9}
+      maxColor: {r: 1, g: 0.76, b: 0.29, a: 0.8}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -287,8 +288,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.35
-      minScalar: 0.15
+      scalar: 0.38
+      minScalar: 0.18
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -551,7 +552,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotation:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -604,7 +605,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 20
+    maxNumParticles: 27
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -665,7 +666,7 @@ ParticleSystem:
     serializedVersion: 6
     enabled: 1
     type: 10
-    angle: 25
+    angle: 0
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
@@ -751,7 +752,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 0.3
+      value: 0.15
       mode: 0
       spread: 0
       speed:
@@ -923,7 +924,7 @@ ParticleSystem:
     rateOverDistance:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 6
+      scalar: 7
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -989,15 +990,15 @@ ParticleSystem:
           time: 0
           value: 1
           inSlope: 0
-          outSlope: -1
+          outSlope: -0.6
           tangentMode: 0
           weightedMode: 0
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
           time: 1
-          value: 0
-          inSlope: -1
+          value: 0.4
+          inSlope: -0.6
           outSlope: 0
           tangentMode: 0
           weightedMode: 0
@@ -1247,9 +1248,9 @@ ParticleSystem:
         m_RotationOrder: 4
     curve:
       serializedVersion: 2
-      minMaxState: 0
-      scalar: 0.7853982
-      minScalar: 0.7853982
+      minMaxState: 3
+      scalar: 0
+      minScalar: -0
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -1308,9 +1309,9 @@ ParticleSystem:
       maxColor: {r: 1, g: 1, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
-        key0: {r: 1, g: 0.94509804, b: 0.7882353, a: 0.8}
-        key1: {r: 1, g: 0.7607843, b: 0.2901961, a: 0}
-        key2: {r: 0, g: 0, b: 0, a: 0}
+        key0: {r: 1, g: 1, b: 1, a: 0}
+        key1: {r: 1, g: 1, b: 1, a: 1}
+        key2: {r: 0, g: 0, b: 0, a: 0.8}
         key3: {r: 0, g: 0, b: 0, a: 0}
         key4: {r: 0, g: 0, b: 0, a: 0}
         key5: {r: 0, g: 0, b: 0, a: 0}
@@ -1325,9 +1326,9 @@ ParticleSystem:
         ctime6: 0
         ctime7: 0
         atime0: 0
-        atime1: 65535
-        atime2: 0
-        atime3: 0
+        atime1: 13107
+        atime2: 39321
+        atime3: 65535
         atime4: 0
         atime5: 0
         atime6: 0
@@ -1335,7 +1336,7 @@ ParticleSystem:
         m_Mode: 0
         m_ColorSpace: -1
         m_NumColorKeys: 2
-        m_NumAlphaKeys: 2
+        m_NumAlphaKeys: 4
       minGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -2685,11 +2686,11 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
   NoiseModule:
-    enabled: 0
+    enabled: 1
     strength:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1
+      scalar: 0.1
       minScalar: 1
       maxCurve:
         serializedVersion: 2
@@ -2851,7 +2852,7 @@ ParticleSystem:
     octaves: 1
     octaveMultiplier: 0.5
     octaveScale: 2
-    quality: 1
+    quality: 0
     scrollSpeed:
       serializedVersion: 2
       minMaxState: 0
@@ -4836,6 +4837,19 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &8000809034461767136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 719482816666384624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a84c7aae14fe52843a0396872d4b6fd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Systems.QualityScaledParticles
+  offOnLow: 0
 --- !u!1 &3266142044467591388
 GameObject:
   m_ObjectHideFlags: 0
@@ -5068,6 +5082,7 @@ GameObject:
   - component: {fileID: 1804549954605575538}
   - component: {fileID: 6987546596595974536}
   - component: {fileID: 6811143339157693307}
+  - component: {fileID: 3442558668856935364}
   m_Layer: 9
   m_Name: Ojas
   m_TagString: Player
@@ -5281,6 +5296,23 @@ MonoBehaviour:
     m_Bits: 6144
   slashVfx: {fileID: 5097166950281823017, guid: 4a14e8cf950d9f74e9008592226fd757, type: 3}
   hitVfx: {fileID: 6150944394817709931, guid: 17ee92778554d8e4a8bfb4f990601822, type: 3}
+--- !u!114 &3442558668856935364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4662975703058156359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d7bdf6885b03d24f8d684021ff8d06b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Player.OjasEffects
+  controller: {fileID: 4782344208927176242}
+  config: {fileID: 11400000, guid: 29f28e9ecb3a7f04882364e6765b9bf6, type: 2}
+  jumpPuff: {fileID: 1840649379699224124, guid: dfb7d7e1523ad2742aecc827ce475ff0, type: 3}
+  landDust: {fileID: 2175378016889392067, guid: bf30007d8b860d9418ad01179cb7c46d, type: 3}
+  slideSparks: {fileID: 2951494926313482688, guid: e53e5786e8dbb384584c8f303215ea28, type: 3}
 --- !u!1 &4778252145489993743
 GameObject:
   m_ObjectHideFlags: 0

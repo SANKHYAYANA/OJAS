@@ -22,6 +22,14 @@ namespace Ojas.World.Traps
         [Tooltip("Child holding the art. It shakes; the collider does not, so the hitbox stays fair.")]
         [SerializeField] private Transform visual;
         [SerializeField] private SpriteRenderer[] renderers = System.Array.Empty<SpriteRenderer>();
+        [Tooltip("Shake time for this placement, in seconds. 0 = TrapConfig value (slow tutorial platforms use 1.2).")]
+        [SerializeField, Min(0f)] private float shakeTimeOverride;
+        [Tooltip("Crack overlay (child of the visual); fades in while it shakes.")]
+        [SerializeField] private SpriteRenderer cracks;
+        [Tooltip("Pebbles trickling off when it starts shaking.")]
+        [SerializeField] private PooledVfx shakeDebrisVfx;
+        [Tooltip("Stone chunks breaking away as it drops.")]
+        [SerializeField] private PooledVfx fallDebrisVfx;
 
         private Rigidbody2D rb;
         private BoxCollider2D box;
@@ -31,6 +39,9 @@ namespace Ojas.World.Traps
         private State state;
         private float timer;
         private float fallSpeed;
+        private Color cracksColor;
+
+        private float ShakeTime => shakeTimeOverride > 0f ? shakeTimeOverride : config.fallShakeTime;
 
         private void Awake()
         {
@@ -45,6 +56,7 @@ namespace Ojas.World.Traps
             if (visual != null) visualHome = visual.localPosition;
             baseColors = new Color[renderers.Length];
             for (int i = 0; i < renderers.Length; i++) baseColors[i] = renderers[i] != null ? renderers[i].color : Color.white;
+            if (cracks != null) { cracksColor = cracks.color; SetCracks(0f); }
         }
 
         private void OnEnable()
@@ -65,6 +77,22 @@ namespace Ojas.World.Traps
             state = State.Shaking;
             timer = 0f;
             AudioManager.PlayAt(GameSound.TrapShake, transform.position);
+            PlayVfx(shakeDebrisVfx, 1f);
+        }
+
+        private void PlayVfx(PooledVfx vfx, float intensity)
+        {
+            if (vfx != null && PoolManager.Instance != null)
+                PoolManager.Instance.PlayVfx(vfx, transform.position + new Vector3(0f, -0.3f, 0f), false, intensity * Mathf.Max(1f, box.size.x * 0.5f));
+        }
+
+        private void SetCracks(float amount)
+        {
+            if (cracks == null) return;
+            Color c = cracksColor;
+            c.a *= amount;
+            cracks.color = c;
+            cracks.enabled = amount > 0.001f;
         }
 
         private void OnPlayerRespawned(Vector2 position)
@@ -84,9 +112,11 @@ namespace Ojas.World.Traps
                         float a = config.fallShakeAmount;
                         visual.localPosition = visualHome + new Vector3(Mathf.Sin(timer * 90f) * a, Mathf.Sin(timer * 70f) * a * 0.5f, 0f);
                     }
-                    if (timer >= config.fallShakeTime)
+                    SetCracks(Mathf.Clamp01(timer / ShakeTime));
+                    if (timer >= ShakeTime)
                     {
                         if (visual != null) visual.localPosition = visualHome;
+                        PlayVfx(fallDebrisVfx, 1f);
                         state = State.Falling;
                         timer = 0f;
                         fallSpeed = 0f;
@@ -102,6 +132,7 @@ namespace Ojas.World.Traps
                     {
                         rb.linearVelocity = Vector2.zero;
                         SetVisible(false, 0f);
+                        SetCracks(0f);
                         state = State.Gone;
                         timer = 0f;
                     }
@@ -128,6 +159,7 @@ namespace Ojas.World.Traps
             transform.position = home;
             if (visual != null) visual.localPosition = visualHome;
             SetVisible(true, fade ? 0f : 1f);
+            SetCracks(0f);
             state = fade ? State.Returning : State.Idle;
             timer = 0f;
         }

@@ -24,6 +24,8 @@ namespace Ojas.World
         [SerializeField] private Light2D flameLight;
         [Tooltip("Where Ojas reappears after a death.")]
         [SerializeField] private Transform spawnPoint;
+        [Tooltip("Sparkle ring that rides out on the colour wave (pooled).")]
+        [SerializeField] private Ojas.Systems.PooledVfx ringVfx;
 
         [Header("Look")]
         [SerializeField] private Color unlitColor = new Color(0.71f, 0.68f, 0.65f);
@@ -85,6 +87,8 @@ namespace Ojas.World
             enabled = true;
 
             if (energyToRefill != null) energyToRefill.Refill();
+            if (ringVfx != null && Ojas.Systems.PoolManager.Instance != null)
+                Ojas.Systems.PoolManager.Instance.PlayVfx(ringVfx, lampRenderer.transform.position, false, IsGreat ? 1.6f : 1f);
             GameEvents.RaiseDiyaLit(this); // AudioManager plays the chime and fades in the light music layer
         }
 

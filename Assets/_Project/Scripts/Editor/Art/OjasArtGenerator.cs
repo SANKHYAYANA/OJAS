@@ -665,6 +665,62 @@ namespace Ojas.EditorTools.Art
                 p = q;
             }
             Save(wall, "Traps/CrackedWall", SpriteSettings.Make(64, Bottom));
+
+            // Swinging log: 3 x 0.75 units, dark bark with rope wraps and pale cut ends with rings.
+            var log = new ArtCanvas(192, 48);
+            var lrnd = new System.Random(17);
+            log.FillRect(10, 6, 182, 42, Hex(0x15110E));
+            log.Ellipse(10, 24, 9, 18, Hex(0x15110E));
+            log.Ellipse(182, 24, 9, 18, Hex(0x4A3A2A));
+            log.Ellipse(182, 24, 6, 13, Hex(0x5E4A35));
+            log.Ellipse(182, 24, 3, 7, Hex(0x4A3A2A));
+            for (int i = 0; i < 26; i++)
+            {
+                float y = 9 + (float)lrnd.NextDouble() * 30f, x = 14 + (float)lrnd.NextDouble() * 150f;
+                log.Line(x, y, x + 10 + (float)lrnd.NextDouble() * 18f, y + (float)(lrnd.NextDouble() - 0.5) * 2f, 1.4f, Hex(0x241C15));
+            }
+            foreach (float rx in new[] { 38f, 154f })
+            {
+                log.FillRect(rx - 5, 4, rx + 5, 44, Hex(0x3A2E22));
+                for (float y = 6; y < 44; y += 5) log.Line(rx - 5, y, rx + 5, y + 2, 1f, Hex(0x241C15));
+            }
+            log.FillRect(10, 38, 182, 42, Hex(0x241C15)); // top edge catches a little light
+            Save(log, "Traps/Log", SpriteSettings.Make(64, Center));
+
+            var beam = new ArtCanvas(448, 40);
+            beam.FillRect(0, 8, 448, 32, Black);
+            beam.FillRect(0, 28, 448, 32, StoneLine);
+            for (int x = 30; x < 448; x += 70) beam.Line(x, 10, x + 18, 30, 2, Hex(0x1A1A21));
+            Save(beam, "Traps/Log_Beam", SpriteSettings.Make(64, Center));
+
+            var rope = new ArtCanvas(8, 64);
+            rope.FillRect(2, 0, 6, 64, Hex(0x2A2118));
+            for (int y = 0; y < 64; y += 6) rope.Line(2, y, 6, y + 3, 1, Hex(0x15110E));
+            Save(rope, "Traps/Rope", SpriteSettings.Make(64, Top));
+
+            var shadowTex = new ArtCanvas(128, 24);
+            for (int y = 0; y < 24; y++) for (int x = 0; x < 128; x++)
+                {
+                    float nx = (x + 0.5f - 64f) / 64f, ny = (y + 0.5f - 12f) / 12f;
+                    float d = nx * nx + ny * ny;
+                    if (d < 1f) shadowTex.Blend(x, y, new Color(0f, 0f, 0f, Mathf.Pow(1f - d, 1.5f)));
+                }
+            Save(shadowTex, "Traps/Log_Shadow", SpriteSettings.Make(64, Center, false, default, false, 128, true));
+
+            // Cracks that spread over a falling platform while it shakes (same size and 9-slice as the slab).
+            var cracks = new ArtCanvas(128, 32);
+            var crnd = new System.Random(23);
+            for (int k = 0; k < 6; k++)
+            {
+                Vector2 c0 = V(10 + k * 21 + crnd.Next(-4, 4), 30);
+                for (int s = 0; s < 4; s++)
+                {
+                    Vector2 c1 = V(c0.x + crnd.Next(-7, 7), c0.y - 5 - crnd.Next(0, 4));
+                    cracks.Line(c0.x, c0.y, c1.x, c1.y, 1.6f, new Color(0.85f, 0.8f, 0.72f, 0.85f));
+                    c0 = c1;
+                }
+            }
+            Save(cracks, "Traps/Platform_Cracks", SpriteSettings.Make(64, Top, true, new Vector4(20, 0, 20, 0)));
         }
 
         // ------------------------------------------------------------------ VFX textures
@@ -687,6 +743,37 @@ namespace Ojas.EditorTools.Art
             var spark = new ArtCanvas(32, 8);
             spark.Line(2, 4, 30, 4, 4, White);
             Save(spark, "VFX/VFX_Spark", SpriteSettings.Make(64, Center, false, default, false, 32, true));
+
+            // Leaf silhouette (tinted per particle).
+            var leaf = new ArtCanvas(32, 16);
+            leaf.Polygon(new[] { V(1, 8), V(8, 13), V(18, 15), V(28, 11), V(31, 8), V(28, 5), V(18, 1), V(8, 3) }, White);
+            leaf.Line(2, 8, 29, 8, 1, new Color(0.7f, 0.7f, 0.7f, 1f));
+            Save(leaf, "VFX/VFX_Leaf", SpriteSettings.Make(64, Center, false, default, false, 32, true));
+
+            // Stone / bark chip (debris).
+            var chip = new ArtCanvas(16, 16);
+            chip.Polygon(new[] { V(2, 4), V(7, 1), V(14, 5), V(13, 12), V(6, 15), V(1, 10) }, White);
+            Save(chip, "VFX/VFX_Chip", SpriteSettings.Make(64, Center, false, default, false, 16, true));
+
+            // Plain white square (screen flash).
+            var white = new ArtCanvas(4, 4);
+            white.FillRect(0, 0, 4, 4, White);
+            Save(white, "VFX/VFX_White", SpriteSettings.Make(4, Center, true, default, false, 4, true));
+
+            // Light shard (death burst): a thin bright diamond.
+            var shard = new ArtCanvas(16, 32);
+            shard.Polygon(new[] { V(8, 31), V(14, 16), V(8, 1), V(2, 16) }, White);
+            Save(shard, "VFX/VFX_Shard", SpriteSettings.Make(64, Center, false, default, false, 32, true));
+
+            // Light shaft: a soft vertical beam, brightest at the top, fading at the sides and bottom.
+            var shaft = new ArtCanvas(64, 256);
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 64; x++)
+                {
+                    float side = 1f - Mathf.Abs((x + 0.5f - 32f) / 32f);
+                    float a = Smooth(0f, 0.8f, side) * Mathf.Pow(y / 255f, 0.8f);
+                    shaft.Blend(x, y, new Color(1f, 1f, 1f, a));
+                }
+            Save(shaft, "Features/LightShaft", SpriteSettings.Make(64, Top, false, default, false, 256, true));
         }
 
         // ------------------------------------------------------------------ helpers

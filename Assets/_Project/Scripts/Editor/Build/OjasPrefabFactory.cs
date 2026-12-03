@@ -36,6 +36,9 @@ namespace Ojas.EditorTools.Build
             ("VFX_Slash", 2, 3), ("VFX_StrikeHit", 3, 6), ("VFX_OjasHit", 1, 2), ("VFX_OjasDeath", 1, 2),
             ("VFX_EnemyDeath", 2, 4), ("VFX_Deflect", 1, 3), ("VFX_Impact", 2, 4), ("VFX_DarkBurst", 3, 6),
             ("VFX_WallBreak", 1, 2), ("VFX_CageBreak", 1, 2), ("VFX_RahuBurn", 1, 1),
+            ("VFX_JumpPuff", 2, 4), ("VFX_LandDust", 2, 4), ("VFX_SlideSparks", 1, 3), ("VFX_LogDust", 2, 4),
+            ("VFX_PlatformCrumble", 2, 4), ("VFX_PlatformBreak", 2, 4), ("VFX_DiyaRing", 1, 2),
+            ("VFX_OrbSparkle", 3, 6), ("VFX_ShardBurst", 1, 2),
         };
 
         [MenuItem("OJAS/Build/Prefabs")]
@@ -51,6 +54,8 @@ namespace Ojas.EditorTools.Build
             FeaturePrefabs();
             UpgradeDiya();
             UpgradeOjas();
+            UpgradeCollectibles();
+            EditorUtility.SetDirty(Config<VfxConfig>("VfxConfig"));
             AssetDatabase.SaveAssets();
             Debug.Log("[OjasPrefabFactory] Prefabs built.");
         }
@@ -91,7 +96,12 @@ namespace Ojas.EditorTools.Build
             MakeMat("VFX_Spark", unlit, Tex("VFX/VFX_Spark"));
             MakeMat("VFX_Slash", unlit, Tex("VFX/VFX_Slash"));
             MakeMat("VFX_Glow", unlit, Tex("Features/Glow_Soft"));
-            MakeMat("VFX_GlowAdd", Shader.Find("OJAS/Sprite Additive"), Tex("Features/Glow_Soft"));
+            Shader add = Shader.Find("OJAS/Sprite Additive");
+            MakeMat("VFX_GlowAdd", add, Tex("Features/Glow_Soft"));
+            MakeMat("VFX_Shard", add, Tex("VFX/VFX_Shard"));
+            MakeMat("VFX_Shaft", add, Tex("Features/LightShaft"));
+            MakeMat("VFX_Leaf", unlit, Tex("VFX/VFX_Leaf"));
+            MakeMat("VFX_Chip", unlit, Tex("VFX/VFX_Chip"));
         }
 
         static void MakeMat(string name, Shader shader, Texture tex)
@@ -115,6 +125,40 @@ namespace Ojas.EditorTools.Build
             Config<SpitterConfig>("SpitterConfig");
             Config<BruteConfig>("BruteConfig");
             Config<ChaseConfig>("ChaseConfig");
+            Config<VfxConfig>("VfxConfig");
+            PostProfile();
+        }
+
+        public const string PostProfilePath = "Assets/_Project/Data/PostFX_Profile.asset";
+
+        /// <summary>Bloom + Vignette profile (QualityManager switches them per quality level).</summary>
+        static void PostProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(PostProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, PostProfilePath);
+            }
+            if (!profile.TryGet(out Bloom bloom))
+            {
+                bloom = profile.Add<Bloom>(true);
+                AssetDatabase.AddObjectToAsset(bloom, profile);
+            }
+            bloom.intensity.Override(0.7f);
+            bloom.threshold.Override(0.85f);
+            bloom.scatter.Override(0.6f);
+            bloom.highQualityFiltering.Override(false);
+            if (!profile.TryGet(out Vignette vignette))
+            {
+                vignette = profile.Add<Vignette>(true);
+                AssetDatabase.AddObjectToAsset(vignette, profile);
+            }
+            vignette.intensity.Override(0.28f);
+            vignette.smoothness.Override(0.45f);
+            EditorUtility.SetDirty(bloom);
+            EditorUtility.SetDirty(vignette);
+            EditorUtility.SetDirty(profile);
         }
 
         public static T Config<T>(string name) where T : ScriptableObject
@@ -126,91 +170,207 @@ namespace Ojas.EditorTools.Build
         }
 
         // ------------------------------------------------------------------ VFX
-        struct Burst
+        // Every effect's values live in Data/Configs/VfxConfig.asset. The defaults below are only used the first
+        // time an effect is missing from the asset; after that the asset wins (tune there, then rebuild prefabs).
+        static readonly Color Gold = new Color(1f, 0.76f, 0.29f), WarmWhite = new Color(1f, 0.95f, 0.8f);
+        static readonly Color DangerRed = new Color(0.9f, 0.2f, 0.16f), SmokeDark = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+        static readonly Color Dust = new Color(0.55f, 0.53f, 0.5f, 0.5f), StoneChip = new Color(0.16f, 0.16f, 0.18f, 1f);
+
+        static VfxConfig vfxCfg;
+
+        /// <summary>The configured effect, or the default (added to the config) if the config doesn't have it yet.</summary>
+        public static VfxSpec Spec(string name, VfxSpec defaults)
         {
-            public string mat; public int count; public Vector2 life, speed, size; public Color a, b;
-            public float radius, gravity, angle; public bool stretch; public float rotation;
+            if (vfxCfg == null) vfxCfg = Config<VfxConfig>("VfxConfig");
+            VfxSpec s = vfxCfg.Find(name);
+            if (s != null) return s;
+            defaults.name = name;
+            vfxCfg.effects.Add(defaults);
+            EditorUtility.SetDirty(vfxCfg);
+            return defaults;
+        }
+
+        static VfxSpec S(string mat, int count, float rate, Vector2 life, Vector2 speed, Vector2 size, Color a, Color b) =>
+            new VfxSpec { material = mat, count = count, rate = rate, lifetime = life, speed = speed, size = size, colorA = a, colorB = b };
+
+        static VfxSpec With(this VfxSpec s, float radius = -1f, float gravity = 0f, float cone = 0f, float rotation = 0f, bool stretch = false,
+            float spin = 0f, float delay = 0f, float radialPull = 0f, float noise = 0f, bool edge = false, int max = 0, float perUnit = 0f, int order = 0)
+        {
+            if (radius >= 0f) s.radius = radius;
+            s.gravity = gravity; s.coneAngle = cone; s.rotation = rotation; s.stretch = stretch; s.spin = spin; s.delay = delay;
+            s.radialPull = radialPull; s.noise = noise; s.edgeOnly = edge; s.maxParticles = max; s.ratePerUnit = perUnit; s.sortingOrder = order;
+            return s;
         }
 
         static void VfxPrefabs()
         {
-            Color gold = new Color(1f, 0.76f, 0.29f), warm = new Color(1f, 0.95f, 0.8f), red = new Color(0.9f, 0.2f, 0.16f), smoke = new Color(0.08f, 0.08f, 0.1f, 0.9f);
-            PooledBurst("VFX_Slash", new Burst { mat = "VFX_Slash", count = 1, life = V(0.14f, 0.14f), speed = V(0, 0), size = V(1.7f, 1.7f), a = warm, b = gold });
-            PooledBurst("VFX_StrikeHit", new Burst { mat = "VFX_Spark", count = 8, life = V(0.15f, 0.3f), speed = V(4, 8), size = V(0.25f, 0.4f), a = warm, b = gold, radius = 0.1f, stretch = true });
-            PooledBurst("VFX_OjasHit", new Burst { mat = "VFX_Spark", count = 10, life = V(0.2f, 0.35f), speed = V(3, 6), size = V(0.2f, 0.35f), a = warm, b = gold, radius = 0.2f, stretch = true });
-            PooledBurst("VFX_OjasDeath", new Burst { mat = "VFX_GlowDot", count = 25, life = V(0.4f, 0.8f), speed = V(2, 7), size = V(0.15f, 0.35f), a = warm, b = gold, radius = 0.2f, gravity = 0.4f });
-            PooledBurst("VFX_EnemyDeath", new Burst { mat = "VFX_Smoke", count = 14, life = V(0.4f, 0.8f), speed = V(0.8f, 2.5f), size = V(0.5f, 1.0f), a = smoke, b = new Color(0.25f, 0.06f, 0.05f, 0.9f), radius = 0.4f, gravity = -0.2f, rotation = 360 });
-            PooledBurst("VFX_Deflect", new Burst { mat = "VFX_Spark", count = 6, life = V(0.12f, 0.25f), speed = V(4, 7), size = V(0.2f, 0.3f), a = Color.white, b = new Color(0.8f, 0.8f, 0.85f), radius = 0.1f, stretch = true });
-            PooledBurst("VFX_Impact", new Burst { mat = "VFX_Smoke", count = 12, life = V(0.35f, 0.7f), speed = V(1.5f, 3.5f), size = V(0.4f, 0.8f), a = new Color(0.35f, 0.35f, 0.38f, 0.8f), b = new Color(0.2f, 0.2f, 0.22f, 0.8f), radius = 0.6f, gravity = 0.3f, angle = 50, rotation = 360 });
-            PooledBurst("VFX_DarkBurst", new Burst { mat = "VFX_Smoke", count = 8, life = V(0.25f, 0.45f), speed = V(1.5f, 3f), size = V(0.25f, 0.45f), a = smoke, b = red, radius = 0.15f, rotation = 360 });
-            PooledBurst("VFX_WallBreak", new Burst { mat = "VFX_GlowDot", count = 16, life = V(0.4f, 0.8f), speed = V(2, 6), size = V(0.15f, 0.35f), a = new Color(0.15f, 0.15f, 0.18f), b = gold, radius = 0.8f, gravity = 1.2f });
-            PooledBurst("VFX_CageBreak", new Burst { mat = "VFX_GlowDot", count = 12, life = V(0.35f, 0.7f), speed = V(2, 5), size = V(0.12f, 0.3f), a = red, b = gold, radius = 0.5f, gravity = 0.6f });
-            PooledBurst("VFX_RahuBurn", new Burst { mat = "VFX_Smoke", count = 40, life = V(0.8f, 1.6f), speed = V(1, 4), size = V(0.8f, 1.8f), a = smoke, b = new Color(1f, 0.55f, 0.2f, 0.9f), radius = 3f, gravity = -0.3f, rotation = 360 });
+            vfxCfg = Config<VfxConfig>("VfxConfig");
+            Color warm = WarmWhite, gold = Gold, red = DangerRed, smoke = SmokeDark;
+            var flash = S("VFX_GlowAdd", 1, 0, V(0.1f, 0.12f), V(0, 0), V(1.4f, 1.6f), warm, warm);
+
+            // Ojas
+            Pooled("VFX_Slash", S("VFX_Slash", 1, 0, V(0.14f, 0.14f), V(0, 0), V(1.7f, 1.7f), warm, gold),
+                ("Sparks", S("VFX_Spark", 6, 0, V(0.15f, 0.3f), V(3, 6), V(0.12f, 0.22f), warm, gold).With(radius: 0.5f, stretch: true, delay: 0.03f)));
+            Pooled("VFX_StrikeHit", S("VFX_Spark", 8, 0, V(0.15f, 0.3f), V(4, 8), V(0.25f, 0.4f), warm, gold).With(radius: 0.1f, stretch: true),
+                ("Flash", flash));
+            Pooled("VFX_OjasHit", S("VFX_Spark", 10, 0, V(0.2f, 0.35f), V(3, 6), V(0.2f, 0.35f), warm, gold).With(radius: 0.2f, stretch: true),
+                ("Flash", S("VFX_GlowAdd", 1, 0, V(0.12f, 0.14f), V(0, 0), V(2.2f, 2.4f), Color.white, warm)));
+            Pooled("VFX_OjasDeath", S("VFX_Shard", 18, 0, V(0.5f, 0.9f), V(3, 8), V(0.25f, 0.45f), warm, gold).With(radius: 0.2f, gravity: 0.3f, stretch: true),
+                ("Glow", S("VFX_GlowDot", 14, 0, V(0.4f, 0.8f), V(1, 4), V(0.12f, 0.3f), warm, gold).With(radius: 0.3f, gravity: 0.2f)),
+                ("Flash", S("VFX_GlowAdd", 1, 0, V(0.15f, 0.18f), V(0, 0), V(3f, 3.2f), warm, gold)));
+            Pooled("VFX_JumpPuff", S("VFX_Smoke", 7, 0, V(0.25f, 0.45f), V(1f, 2.2f), V(0.25f, 0.45f), Dust, new Color(0.7f, 0.66f, 0.58f, 0.45f)).With(radius: 0.3f, gravity: 0.1f, cone: 80f, rotation: 360f),
+                ("Glints", S("VFX_GlowDot", 4, 0, V(0.2f, 0.35f), V(0.5f, 1.5f), V(0.06f, 0.12f), warm, gold).With(radius: 0.3f, cone: 60f)));
+            Pooled("VFX_LandDust", S("VFX_Smoke", 10, 0, V(0.35f, 0.6f), V(1.5f, 3f), V(0.3f, 0.55f), Dust, new Color(0.45f, 0.43f, 0.4f, 0.5f)).With(radius: 0.4f, gravity: 0.25f, cone: 85f, rotation: 360f),
+                ("Pebbles", S("VFX_Chip", 5, 0, V(0.35f, 0.6f), V(2f, 4f), V(0.06f, 0.12f), StoneChip, StoneChip).With(radius: 0.3f, gravity: 1.6f, cone: 60f, spin: 400f)));
+            Pooled("VFX_SlideSparks", S("VFX_Spark", 9, 0, V(0.12f, 0.25f), V(4f, 7f), V(0.15f, 0.28f), warm, gold).With(radius: 0.2f, gravity: 1f, cone: 55f, stretch: true));
+
+            // Traps
+            Pooled("VFX_Impact", S("VFX_Smoke", 12, 0, V(0.35f, 0.7f), V(1.5f, 3.5f), V(0.4f, 0.8f), new Color(0.35f, 0.35f, 0.38f, 0.8f), new Color(0.2f, 0.2f, 0.22f, 0.8f)).With(radius: 0.6f, gravity: 0.3f, cone: 50f, rotation: 360f),
+                ("Chips", S("VFX_Chip", 8, 0, V(0.4f, 0.7f), V(3f, 6f), V(0.1f, 0.2f), StoneChip, StoneChip).With(radius: 0.8f, gravity: 2.5f, cone: 60f, spin: 500f)));
+            Pooled("VFX_PlatformCrumble", S("VFX_Chip", 5, 0, V(0.4f, 0.7f), V(0.2f, 1f), V(0.06f, 0.12f), StoneChip, StoneChip).With(radius: 0.7f, gravity: 2f, spin: 300f),
+                ("Dust", S("VFX_Smoke", 3, 0, V(0.5f, 0.8f), V(0.2f, 0.6f), V(0.25f, 0.4f), Dust, Dust).With(radius: 0.6f, gravity: 0.2f, rotation: 360f)));
+            Pooled("VFX_PlatformBreak", S("VFX_Chip", 10, 0, V(0.5f, 0.9f), V(1f, 3f), V(0.12f, 0.24f), StoneChip, StoneChip).With(radius: 0.8f, gravity: 3f, spin: 400f),
+                ("Dust", S("VFX_Smoke", 6, 0, V(0.5f, 0.9f), V(0.5f, 1.2f), V(0.35f, 0.6f), Dust, Dust).With(radius: 0.8f, gravity: 0.15f, rotation: 360f)));
+            Pooled("VFX_LogDust", S("VFX_Smoke", 8, 0, V(0.5f, 0.9f), V(0.3f, 1f), V(0.3f, 0.6f), new Color(0.45f, 0.4f, 0.34f, 0.45f), Dust).With(radius: 0.9f, gravity: 0.4f, rotation: 360f),
+                ("Chips", S("VFX_Chip", 4, 0, V(0.5f, 0.8f), V(0.5f, 1.5f), V(0.06f, 0.11f), new Color(0.25f, 0.18f, 0.12f), new Color(0.18f, 0.13f, 0.09f)).With(radius: 1f, gravity: 2.5f, spin: 400f)));
+
+            // Enemies
+            Pooled("VFX_EnemyDeath", S("VFX_Smoke", 16, 0, V(0.4f, 0.8f), V(0.8f, 2.5f), V(0.5f, 1.0f), smoke, new Color(0.25f, 0.06f, 0.05f, 0.9f)).With(radius: 0.4f, gravity: -0.2f, rotation: 360f),
+                ("Light", S("VFX_GlowDot", 14, 0, V(0.5f, 0.8f), V(0.2f, 0.6f), V(0.1f, 0.22f), warm, gold).With(radius: 0.9f, delay: 0.25f, radialPull: -1.8f)));
+            Pooled("VFX_Deflect", S("VFX_Spark", 6, 0, V(0.12f, 0.25f), V(4, 7), V(0.2f, 0.3f), Color.white, new Color(0.8f, 0.8f, 0.85f)).With(radius: 0.1f, stretch: true));
+            Pooled("VFX_DarkBurst", S("VFX_Smoke", 8, 0, V(0.25f, 0.45f), V(1.5f, 3f), V(0.25f, 0.45f), smoke, red).With(radius: 0.15f, rotation: 360f));
+            Pooled("VFX_WallBreak", S("VFX_GlowDot", 16, 0, V(0.4f, 0.8f), V(2, 6), V(0.15f, 0.35f), new Color(0.15f, 0.15f, 0.18f), gold).With(radius: 0.8f, gravity: 1.2f));
+            Pooled("VFX_CageBreak", S("VFX_GlowDot", 12, 0, V(0.35f, 0.7f), V(2, 5), V(0.12f, 0.3f), red, gold).With(radius: 0.5f, gravity: 0.6f));
+            Pooled("VFX_RahuBurn", S("VFX_Smoke", 40, 0, V(0.8f, 1.6f), V(1, 4), V(0.8f, 1.8f), smoke, new Color(1f, 0.55f, 0.2f, 0.9f)).With(radius: 3f, gravity: -0.3f, rotation: 360f));
+
+            // World and collectibles
+            Pooled("VFX_DiyaRing", S("VFX_GlowDot", 40, 0, V(0.85f, 1f), V(11f, 12f), V(0.12f, 0.22f), gold, warm).With(radius: 0.4f, edge: true),
+                ("Sparkle", S("VFX_GlowAdd", 10, 0, V(0.5f, 0.8f), V(3f, 6f), V(0.3f, 0.5f), new Color(1f, 0.8f, 0.4f, 0.7f), new Color(1f, 0.9f, 0.6f, 0.6f)).With(radius: 0.3f)));
+            Pooled("VFX_OrbSparkle", S("VFX_GlowDot", 10, 0, V(0.25f, 0.45f), V(2f, 4f), V(0.1f, 0.2f), warm, gold).With(radius: 0.15f),
+                ("Flash", S("VFX_GlowAdd", 1, 0, V(0.12f, 0.14f), V(0, 0), V(1.3f, 1.4f), warm, gold)));
+            Pooled("VFX_ShardBurst", S("VFX_Shard", 16, 0, V(0.4f, 0.7f), V(4f, 8f), V(0.3f, 0.5f), warm, gold).With(radius: 0.2f, stretch: true),
+                ("Ring", S("VFX_GlowDot", 20, 0, V(0.4f, 0.6f), V(5f, 6f), V(0.1f, 0.2f), gold, warm).With(radius: 0.3f, edge: true)),
+                ("Flash", S("VFX_GlowAdd", 1, 0, V(0.2f, 0.22f), V(0, 0), V(2.5f, 2.7f), warm, gold)));
         }
 
-        static ParticleSystem Particles(GameObject go, Burst b, bool loop, float rate)
+        /// <summary>Builds a particle system from a spec. Loops play on awake; one-shots fire one burst.</summary>
+        public static ParticleSystem Particles(GameObject go, VfxSpec s, bool loop)
         {
             var ps = go.GetComponent<ParticleSystem>();
             if (ps == null) ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
-            main.duration = loop ? 1f : Mathf.Max(0.1f, b.life.y);
+            main.duration = loop ? 1f : Mathf.Max(0.1f, s.delay + s.lifetime.y);
             main.loop = loop;
             main.playOnAwake = loop;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(b.life.x, b.life.y);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(b.speed.x, b.speed.y);
-            main.startSize = new ParticleSystem.MinMaxCurve(b.size.x, b.size.y);
-            main.startColor = new ParticleSystem.MinMaxGradient(b.a, b.b);
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, b.rotation * Mathf.Deg2Rad);
-            main.gravityModifier = b.gravity;
+            main.startDelay = s.delay;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(s.lifetime.x, s.lifetime.y);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(s.speed.x, s.speed.y);
+            main.startSize = new ParticleSystem.MinMaxCurve(s.size.x, s.size.y);
+            main.startColor = new ParticleSystem.MinMaxGradient(s.colorA, s.colorB);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, s.rotation * Mathf.Deg2Rad);
+            main.gravityModifier = s.gravity;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = Mathf.Min(50, Mathf.Max(b.count, (int)(rate * b.life.y) + 2));
+            int auto = Mathf.Max(s.count, Mathf.CeilToInt(s.rate * s.lifetime.y + s.ratePerUnit * 7f * s.lifetime.y) + 2);
+            main.maxParticles = Mathf.Clamp(s.maxParticles > 0 ? s.maxParticles : auto, 1, 50);
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             var em = ps.emission;
-            em.rateOverTime = rate;
-            em.SetBursts(loop ? new ParticleSystem.Burst[0] : new[] { new ParticleSystem.Burst(0f, (short)b.count) });
+            em.enabled = true;
+            em.rateOverTime = s.rate;
+            em.rateOverDistance = s.ratePerUnit;
+            em.SetBursts(loop || s.count <= 0 ? new ParticleSystem.Burst[0] : new[] { new ParticleSystem.Burst(0f, (short)s.count) });
 
             var shape = ps.shape;
             shape.enabled = true;
-            shape.shapeType = b.angle > 0 ? ParticleSystemShapeType.Cone : ParticleSystemShapeType.Circle;
-            shape.radius = Mathf.Max(0.01f, b.radius);
-            shape.angle = b.angle;
-            shape.rotation = b.angle > 0 ? new Vector3(-90f, 0f, 0f) : Vector3.zero;
+            shape.shapeType = s.coneAngle > 0f ? ParticleSystemShapeType.Cone : ParticleSystemShapeType.Circle;
+            shape.radius = Mathf.Max(0.01f, s.radius);
+            shape.radiusThickness = s.edgeOnly ? 0f : 1f;
+            shape.angle = s.coneAngle;
+            shape.rotation = s.coneAngle > 0f ? new Vector3(-90f, 0f, 0f) : Vector3.zero;
+            shape.scale = Vector3.one;
 
             var col = ps.colorOverLifetime;
             col.enabled = true;
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+                      loop ? new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.8f, 0.6f), new GradientAlphaKey(0f, 1f) }
+                           : new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
 
             var sol = ps.sizeOverLifetime;
             sol.enabled = true;
             sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.4f));
 
+            var rot = ps.rotationOverLifetime;
+            rot.enabled = !Mathf.Approximately(s.spin, 0f);
+            rot.z = new ParticleSystem.MinMaxCurve(-s.spin * Mathf.Deg2Rad, s.spin * Mathf.Deg2Rad);
+
+            var vol = ps.velocityOverLifetime;
+            vol.enabled = !Mathf.Approximately(s.radialPull, 0f);
+            vol.radial = new ParticleSystem.MinMaxCurve(s.radialPull);
+
+            var noise = ps.noise;
+            noise.enabled = s.noise > 0f;
+            noise.strength = s.noise;
+            noise.frequency = 0.5f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = Mat(b.mat);
-            r.renderMode = b.stretch ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
-            if (b.stretch) { r.velocityScale = 0.06f; r.lengthScale = 1.5f; }
-            r.sortingOrder = OrderVfx;
+            r.sharedMaterial = Mat(s.material);
+            if (r.sharedMaterial == null) Debug.LogError($"[OjasPrefabFactory] Effect '{s.name}': material '{s.material}' not found.");
+            r.renderMode = s.stretch ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+            if (s.stretch) { r.velocityScale = 0.06f; r.lengthScale = 1.5f; }
+            r.sortingOrder = s.sortingOrder != 0 ? s.sortingOrder : OrderVfx;
             return ps;
         }
 
-        static void PooledBurst(string name, Burst b)
+        /// <summary>A pooled one-shot effect: a root layer plus optional child layers (played together).</summary>
+        static void Pooled(string name, VfxSpec root, params (string child, VfxSpec spec)[] layers)
         {
             var go = new GameObject(name);
-            Particles(go, b, false, 0f);
+            VfxSpec rs = Spec(name, root);
+            Particles(go, rs, false);
+            float end = rs.delay + rs.lifetime.y;
+            foreach (var (child, spec) in layers)
+            {
+                VfxSpec cs = Spec(name + "/" + child, spec);
+                Particles(Child(go.transform, child, Vector3.zero), cs, false);
+                end = Mathf.Max(end, cs.delay + cs.lifetime.y);
+            }
+            // The root's finish returns the effect to the pool, so it must outlast every layer.
+            var main = go.GetComponent<ParticleSystem>().main;
+            main.duration = Mathf.Max(0.1f, end);
             go.AddComponent<PooledVfx>();
             Save(go, VfxDir + name + ".prefab");
         }
 
         public static PooledVfx Vfx(string name) => AssetDatabase.LoadAssetAtPath<PooledVfx>(VfxDir + name + ".prefab");
 
-        static ParticleSystem LoopSmoke(Transform parent, string name, Vector3 pos, float radius, float rate, Color c, float size)
+        /// <summary>A looping effect as a child, scaled by quality level.</summary>
+        public static ParticleSystem Loop(Transform parent, string child, Vector3 local, string specName, VfxSpec defaults, bool offOnLow = false)
         {
-            var go = Child(parent, name, pos);
-            return Particles(go, new Burst { mat = "VFX_Smoke", life = V(0.6f, 1.1f), speed = V(0.1f, 0.5f), size = V(size * 0.6f, size), a = c, b = c, radius = radius, gravity = -0.05f, rotation = 360 }, true, rate);
+            var go = Child(parent, child, local);
+            var ps = Particles(go, Spec(specName, defaults), true);
+            var q = go.AddComponent<QualityScaledParticles>();
+            if (offOnLow)
+            {
+                var so = new SerializedObject(q);
+                so.FindProperty("offOnLow").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return ps;
+        }
+
+        static ParticleSystem LoopSmoke(Transform parent, string name, Vector3 pos, float radius, float rate, Color c, float size, string specName = null)
+        {
+            var spec = S("VFX_Smoke", 0, rate, V(0.6f, 1.1f), V(0.1f, 0.5f), V(size * 0.6f, size), c, c).With(radius: radius, gravity: -0.05f, rotation: 360f);
+            if (specName == null)
+            {
+                var go = Child(parent, name, pos);
+                return Particles(go, spec, true);
+            }
+            return Loop(parent, name, pos, specName, spec);
         }
 
         // ------------------------------------------------------------------ traps
@@ -227,6 +387,9 @@ namespace Ojas.EditorTools.Build
                 go.AddComponent<BoxCollider2D>();
                 var s = go.AddComponent<Spikes>();
                 Set(s, "spriteRenderer", sr);
+                var glint = Loop(go.transform, "Glint", new Vector3(0f, 0.5f, 0f), "Spike_Glint",
+                    S("VFX_GlowAdd", 0, 0.6f, V(0.25f, 0.4f), V(0f, 0f), V(0.25f, 0.4f), new Color(1f, 0.55f, 0.45f, 0.8f), new Color(1f, 0.85f, 0.7f, 0.7f)).With(max: 3, order: OrderTraps + 1), offOnLow: true);
+                Set(s, "glint", glint);
                 s.ApplyWidth();
                 Save(go, Prefabs + "Obstacles/Spikes.prefab");
             }
@@ -236,6 +399,8 @@ namespace Ojas.EditorTools.Build
                 go.AddComponent<CircleCollider2D>().radius = 0.75f;
                 go.GetComponent<CircleCollider2D>().isTrigger = true;
                 var blade = Sprite(go.transform, "Blade", "Traps/Saw", Vector3.zero, OrderTraps + 1, WorldUnlit);
+                Loop(go.transform, "Sparks", new Vector3(0f, -0.7f, 0f), "Saw_Sparks",
+                    S("VFX_Spark", 0, 14f, V(0.12f, 0.25f), V(3f, 6f), V(0.12f, 0.22f), new Color(1f, 0.75f, 0.45f), new Color(1f, 0.5f, 0.25f)).With(radius: 0.1f, gravity: 1.2f, cone: 35f, stretch: true, order: OrderTraps + 2));
                 var s = go.AddComponent<SpinningSaw>();
                 Set(s, "config", cfg);
                 Set(s, "blade", blade.transform);
@@ -266,8 +431,10 @@ namespace Ojas.EditorTools.Build
                 var rb = go.AddComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Kinematic;
                 var box = go.AddComponent<BoxCollider2D>(); box.isTrigger = true; box.size = new Vector2(0.55f, 0.14f);
                 Paint(go.AddComponent<SpriteRenderer>(), "Traps/Dart", OrderTraps + 2, WorldUnlit);
+                var trail = Loop(go.transform, "Trail", new Vector3(-0.25f, 0f, 0f), "Dart_Trail",
+                    S("VFX_Smoke", 0, 0f, V(0.2f, 0.35f), V(0f, 0.1f), V(0.12f, 0.22f), new Color(0.12f, 0.04f, 0.04f, 0.6f), new Color(0.3f, 0.06f, 0.05f, 0.5f)).With(radius: 0.03f, perUnit: 5f, order: OrderTraps + 1));
                 var d = go.AddComponent<Dart>();
-                SetMask(d, "wallLayers", (1 << Ground) | (1 << Breakable)); Set(d, "impactVfx", Vfx("VFX_DarkBurst"));
+                SetMask(d, "wallLayers", (1 << Ground) | (1 << Breakable)); Set(d, "impactVfx", Vfx("VFX_DarkBurst")); Set(d, "trail", trail);
                 Save(go, Prefabs + "Obstacles/Dart.prefab");
             }
             {
@@ -297,6 +464,34 @@ namespace Ojas.EditorTools.Build
                 SetArr(w, "renderers", new Object[] { art }); Set(w, "breakVfx", Vfx("VFX_WallBreak"));
                 Save(go, Prefabs + "Obstacles/CrackedWall.prefab");
             }
+            // Swinging log (GDD 6.1). Root = pivot (middle of the beam). The log hangs level on two ropes;
+            // the level builder sets the rope length, phase and ground, and adds the support posts.
+            {
+                const float rope = 4f, ropeX = 0.9f;
+                var go = Root("SwingingLog", 0);
+                var beam = Sprite(go.transform, "Beam", "Traps/Log_Beam", new Vector3(0f, 0.12f, 0f), OrderTraps - 1, WorldUnlit);
+                beam.transform.localScale = new Vector3(1.4f, 1f, 1f);
+                var ropes = new Object[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    var r = Sprite(go.transform, i == 0 ? "RopeL" : "RopeR", "Traps/Rope", new Vector3(i == 0 ? -ropeX : ropeX, 0f, 0f), OrderTraps - 1, WorldUnlit);
+                    r.transform.localScale = new Vector3(1f, rope, 1f);
+                    ropes[i] = r.transform;
+                }
+                var shadow = Sprite(go.transform, "Shadow", "Traps/Log_Shadow", new Vector3(0f, -rope - 1f, 0f), OrderTerrain + 1, SpriteUnlit);
+                shadow.transform.localScale = new Vector3(1.6f, 1f, 1f);
+                shadow.color = new Color(0f, 0f, 0f, 0.55f);
+
+                var log = Child(go.transform, "Log", new Vector3(0f, -rope, 0f));
+                log.layer = Hazard;
+                var rb = log.AddComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Kinematic;
+                var box = log.AddComponent<BoxCollider2D>(); box.isTrigger = true; box.size = new Vector2(2.7f, 0.5f); // a little smaller than the art
+                Sprite(log.transform, "Art", "Traps/Log", Vector3.zero, OrderTraps, WorldUnlit);
+                var sl = log.AddComponent<SwingingLog>();
+                Set(sl, "config", cfg); Set(sl, "vfxConfig", Config<VfxConfig>("VfxConfig"));
+                SetArr(sl, "ropes", ropes); Set(sl, "shadow", shadow); Set(sl, "endDust", Vfx("VFX_LogDust"));
+                Save(go, Prefabs + "Obstacles/SwingingLog.prefab");
+            }
         }
 
         static void Platform<T>(string name, TrapConfig cfg, float width, bool falling) where T : MonoBehaviour
@@ -309,19 +504,33 @@ namespace Ojas.EditorTools.Build
             sr.drawMode = SpriteDrawMode.Sliced;
             var t = go.AddComponent<T>();
             Set(t, "config", cfg);
-            if (falling) { Set(t, "visual", visual.transform); SetArr(t, "renderers", new Object[] { sr }); }
+            if (falling)
+            {
+                // Cracks spread over the slab while it shakes (hidden until then).
+                var cracks = Sprite(visual.transform, "Cracks", "Traps/Platform_Cracks", Vector3.zero, OrderTerrain + 2, SpriteUnlit);
+                cracks.drawMode = SpriteDrawMode.Sliced;
+                cracks.color = new Color(1f, 0.92f, 0.8f, 0.9f);
+                cracks.enabled = false;
+                // Faint warm rim on the top edge: keeps the slab readable against dark backgrounds.
+                var rim = Sprite(visual.transform, "Rim", "VFX/VFX_White", new Vector3(0f, -0.04f, 0f), OrderTerrain + 2, SpriteUnlit);
+                rim.color = new Color(1f, 0.78f, 0.45f, 0.35f);
+                Set(t, "visual", visual.transform); SetArr(t, "renderers", new Object[] { sr, rim }); Set(t, "cracks", cracks);
+                Set(t, "shakeDebrisVfx", Vfx("VFX_PlatformCrumble")); Set(t, "fallDebrisVfx", Vfx("VFX_PlatformBreak"));
+            }
             SetPlatformWidth(go, width);
             Save(go, Prefabs + "Obstacles/" + name + ".prefab");
         }
 
-        /// <summary>Resizes a platform prefab instance (collider and sliced slab). Top surface at the root.</summary>
+        /// <summary>Resizes a platform prefab instance (collider, sliced slab and cracks). Top surface at the root.</summary>
         public static void SetPlatformWidth(GameObject platform, float width)
         {
             var box = platform.GetComponent<BoxCollider2D>();
             box.size = new Vector2(width, 0.5f);
             box.offset = new Vector2(0f, -0.25f);
-            var sr = platform.GetComponentInChildren<SpriteRenderer>();
-            if (sr != null) sr.size = new Vector2(width, 0.5f);
+            foreach (var sr in platform.GetComponentsInChildren<SpriteRenderer>(true))
+                if (sr.drawMode == SpriteDrawMode.Sliced) sr.size = new Vector2(width, 0.5f);
+            Transform rimT = platform.transform.Find("Visual/Rim");
+            if (rimT != null) rimT.localScale = new Vector3(Mathf.Max(0.1f, width - 0.1f), 0.07f, 1f);
         }
 
         /// <summary>Fills a bridge with 1-unit tiles starting at the root (tile i spans x i..i+1, top at 0).</summary>
@@ -412,7 +621,8 @@ namespace Ojas.EditorTools.Build
                 e.transform.localScale = Vector3.one * eyeScale;
                 eyeR[i] = e;
             }
-            var smoke = LoopSmoke(go.transform, "EdgeSmoke", new Vector3(0f, smokeY, 0f), smokeR, 6f, new Color(0.06f, 0.06f, 0.08f, 0.55f), 0.45f);
+            var smoke = Loop(go.transform, "EdgeSmoke", new Vector3(0f, smokeY, 0f), "Enemy_Smoke", S("VFX_Smoke", 0, 10f, V(0.6f, 1.1f), V(0.1f, 0.5f), V(0.3f, 0.55f), new Color(0.06f, 0.06f, 0.08f, 0.6f), new Color(0.12f, 0.05f, 0.06f, 0.5f)).With(radius: 0.5f, gravity: -0.08f, rotation: 360f, noise: 0.2f));
+            { var sh = smoke.shape; sh.radius = smokeR; }
             smoke.GetComponent<ParticleSystemRenderer>().sortingOrder = OrderEnemies - 1;
             var dropped = (LightOrb)PrefabUtility.InstantiatePrefab(orb, go.transform);
             dropped.transform.localPosition = new Vector3(0f, 0.5f, 0f);
@@ -441,9 +651,8 @@ namespace Ojas.EditorTools.Build
                 body.color = new Color(1f, 1f, 1f, 0.6f);
                 var star = Sprite(spiritGo.transform, "Star", "Features/Star", Vector3.zero, -95, SpriteUnlit);
                 star.transform.localScale = Vector3.one * 1.4f;
-                var trailGo = Child(spiritGo.transform, "Trail", Vector3.zero);
-                var trail = Particles(trailGo, new Burst { mat = "VFX_GlowDot", life = V(0.3f, 0.6f), speed = V(0f, 0.2f), size = V(0.08f, 0.18f), a = new Color(1f, 0.95f, 0.8f), b = new Color(1f, 0.76f, 0.29f), radius = 0.1f }, true, 16f);
-                var tm = trail.main; tm.playOnAwake = false; tm.maxParticles = 10;
+                var trail = Loop(spiritGo.transform, "Trail", Vector3.zero, "Spirit_Trail", S("VFX_GlowDot", 0, 22f, V(0.35f, 0.7f), V(0f, 0.2f), V(0.08f, 0.2f), new Color(1f, 0.95f, 0.8f), new Color(1f, 0.76f, 0.29f)).With(radius: 0.1f, noise: 0.15f, max: 14));
+                var tm = trail.main; tm.playOnAwake = false;
                 var spirit = spiritGo.AddComponent<LightSpirit>();
                 Set(spirit, "body", body); Set(spirit, "star", star); Set(spirit, "trail", trail);
                 var cage = go.AddComponent<SpiritCage>();
@@ -459,9 +668,25 @@ namespace Ojas.EditorTools.Build
                 glow.color = new Color(1f, 0.75f, 0.35f, 0f);
                 var body = Sprite(swing.transform, "Body", "Features/Lantern", Vector3.zero, OrderFeatures, SpriteUnlit);
                 body.color = new Color(0.17f, 0.17f, 0.19f, 1f); // unlit look in the editor too
+                var flies = Loop(go.transform, "Fireflies", new Vector3(0f, -1.2f, 0f), "Lantern_Fireflies",
+                    S("VFX_GlowDot", 0, 1.2f, V(2f, 3.5f), V(0.05f, 0.2f), V(0.05f, 0.1f), new Color(1f, 0.85f, 0.4f, 0.9f), new Color(1f, 0.7f, 0.3f, 0.8f)).With(radius: 1.5f, noise: 0.35f, max: 5, order: OrderFeatures + 1));
+                var fm = flies.main; fm.playOnAwake = false;
                 var l = go.AddComponent<HangingLantern>();
                 Set(l, "swingRoot", swing.transform); Set(l, "body", body); Set(l, "glow", glow);
+                Set(l, "vfxConfig", Config<VfxConfig>("VfxConfig")); Set(l, "fireflies", flies);
                 Save(go, Prefabs + "World/HangingLantern.prefab");
+            }
+            // Light shaft: a soft additive beam from above with dust motes drifting in it (pivot = top).
+            {
+                var go = Root("LightShaft", 0);
+                var beam = Sprite(go.transform, "Beam", "Features/LightShaft", Vector3.zero, OrderProps + 5, Mat("VFX_Shaft"));
+                beam.color = new Color(1f, 0.88f, 0.65f, 0.16f);
+                beam.transform.localScale = new Vector3(2.2f, 2.5f, 1f); // 2.2 wide, 10 long
+                beam.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+                var dust = Loop(go.transform, "Dust", new Vector3(0.9f, -5f, 0f), "LightShaft_Dust",
+                    S("VFX_GlowDot", 0, 2f, V(3f, 5f), V(0.03f, 0.12f), V(0.03f, 0.07f), new Color(1f, 0.95f, 0.8f, 0.6f), new Color(1f, 0.85f, 0.6f, 0.5f)).With(noise: 0.2f, max: 10, order: OrderProps + 6), offOnLow: true);
+                var sh = dust.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(1.6f, 8f, 0.1f); sh.rotation = new Vector3(0f, 0f, -12f);
+                Save(go, Prefabs + "World/LightShaft.prefab");
             }
             // Rahu's eyes (placed on the sky layer by the level builder).
             {
@@ -544,9 +769,17 @@ namespace Ojas.EditorTools.Build
                 // Halo: a soft pulsing glow around the flame (child, so the Diya starts/stops it with the flame).
                 Transform halo = flameT.Find("Halo");
                 if (halo == null) halo = Child(flameT, "Halo", Vector3.zero).transform;
-                Particles(halo.gameObject, new Burst { mat = "VFX_GlowAdd", life = V(1.2f, 1.6f), speed = V(0f, 0f), size = V(2.2f, 2.8f), a = new Color(1f, 0.7f, 0.3f, 0.35f), b = new Color(1f, 0.6f, 0.25f, 0.3f), radius = 0.01f }, true, 1.6f);
-                var hm = halo.GetComponent<ParticleSystem>().main; hm.maxParticles = 3; hm.playOnAwake = false; hm.simulationSpace = ParticleSystemSimulationSpace.Local;
-                halo.GetComponent<ParticleSystemRenderer>().sortingOrder = 1;
+                Particles(halo.gameObject, Spec("Diya_Halo", S("VFX_GlowAdd", 0, 1.6f, V(1.2f, 1.6f), V(0f, 0f), V(2.2f, 2.8f), new Color(1f, 0.7f, 0.3f, 0.35f), new Color(1f, 0.6f, 0.25f, 0.3f)).With(radius: 0.01f, max: 3, order: 1)), true);
+                var hm = halo.GetComponent<ParticleSystem>().main; hm.playOnAwake = false; hm.simulationSpace = ParticleSystemSimulationSpace.Local;
+
+                // Embers rising off the flame (child of the flame, so they start with it).
+                Transform oldEmbers = flameT.Find("Embers");
+                if (oldEmbers != null) Object.DestroyImmediate(oldEmbers.gameObject);
+                var embers = Loop(flameT, "Embers", new Vector3(0f, 0.15f, 0f), "Diya_Embers",
+                    S("VFX_GlowDot", 0, 4f, V(0.8f, 1.4f), V(0.4f, 0.9f), V(0.04f, 0.08f), new Color(1f, 0.6f, 0.2f), new Color(1f, 0.8f, 0.4f)).With(radius: 0.05f, gravity: -0.15f, cone: 15f, noise: 0.3f, max: 6, order: 6));
+                var embersMain = embers.main; embersMain.playOnAwake = false;
+
+                Set(root.GetComponent<Diya>(), "ringVfx", Vfx("VFX_DiyaRing"));
 
                 var lightT = root.transform.Find("FlameLight");
                 lightT.localPosition = wick + new Vector3(0f, 0.2f, 0f);
@@ -603,9 +836,47 @@ namespace Ojas.EditorTools.Build
                 Set(strike, "config", cfg); Set(strike, "input", input); Set(strike, "controller", controller); Set(strike, "body", body);
                 SetMask(strike, "hitLayers", (1 << Hazard) | (1 << Breakable));
                 Set(strike, "slashVfx", Vfx("VFX_Slash")); Set(strike, "hitVfx", Vfx("VFX_StrikeHit"));
+
+                // Glowing trail (already on the prefab; values from VfxConfig, scaled by quality).
+                Transform trailT = root.transform.Find("Trail");
+                if (trailT != null)
+                {
+                    Particles(trailT.gameObject, Spec("Ojas_Trail", S("VFX_GlowDot", 0, 0f, V(0.25f, 0.5f), V(0f, 0.15f), V(0.18f, 0.38f), new Color(1f, 0.95f, 0.8f, 0.9f), new Color(1f, 0.76f, 0.29f, 0.8f)).With(radius: 0.15f, noise: 0.1f, perUnit: 7f, order: 9)), true);
+                    if (trailT.GetComponent<QualityScaledParticles>() == null) trailT.gameObject.AddComponent<QualityScaledParticles>();
+                }
+
+                var fx = root.GetComponent<OjasEffects>(); if (fx == null) fx = root.AddComponent<OjasEffects>();
+                Set(fx, "controller", controller); Set(fx, "config", Config<VfxConfig>("VfxConfig"));
+                Set(fx, "jumpPuff", Vfx("VFX_JumpPuff")); Set(fx, "landDust", Vfx("VFX_LandDust")); Set(fx, "slideSparks", Vfx("VFX_SlideSparks"));
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // ------------------------------------------------------------------ collectibles
+        static void UpgradeCollectibles()
+        {
+            string path = Prefabs + "Collectibles/LightOrb.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Transform old = root.transform.Find("Sparkle");
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+                Loop(root.transform, "Sparkle", Vector3.zero, "Orb_Sparkle",
+                    S("VFX_GlowAdd", 0, 1.2f, V(0.4f, 0.7f), V(0.1f, 0.3f), V(0.12f, 0.22f), new Color(1f, 0.95f, 0.8f, 0.8f), new Color(1f, 0.76f, 0.29f, 0.7f)).With(radius: 0.35f, max: 3, order: OrderFeatures + 2), offOnLow: true);
+                Set(root.GetComponent<LightOrb>(), "collectVfx", Vfx("VFX_OrbSparkle"));
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+
+            string shardPath = Prefabs + "Collectibles/SuryaShard.prefab";
+            GameObject shard = PrefabUtility.LoadPrefabContents(shardPath);
+            try
+            {
+                Set(shard.GetComponent<SuryaShard>(), "collectVfx", Vfx("VFX_ShardBurst"));
+                PrefabUtility.SaveAsPrefabAsset(shard, shardPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(shard); }
         }
 
         // ------------------------------------------------------------------ helpers

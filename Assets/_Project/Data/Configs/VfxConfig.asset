@@ -1,0 +1,1151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7ce0f87faf4acd4da74852a0ba481cf, type: 3}
+  m_Name: VfxConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Systems.VfxConfig
+  lowScale: 0.45
+  mediumScale: 0.8
+  highScale: 1
+  landDustMinFallSpeed: 3
+  landDustFullFallSpeed: 18
+  landDustIntensity: {x: 0.35, y: 2}
+  slideSparkMinSpeed: 4
+  slideSparkCooldown: 0.25
+  flashColor: {r: 1, g: 0.85, b: 0.5, a: 1}
+  flashAlpha: 0.45
+  flashTime: 0.3
+  lanternFlicker: 0.15
+  lanternFlickerSpeed: 5
+  logDustRange: 16
+  effects:
+  - name: VFX_Slash
+    material: VFX_Slash
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.14, y: 0.14}
+    speed: {x: 0, y: 0}
+    size: {x: 1.7, y: 1.7}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_Slash/Sparks
+    material: VFX_Spark
+    count: 6
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.3}
+    speed: {x: 3, y: 6}
+    size: {x: 0.12, y: 0.22}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.5
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0.03
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_StrikeHit
+    material: VFX_Spark
+    count: 8
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.3}
+    speed: {x: 4, y: 8}
+    size: {x: 0.25, y: 0.4}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_StrikeHit/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.12}
+    speed: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.6}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OjasHit
+    material: VFX_Spark
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.2, y: 0.35}
+    speed: {x: 3, y: 6}
+    size: {x: 0.2, y: 0.35}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OjasHit/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.14}
+    speed: {x: 0, y: 0}
+    size: {x: 2.2, y: 2.4}
+    colorA: {r: 1, g: 1, b: 1, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OjasDeath
+    material: VFX_Shard
+    count: 18
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 3, y: 8}
+    size: {x: 0.25, y: 0.45}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0.3
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OjasDeath/Glow
+    material: VFX_GlowDot
+    count: 14
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.8}
+    speed: {x: 1, y: 4}
+    size: {x: 0.12, y: 0.3}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 0.2
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OjasDeath/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.18}
+    speed: {x: 0, y: 0}
+    size: {x: 3, y: 3.2}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_JumpPuff
+    material: VFX_Smoke
+    count: 7
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.25, y: 0.45}
+    speed: {x: 1, y: 2.2}
+    size: {x: 0.25, y: 0.45}
+    colorA: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    colorB: {r: 0.7, g: 0.66, b: 0.58, a: 0.45}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 0.1
+    coneAngle: 80
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_JumpPuff/Glints
+    material: VFX_GlowDot
+    count: 4
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.2, y: 0.35}
+    speed: {x: 0.5, y: 1.5}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 60
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_LandDust
+    material: VFX_Smoke
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.6}
+    speed: {x: 1.5, y: 3}
+    size: {x: 0.3, y: 0.55}
+    colorA: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    colorB: {r: 0.45, g: 0.43, b: 0.4, a: 0.5}
+    radius: 0.4
+    edgeOnly: 0
+    gravity: 0.25
+    coneAngle: 85
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_LandDust/Pebbles
+    material: VFX_Chip
+    count: 5
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.6}
+    speed: {x: 2, y: 4}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    colorB: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 1.6
+    coneAngle: 60
+    rotation: 0
+    spin: 400
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_SlideSparks
+    material: VFX_Spark
+    count: 9
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.25}
+    speed: {x: 4, y: 7}
+    size: {x: 0.15, y: 0.28}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 1
+    coneAngle: 55
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_Impact
+    material: VFX_Smoke
+    count: 12
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.7}
+    speed: {x: 1.5, y: 3.5}
+    size: {x: 0.4, y: 0.8}
+    colorA: {r: 0.35, g: 0.35, b: 0.38, a: 0.8}
+    colorB: {r: 0.2, g: 0.2, b: 0.22, a: 0.8}
+    radius: 0.6
+    edgeOnly: 0
+    gravity: 0.3
+    coneAngle: 50
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_Impact/Chips
+    material: VFX_Chip
+    count: 8
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.7}
+    speed: {x: 3, y: 6}
+    size: {x: 0.1, y: 0.2}
+    colorA: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    colorB: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    radius: 0.8
+    edgeOnly: 0
+    gravity: 2.5
+    coneAngle: 60
+    rotation: 0
+    spin: 500
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_PlatformCrumble
+    material: VFX_Chip
+    count: 5
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.7}
+    speed: {x: 0.2, y: 1}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    colorB: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    radius: 0.7
+    edgeOnly: 0
+    gravity: 2
+    coneAngle: 0
+    rotation: 0
+    spin: 300
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_PlatformCrumble/Dust
+    material: VFX_Smoke
+    count: 3
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.8}
+    speed: {x: 0.2, y: 0.6}
+    size: {x: 0.25, y: 0.4}
+    colorA: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    colorB: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    radius: 0.6
+    edgeOnly: 0
+    gravity: 0.2
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_PlatformBreak
+    material: VFX_Chip
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 1, y: 3}
+    size: {x: 0.12, y: 0.24}
+    colorA: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    colorB: {r: 0.16, g: 0.16, b: 0.18, a: 1}
+    radius: 0.8
+    edgeOnly: 0
+    gravity: 3
+    coneAngle: 0
+    rotation: 0
+    spin: 400
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_PlatformBreak/Dust
+    material: VFX_Smoke
+    count: 6
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 0.5, y: 1.2}
+    size: {x: 0.35, y: 0.6}
+    colorA: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    colorB: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    radius: 0.8
+    edgeOnly: 0
+    gravity: 0.15
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_LogDust
+    material: VFX_Smoke
+    count: 8
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 0.3, y: 1}
+    size: {x: 0.3, y: 0.6}
+    colorA: {r: 0.45, g: 0.4, b: 0.34, a: 0.45}
+    colorB: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    radius: 0.9
+    edgeOnly: 0
+    gravity: 0.4
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_LogDust/Chips
+    material: VFX_Chip
+    count: 4
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.8}
+    speed: {x: 0.5, y: 1.5}
+    size: {x: 0.06, y: 0.11}
+    colorA: {r: 0.25, g: 0.18, b: 0.12, a: 1}
+    colorB: {r: 0.18, g: 0.13, b: 0.09, a: 1}
+    radius: 1
+    edgeOnly: 0
+    gravity: 2.5
+    coneAngle: 0
+    rotation: 0
+    spin: 400
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_EnemyDeath
+    material: VFX_Smoke
+    count: 16
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.8}
+    speed: {x: 0.8, y: 2.5}
+    size: {x: 0.5, y: 1}
+    colorA: {r: 0.08, g: 0.08, b: 0.1, a: 0.9}
+    colorB: {r: 0.25, g: 0.06, b: 0.05, a: 0.9}
+    radius: 0.4
+    edgeOnly: 0
+    gravity: -0.2
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_EnemyDeath/Light
+    material: VFX_GlowDot
+    count: 14
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.8}
+    speed: {x: 0.2, y: 0.6}
+    size: {x: 0.1, y: 0.22}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.9
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0.25
+    radialPull: -1.8
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_Deflect
+    material: VFX_Spark
+    count: 6
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.25}
+    speed: {x: 4, y: 7}
+    size: {x: 0.2, y: 0.3}
+    colorA: {r: 1, g: 1, b: 1, a: 1}
+    colorB: {r: 0.8, g: 0.8, b: 0.85, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DarkBurst
+    material: VFX_Smoke
+    count: 8
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.25, y: 0.45}
+    speed: {x: 1.5, y: 3}
+    size: {x: 0.25, y: 0.45}
+    colorA: {r: 0.08, g: 0.08, b: 0.1, a: 0.9}
+    colorB: {r: 0.9, g: 0.2, b: 0.16, a: 1}
+    radius: 0.15
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_WallBreak
+    material: VFX_GlowDot
+    count: 16
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.8}
+    speed: {x: 2, y: 6}
+    size: {x: 0.15, y: 0.35}
+    colorA: {r: 0.15, g: 0.15, b: 0.18, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.8
+    edgeOnly: 0
+    gravity: 1.2
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_CageBreak
+    material: VFX_GlowDot
+    count: 12
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.7}
+    speed: {x: 2, y: 5}
+    size: {x: 0.12, y: 0.3}
+    colorA: {r: 0.9, g: 0.2, b: 0.16, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.5
+    edgeOnly: 0
+    gravity: 0.6
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_RahuBurn
+    material: VFX_Smoke
+    count: 40
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.8, y: 1.6}
+    speed: {x: 1, y: 4}
+    size: {x: 0.8, y: 1.8}
+    colorA: {r: 0.08, g: 0.08, b: 0.1, a: 0.9}
+    colorB: {r: 1, g: 0.55, b: 0.2, a: 0.9}
+    radius: 3
+    edgeOnly: 0
+    gravity: -0.3
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DiyaRing
+    material: VFX_GlowDot
+    count: 40
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.85, y: 1}
+    speed: {x: 11, y: 12}
+    size: {x: 0.12, y: 0.22}
+    colorA: {r: 1, g: 0.76, b: 0.29, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.4
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DiyaRing/Sparkle
+    material: VFX_GlowAdd
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.8}
+    speed: {x: 3, y: 6}
+    size: {x: 0.3, y: 0.5}
+    colorA: {r: 1, g: 0.8, b: 0.4, a: 0.7}
+    colorB: {r: 1, g: 0.9, b: 0.6, a: 0.6}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OrbSparkle
+    material: VFX_GlowDot
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.25, y: 0.45}
+    speed: {x: 2, y: 4}
+    size: {x: 0.1, y: 0.2}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.15
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_OrbSparkle/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.14}
+    speed: {x: 0, y: 0}
+    size: {x: 1.3, y: 1.4}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_ShardBurst
+    material: VFX_Shard
+    count: 16
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.7}
+    speed: {x: 4, y: 8}
+    size: {x: 0.3, y: 0.5}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_ShardBurst/Ring
+    material: VFX_GlowDot
+    count: 20
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.6}
+    speed: {x: 5, y: 6}
+    size: {x: 0.1, y: 0.2}
+    colorA: {r: 1, g: 0.76, b: 0.29, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.3
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_ShardBurst/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.2, y: 0.22}
+    speed: {x: 0, y: 0}
+    size: {x: 2.5, y: 2.7}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: Spike_Glint
+    material: VFX_GlowAdd
+    count: 0
+    rate: 0.6
+    ratePerUnit: 0
+    lifetime: {x: 0.25, y: 0.4}
+    speed: {x: 0, y: 0}
+    size: {x: 0.25, y: 0.4}
+    colorA: {r: 1, g: 0.55, b: 0.45, a: 0.8}
+    colorB: {r: 1, g: 0.85, b: 0.7, a: 0.7}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 3
+    sortingOrder: 6
+  - name: Saw_Sparks
+    material: VFX_Spark
+    count: 0
+    rate: 14
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.25}
+    speed: {x: 3, y: 6}
+    size: {x: 0.12, y: 0.22}
+    colorA: {r: 1, g: 0.75, b: 0.45, a: 1}
+    colorB: {r: 1, g: 0.5, b: 0.25, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 1.2
+    coneAngle: 35
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 7
+  - name: Dart_Trail
+    material: VFX_Smoke
+    count: 0
+    rate: 0
+    ratePerUnit: 5
+    lifetime: {x: 0.2, y: 0.35}
+    speed: {x: 0, y: 0.1}
+    size: {x: 0.12, y: 0.22}
+    colorA: {r: 0.12, g: 0.04, b: 0.04, a: 0.6}
+    colorB: {r: 0.3, g: 0.06, b: 0.05, a: 0.5}
+    radius: 0.03
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 6
+  - name: Enemy_Smoke
+    material: VFX_Smoke
+    count: 0
+    rate: 10
+    ratePerUnit: 0
+    lifetime: {x: 0.6, y: 1.1}
+    speed: {x: 0.1, y: 0.5}
+    size: {x: 0.3, y: 0.55}
+    colorA: {r: 0.06, g: 0.06, b: 0.08, a: 0.6}
+    colorB: {r: 0.12, g: 0.05, b: 0.06, a: 0.5}
+    radius: 0.5
+    edgeOnly: 0
+    gravity: -0.08
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.2
+    maxParticles: 0
+    sortingOrder: 0
+  - name: Spirit_Trail
+    material: VFX_GlowDot
+    count: 0
+    rate: 22
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.7}
+    speed: {x: 0, y: 0.2}
+    size: {x: 0.08, y: 0.2}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.15
+    maxParticles: 14
+    sortingOrder: 0
+  - name: Lantern_Fireflies
+    material: VFX_GlowDot
+    count: 0
+    rate: 1.2
+    ratePerUnit: 0
+    lifetime: {x: 2, y: 3.5}
+    speed: {x: 0.05, y: 0.2}
+    size: {x: 0.05, y: 0.1}
+    colorA: {r: 1, g: 0.85, b: 0.4, a: 0.9}
+    colorB: {r: 1, g: 0.7, b: 0.3, a: 0.8}
+    radius: 1.5
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.35
+    maxParticles: 5
+    sortingOrder: 5
+  - name: LightShaft_Dust
+    material: VFX_GlowDot
+    count: 0
+    rate: 2
+    ratePerUnit: 0
+    lifetime: {x: 3, y: 5}
+    speed: {x: 0.03, y: 0.12}
+    size: {x: 0.03, y: 0.07}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 0.6}
+    colorB: {r: 1, g: 0.85, b: 0.6, a: 0.5}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.2
+    maxParticles: 10
+    sortingOrder: -14
+  - name: Diya_Halo
+    material: VFX_GlowAdd
+    count: 0
+    rate: 1.6
+    ratePerUnit: 0
+    lifetime: {x: 1.2, y: 1.6}
+    speed: {x: 0, y: 0}
+    size: {x: 2.2, y: 2.8}
+    colorA: {r: 1, g: 0.7, b: 0.3, a: 0.35}
+    colorB: {r: 1, g: 0.6, b: 0.25, a: 0.3}
+    radius: 0.01
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 3
+    sortingOrder: 1
+  - name: Diya_Embers
+    material: VFX_GlowDot
+    count: 0
+    rate: 4
+    ratePerUnit: 0
+    lifetime: {x: 0.8, y: 1.4}
+    speed: {x: 0.4, y: 0.9}
+    size: {x: 0.04, y: 0.08}
+    colorA: {r: 1, g: 0.6, b: 0.2, a: 1}
+    colorB: {r: 1, g: 0.8, b: 0.4, a: 1}
+    radius: 0.05
+    edgeOnly: 0
+    gravity: -0.15
+    coneAngle: 15
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.3
+    maxParticles: 6
+    sortingOrder: 6
+  - name: Ojas_Trail
+    material: VFX_GlowDot
+    count: 0
+    rate: 0
+    ratePerUnit: 7
+    lifetime: {x: 0.25, y: 0.5}
+    speed: {x: 0, y: 0.15}
+    size: {x: 0.18, y: 0.38}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 0.9}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 0.8}
+    radius: 0.15
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.1
+    maxParticles: 0
+    sortingOrder: 9
+  - name: Orb_Sparkle
+    material: VFX_GlowAdd
+    count: 0
+    rate: 1.2
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.7}
+    speed: {x: 0.1, y: 0.3}
+    size: {x: 0.12, y: 0.22}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 0.8}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 0.7}
+    radius: 0.35
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 3
+    sortingOrder: 6
+  - name: Diya_Fireflies
+    material: VFX_GlowDot
+    count: 0
+    rate: 2.5
+    ratePerUnit: 0
+    lifetime: {x: 2.5, y: 4}
+    speed: {x: 0.05, y: 0.25}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 1, g: 0.8, b: 0.35, a: 0.9}
+    colorB: {r: 1, g: 0.7, b: 0.3, a: 0.8}
+    radius: 1.8
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.35
+    maxParticles: 8
+    sortingOrder: 4
+  - name: Ambient_Ash
+    material: VFX_GlowDot
+    count: 0
+    rate: 6
+    ratePerUnit: 0
+    lifetime: {x: 5, y: 8}
+    speed: {x: 0.1, y: 0.4}
+    size: {x: 0.04, y: 0.1}
+    colorA: {r: 0.65, g: 0.65, b: 0.7, a: 0.5}
+    colorB: {r: 1, g: 0.55, b: 0.25, a: 0.6}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0.01
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.25
+    maxParticles: 40
+    sortingOrder: 29
+  - name: Ambient_Embers
+    material: VFX_GlowDot
+    count: 0
+    rate: 2.5
+    ratePerUnit: 0
+    lifetime: {x: 4, y: 7}
+    speed: {x: 0.2, y: 0.5}
+    size: {x: 0.05, y: 0.11}
+    colorA: {r: 1, g: 0.55, b: 0.2, a: 0.85}
+    colorB: {r: 1, g: 0.75, b: 0.35, a: 0.8}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: -0.03
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.35
+    maxParticles: 15
+    sortingOrder: 29
+  - name: Ambient_Leaves
+    material: VFX_Leaf
+    count: 0
+    rate: 0.7
+    ratePerUnit: 0
+    lifetime: {x: 6, y: 9}
+    speed: {x: 0.2, y: 0.5}
+    size: {x: 0.18, y: 0.3}
+    colorA: {r: 0.08, g: 0.08, b: 0.09, a: 0.9}
+    colorB: {r: 0.18, g: 0.15, b: 0.12, a: 0.9}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0.02
+    coneAngle: 0
+    rotation: 360
+    spin: 90
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.5
+    maxParticles: 8
+    sortingOrder: 29

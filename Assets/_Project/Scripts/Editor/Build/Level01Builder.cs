@@ -30,7 +30,7 @@ namespace Ojas.EditorTools.Build
         const string LayoutPath = "Docs/Levels/Level01_FirstLight_Layout.txt";
         const string ShapePath = "Assets/_Project/Art/Sprites/Generated/Terrain/Terrain_Ruins.asset";
         const float TerrainBottom = -16f;
-        const float LevelLength = 620f;
+        const float LevelLength = 740f;
 
         struct Element { public string code; public float[] a; public int section; }
 
@@ -44,6 +44,7 @@ namespace Ojas.EditorTools.Build
             if (EditorSceneManager.GetActiveScene().isDirty) return "The open scene has unsaved changes. Save it first.";
 
             pendingEyesMoments.Clear();
+            pendingSwings.Clear();
             List<Element> elements = Parse(out List<Vector2> sectionRanges);
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             AssetDatabase.DeleteAsset(ScenePath);
@@ -84,6 +85,8 @@ namespace Ojas.EditorTools.Build
                     case "CAGE": Place("World/SpiritCage", groups["Spirits"], new Vector3(e.a[0], e.a[1], 0f)); break;
                     case "EYES": EyesMoment(groups["Atmosphere"], e.a[0], e.a[1]); break;
                     case "K": SpikesAt(groups["Hazards"], e.a[0], e.a[1], e.a[2]); break;
+                    case "F": FallingAt(groups["Hazards"], e.a[0], e.a[1], e.a[2], e.a.Length > 3 ? e.a[3] : 0f); break;
+                    case "SWING": pendingSwings.Add(e); break; // after the terrain heights are known
                     default: Debug.LogWarning($"[Level01Builder] '{e.code}' is not built yet (section {e.section})."); break;
                 }
             }
@@ -109,7 +112,10 @@ namespace Ojas.EditorTools.Build
                 cameraRight = maxX + 9f;
             }
 
+            for (int i = 0; i < pendingSwings.Count; i++) SwingAt(groups["Hazards"], groups["Props"], pendingSwings[i].a[0], pendingSwings[i].a[1], pendingSwings[i].a[2], i, heights);
+            pendingSwings.Clear();
             TerrainShapes(groups["Terrain"], heights);
+            LightShafts(groups["Atmosphere"], heights, maxX);
             Section1Decor(groups["Props"], heights);
             SetupSystems(start, scene.path);
             CameraBounds(-3f, cameraRight);
@@ -250,6 +256,54 @@ namespace Ojas.EditorTools.Build
             s.ApplyWidth();
         }
 
+        static readonly List<Element> pendingSwings = new List<Element>();
+
+        /// <summary>Falling platform spanning x1..x2 with its top on row+1. shake > 0 overrides the shake time (slow platforms).</summary>
+        static void FallingAt(Transform parent, float x1, float x2, float row, float shake)
+        {
+            var go = Place("Obstacles/FallingPlatform", parent, new Vector3((x1 + x2) * 0.5f, row + 1f, 0f));
+            go.name = "FallingPlatform_" + x1 + (shake > 0f ? "_slow" : "");
+            OjasPrefabFactory.SetPlatformWidth(go, x2 - x1);
+            if (shake > 0f) OjasPrefabFactory.SetF(go.GetComponent<FallingPlatform>(), "shakeTimeOverride", shake);
+        }
+
+        /// <summary>
+        /// Swinging log hanging from a beam at (x, pivotY) on ropes of length len, with two support posts outside
+        /// its sweep. Logs alternate phase so two on screen are never in step.
+        /// </summary>
+        static void SwingAt(Transform hazards, Transform props, float x, float pivotY, float len, int index, Dictionary<int, float> heights)
+        {
+            var go = Place("Obstacles/SwingingLog", hazards, new Vector3(x, pivotY, 0f));
+            go.name = "SwingingLog_" + x;
+            float ground = heights.TryGetValue(Mathf.FloorToInt(x), out float h) ? h : pivotY - len - 1f;
+            var log = go.GetComponentInChildren<SwingingLog>();
+            log.EditorSetup(len, index % 2 == 0 ? 0f : 0.5f, ground);
+            EditorUtility.SetDirty(log);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(log);
+            foreach (var r in go.GetComponentsInChildren<Transform>()) PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+
+            // Posts just outside the sweep (log half-length 1.5 + rope swing), down to the ground on each side.
+            const float postX = 4.8f;
+            foreach (float px in new[] { x - postX, x + postX })
+            {
+                float g = heights.TryGetValue(Mathf.FloorToInt(px), out float gh) ? gh : ground;
+                float postH = pivotY + 0.3f - g;
+                if (postH > 0.5f) Prop(props, "Props/Prop_Post", new Vector3(px, g, 0f), new Vector2(1.3f, postH / 3f), OjasPrefabFactory.OrderTraps - 2, new Color(0.05f, 0.05f, 0.06f));
+            }
+        }
+
+        /// <summary>Light shafts with drifting dust over a few open spots of the built sections.</summary>
+        static void LightShafts(Transform parent, Dictionary<int, float> heights, float maxX)
+        {
+            foreach (float x in new[] { 28f, 72f, 131f, 161f, 194f, 229f })
+            {
+                if (x > maxX) continue;
+                float g = heights.TryGetValue(Mathf.FloorToInt(x), out float h) ? h : 0f;
+                var shaft = Place("World/LightShaft", parent, new Vector3(x + 2f, g + 9.5f, 0f));
+                shaft.name = "LightShaft_" + x;
+            }
+        }
+
         // ------------------------------------------------------------------ objects
         static GameObject Place(string prefab, Transform parent, Vector3 pos)
         {
@@ -263,24 +317,9 @@ namespace Ojas.EditorTools.Build
         {
             var go = Place(prefab, parent, new Vector3(x, row, 0f)); // pivot on the ground
             // Fireflies around every Diya (GDD 10: ambience near Diyas).
-            var ff = OjasPrefabFactory.Child(go.transform, "Fireflies", new Vector3(0f, 1.8f, 0f));
-            var ps = ff.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main;
-            main.loop = true; main.startLifetime = new ParticleSystem.MinMaxCurve(2.5f, 4f); main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.25f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.12f); main.startColor = new Color(1f, 0.8f, 0.35f, 0.9f);
-            main.maxParticles = 8; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var em = ps.emission; em.rateOverTime = 2.5f;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 1.8f;
-            var noise = ps.noise; noise.enabled = true; noise.strength = 0.35f; noise.frequency = 0.4f; noise.quality = ParticleSystemNoiseQuality.Low;
-            var col = ps.colorOverLifetime; col.enabled = true;
-            var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
-            col.color = g;
-            var r = ff.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + "VFX_GlowDot.mat");
-            r.sortingOrder = OjasPrefabFactory.OrderFeatures;
+            OjasPrefabFactory.Loop(go.transform, "Fireflies", new Vector3(0f, 1.8f, 0f), "Diya_Fireflies",
+                new VfxSpec { material = "VFX_GlowDot", rate = 2.5f, lifetime = new Vector2(2.5f, 4f), speed = new Vector2(0.05f, 0.25f), size = new Vector2(0.06f, 0.12f),
+                    colorA = new Color(1f, 0.8f, 0.35f, 0.9f), colorB = new Color(1f, 0.7f, 0.3f, 0.8f), radius = 1.8f, noise = 0.35f, maxParticles = 8, sortingOrder = OjasPrefabFactory.OrderFeatures });
         }
 
         static void LanternRow(Transform parent, float x1, float x2, float row, Dictionary<int, float> heights)
@@ -354,7 +393,24 @@ namespace Ojas.EditorTools.Build
             Prop(props, "Props/Prop_Pillar", new Vector3(83f, H(83), 0f), new Vector2(1.1f, 1.1f), o, back);
             Prop(props, "Props/Prop_Pillar", new Vector3(91f, H(91), 0f), new Vector2(1.1f, 1.3f), o, back);
             Prop(props, "Props/Prop_Pillar", new Vector3(98f, H(98), 0f), new Vector2(1.2f, 1.6f), o, back);
-            Prop(props, "Props/Prop_Pillar", new Vector3(110f, H(110), 0f), new Vector2(1.2f, 1.6f), o, back);
+            Prop(props, "Props/Prop_Pillar", new Vector3(101f, H(101), 0f), new Vector2(1.2f, 1.6f), o, back);
+            // Second half: ruins behind the shallow gap, scaffolding posts under the climb, rooftop chimneys,
+            // a dark alley, and the temple court at Diya 1b.
+            Prop(props, "Props/Prop_HouseRuin", new Vector3(124f, H(124), 0f), new Vector2(1.3f, 0.8f), o, back);
+            Prop(props, "Props/Prop_Tree", new Vector3(134f, H(134), 0f), new Vector2(1.2f, 1.25f), o, back);
+            foreach (float sx in new[] { 141.5f, 146.5f, 151.5f })
+            {
+                float ledgeTop = sx < 144f ? 7f : sx < 149f ? 10f : 13f;
+                Prop(props, "Props/Prop_Post", new Vector3(sx, H(Mathf.FloorToInt(sx)), 0f), new Vector2(1.2f, (ledgeTop - H(Mathf.FloorToInt(sx))) / 3f), o + 2, front * 1.6f);
+            }
+            Prop(props, "Props/Prop_Pillar", new Vector3(158f, H(158), 0f), new Vector2(0.6f, 0.5f), o + 3, back * 1.2f);
+            Prop(props, "Props/Prop_Pillar", new Vector3(172f, H(172), 0f), new Vector2(0.6f, 0.45f), o + 3, back * 1.2f);
+            Prop(props, "Props/Prop_Tree", new Vector3(184f, H(184), 0f), new Vector2(1f, 0.9f), o, back);
+            Prop(props, "Props/Prop_HouseRuin", new Vector3(199f, H(199), 0f), new Vector2(1.4f, 0.75f), o - 1, back * 0.8f);
+            Prop(props, "Props/Prop_Rubble", new Vector3(190.5f, H(190), 0f), new Vector2(0.8f, 0.7f), OjasPrefabFactory.OrderTerrain + 2, front);
+            Prop(props, "Props/Prop_Rubble", new Vector3(211.5f, H(211), 0f), new Vector2(0.7f, 0.6f), OjasPrefabFactory.OrderTerrain + 2, front);
+            Prop(props, "Props/Prop_Pillar", new Vector3(224.5f, H(224), 0f), new Vector2(1.1f, 1.4f), o, back);
+            Prop(props, "Props/Prop_Pillar", new Vector3(232f, H(231), 0f), new Vector2(1.2f, 1.6f), o, back);
             // Rubble in front of the gameplay plane (low, never hides a hazard), and half-hiding spirit cage 1.
             Prop(props, "Props/Prop_Rubble", new Vector3(19f, H(19), 0f), new Vector2(1f, 1f), OjasPrefabFactory.OrderTerrain + 2, front);
             Prop(props, "Props/Prop_Rubble", new Vector3(69.3f, H(69), 0f), new Vector2(0.9f, 1.4f), OjasPrefabFactory.OrderFeatures + 3, front);
@@ -464,6 +520,29 @@ namespace Ojas.EditorTools.Build
             }
             pm.ApplyModifiedPropertiesWithoutUndo();
 
+            // Quality presets: post-processing volume, the manager, and the shard screen flash.
+            var vfxCfg = OjasPrefabFactory.Config<VfxConfig>("VfxConfig");
+            var volGo = GameObject.Find("PostFX") ?? new GameObject("PostFX");
+            var vol = volGo.GetComponent<UnityEngine.Rendering.Volume>();
+            if (vol == null) vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(OjasPrefabFactory.PostProfilePath);
+            var acd = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (acd != null) acd.renderPostProcessing = true;
+            var qm = systems.GetComponent<QualityManager>();
+            if (qm == null) qm = systems.AddComponent<QualityManager>();
+            OjasPrefabFactory.Set(qm, "vfxConfig", vfxCfg);
+            OjasPrefabFactory.Set(qm, "postVolume", vol);
+            OjasPrefabFactory.Set(qm, "targetCamera", Camera.main);
+
+            var flashGo = OjasPrefabFactory.Child(Camera.main.transform, "ScreenFlash", new Vector3(0f, 0f, 1f));
+            var flashSr = flashGo.AddComponent<SpriteRenderer>();
+            OjasPrefabFactory.Paint(flashSr, "VFX/VFX_White", 500, OjasPrefabFactory.SpriteUnlit);
+            flashGo.transform.localScale = new Vector3(60f, 30f, 1f); // covers every aspect ratio at ortho size 6
+            flashSr.enabled = false;
+            var flash = flashGo.AddComponent<ScreenFlash>();
+            OjasPrefabFactory.Set(flash, "config", vfxCfg);
+
             var kill = GameObject.Find("KillZone");
             kill.transform.position = new Vector3(LevelLength * 0.5f, -12f, 0f);
             kill.GetComponent<BoxCollider2D>().size = new Vector2(LevelLength + 60f, 4f);
@@ -520,23 +599,37 @@ namespace Ojas.EditorTools.Build
 
         static void Ambience(Transform parent)
         {
-            // Falling ash, attached to the camera so it is always on screen (max 40 particles).
-            var ash = OjasPrefabFactory.Child(Camera.main.transform, "Ash", new Vector3(0f, 0f, 10f));
-            var ps = ash.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            // Camera-attached ambience, so it is always on screen: falling ash, rising embers, drifting leaves.
+            Transform cam = Camera.main.transform;
+            CameraBox(OjasPrefabFactory.Loop(cam, "Ash", new Vector3(0f, 0f, 10f), "Ambient_Ash",
+                new VfxSpec { material = "VFX_GlowDot", rate = 6f, lifetime = new Vector2(5f, 8f), speed = new Vector2(0.1f, 0.4f), size = new Vector2(0.04f, 0.1f),
+                    colorA = new Color(0.65f, 0.65f, 0.7f, 0.5f), colorB = new Color(1f, 0.55f, 0.25f, 0.6f), gravity = 0.01f, noise = 0.25f, maxParticles = 40, sortingOrder = OjasPrefabFactory.OrderVfx - 1 }), new Vector3(26f, 14f, 0.1f), 0f);
+            CameraBox(OjasPrefabFactory.Loop(cam, "Embers", new Vector3(0f, -4f, 10f), "Ambient_Embers",
+                new VfxSpec { material = "VFX_GlowDot", rate = 2.5f, lifetime = new Vector2(4f, 7f), speed = new Vector2(0.2f, 0.5f), size = new Vector2(0.05f, 0.11f),
+                    colorA = new Color(1f, 0.55f, 0.2f, 0.85f), colorB = new Color(1f, 0.75f, 0.35f, 0.8f), gravity = -0.03f, noise = 0.35f, maxParticles = 15, sortingOrder = OjasPrefabFactory.OrderVfx - 1 }), new Vector3(28f, 4f, 0.1f), 0f);
+            var leaves = OjasPrefabFactory.Loop(cam, "Leaves", new Vector3(14f, 2f, 10f), "Ambient_Leaves",
+                new VfxSpec { material = "VFX_Leaf", rate = 0.7f, lifetime = new Vector2(6f, 9f), speed = new Vector2(0.2f, 0.5f), size = new Vector2(0.18f, 0.3f),
+                    colorA = new Color(0.08f, 0.08f, 0.09f, 0.9f), colorB = new Color(0.18f, 0.15f, 0.12f, 0.9f), gravity = 0.02f, rotation = 360f, spin = 90f, noise = 0.5f, maxParticles = 8,
+                    sortingOrder = OjasPrefabFactory.OrderVfx - 1 }, offOnLow: true);
+            CameraBox(leaves, new Vector3(2f, 12f, 0.1f), -0.9f); // enter from the right edge, blown left
+        }
+
+        /// <summary>Box emitter covering the view, with an optional constant wind (units/s, x).</summary>
+        static void CameraBox(ParticleSystem ps, Vector3 size, float windX)
+        {
+            var sh = ps.shape;
+            sh.shapeType = ParticleSystemShapeType.Box;
+            sh.scale = size;
+            sh.rotation = Vector3.zero;
             var main = ps.main;
-            main.loop = true; main.prewarm = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 8f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.4f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.65f, 0.65f, 0.7f, 0.5f), new Color(1f, 0.55f, 0.25f, 0.6f));
-            main.gravityModifier = 0.01f; main.maxParticles = 40; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var em = ps.emission; em.rateOverTime = 6f;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(26f, 14f, 0.1f);
-            var noise = ps.noise; noise.enabled = true; noise.strength = 0.25f; noise.frequency = 0.3f; noise.quality = ParticleSystemNoiseQuality.Low;
-            var r = ash.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + "VFX_GlowDot.mat");
-            r.sortingOrder = OjasPrefabFactory.OrderVfx - 1;
+            main.prewarm = true;
+            if (Mathf.Approximately(windX, 0f)) return;
+            var vol = ps.velocityOverLifetime;
+            vol.enabled = true;
+            vol.space = ParticleSystemSimulationSpace.World;
+            vol.x = new ParticleSystem.MinMaxCurve(windX * 1.3f, windX * 0.7f);
+            vol.y = new ParticleSystem.MinMaxCurve(-0.15f, 0.05f);
+            vol.z = new ParticleSystem.MinMaxCurve(0f, 0f);
         }
 
         static void AddToBuildSettings()

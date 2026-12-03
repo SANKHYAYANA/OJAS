@@ -14,6 +14,8 @@ namespace Ojas.World.Traps
         [Tooltip("Width in units (1, 2 or 3 in the catalogue).")]
         [SerializeField, Range(1, 8)] private int width = 1;
         [SerializeField] private SpriteRenderer spriteRenderer;
+        [Tooltip("Optional glint sparkles along the tips (shape sized with the width).")]
+        [SerializeField] private ParticleSystem glint;
 
         private void Awake()
         {
@@ -45,6 +47,14 @@ namespace Ojas.World.Traps
             {
                 spriteRenderer.drawMode = SpriteDrawMode.Tiled;
                 spriteRenderer.size = new Vector2(width, 0.6f);
+            }
+            if (glint != null)
+            {
+                ParticleSystem.ShapeModule sh = glint.shape;
+                sh.shapeType = ParticleSystemShapeType.Box;
+                sh.rotation = Vector3.zero;
+                sh.scale = new Vector3(Mathf.Max(0.3f, width - 0.3f), 0.05f, 0.05f);
+                glint.transform.localPosition = new Vector3(0f, 0.5f, 0f);
             }
         }
 #endif

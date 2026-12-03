@@ -75,8 +75,8 @@ namespace Ojas.Systems
             return pool;
         }
 
-        /// <summary>Plays a pooled one-shot effect. Does nothing if the prefab has no pool.</summary>
-        public void PlayVfx(PooledVfx prefab, Vector3 position, bool flipX = false)
+        /// <summary>Plays a pooled one-shot effect. Intensity scales its burst sizes (1 = as authored). Does nothing if the prefab has no pool.</summary>
+        public void PlayVfx(PooledVfx prefab, Vector3 position, bool flipX = false, float intensity = 1f)
         {
             if (prefab == null) return;
             if (!pools.TryGetValue(prefab, out ObjectPool<PooledVfx> pool))
@@ -84,7 +84,7 @@ namespace Ojas.Systems
                 Debug.LogError($"[PoolManager] No pool for VFX '{prefab.name}'. Add it to the PoolManager list.", this);
                 return;
             }
-            pool.Get().PlayAt(position, flipX);
+            pool.Get().PlayAt(position, flipX, intensity);
         }
 
         private void OnEnable() => Application.lowMemory += OnLowMemory;
