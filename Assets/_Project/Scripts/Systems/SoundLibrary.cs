@@ -41,6 +41,7 @@ namespace Ojas.Systems
         LanternLight = 32,
         RahuRumble = 33,
         RahuRoar = 34,
+        ChainRattle = 35,
     }
 
     /// <summary>One sound: a few clip variants picked at random, with volume and a random pitch range.</summary>

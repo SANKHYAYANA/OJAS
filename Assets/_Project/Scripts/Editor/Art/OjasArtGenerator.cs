@@ -679,12 +679,17 @@ namespace Ojas.EditorTools.Art
                 float y = 9 + (float)lrnd.NextDouble() * 30f, x = 14 + (float)lrnd.NextDouble() * 150f;
                 log.Line(x, y, x + 10 + (float)lrnd.NextDouble() * 18f, y + (float)(lrnd.NextDouble() - 0.5) * 2f, 1.4f, Hex(0x241C15));
             }
+            log.FillRect(10, 38, 182, 42, Hex(0x241C15)); // top edge catches a little light
+            // Two iron bands where the chains hold the log (x 38 and 154 = +-0.9 units), riveted.
+            Color iron = Hex(0x2B2D33), ironLit = Hex(0x5A5E68), ironDark = Hex(0x111216);
             foreach (float rx in new[] { 38f, 154f })
             {
-                log.FillRect(rx - 5, 4, rx + 5, 44, Hex(0x3A2E22));
-                for (float y = 6; y < 44; y += 5) log.Line(rx - 5, y, rx + 5, y + 2, 1f, Hex(0x241C15));
+                log.FillRect(rx - 6, 3, rx + 6, 45, iron);
+                log.FillRect(rx - 6, 3, rx - 4, 45, ironDark);
+                log.FillRect(rx + 4, 3, rx + 6, 45, ironDark);
+                log.FillRect(rx - 3, 8, rx - 1, 42, ironLit); // a vertical highlight sells the metal
+                foreach (float ry in new[] { 10f, 24f, 38f }) { log.Circle(rx + 1.5f, ry, 1.6f, ironLit); log.Circle(rx + 1.5f, ry - 0.6f, 0.9f, ironDark); }
             }
-            log.FillRect(10, 38, 182, 42, Hex(0x241C15)); // top edge catches a little light
             Save(log, "Traps/Log", SpriteSettings.Make(64, Center));
 
             var beam = new ArtCanvas(448, 40);
@@ -693,10 +698,40 @@ namespace Ojas.EditorTools.Art
             for (int x = 30; x < 448; x += 70) beam.Line(x, 10, x + 18, 30, 2, Hex(0x1A1A21));
             Save(beam, "Traps/Log_Beam", SpriteSettings.Make(64, Center));
 
-            var rope = new ArtCanvas(8, 64);
-            rope.FillRect(2, 0, 6, 64, Hex(0x2A2118));
-            for (int y = 0; y < 64; y += 6) rope.Line(2, y, 6, y + 3, 1, Hex(0x15110E));
-            Save(rope, "Traps/Rope", SpriteSettings.Make(64, Top));
+            // Iron spike, pointing up, pivot at the middle of its base. The body is 14 px wide x 28 px long
+            // (0.22 x 0.44 units: the level builder's hitbox uses the same numbers). The tip glows red (#E5332A).
+            var logSpike = new ArtCanvas(24, 32);
+            Color hot = Hex(0xE5332A);
+            logSpike.Polygon(new[] { V(5f, 0f), V(19f, 0f), V(12f, 28f) }, iron);
+            logSpike.Polygon(new[] { V(12f, 0f), V(19f, 0f), V(12f, 28f) }, ironDark);   // shaded side
+            logSpike.Line(10f, 1f, 12f, 26f, 1.2f, ironLit);                             // lit edge
+            Save(logSpike, "Traps/Log_Spike", SpriteSettings.Make(64, new Vector2(0.5f, 0f)));
+
+            // The red-hot tip, drawn over the spike with the always-in-colour material (danger stays red even
+            // before the colour returns). Same canvas and pivot as Log_Spike.
+            var spikeTip = new ArtCanvas(24, 32);
+            for (int i = 0; i < 3; i++) spikeTip.Circle(12f, 24f, 7.5f - i * 2f, new Color(hot.r, hot.g, hot.b, 0.1f + i * 0.08f)); // soft glow
+            spikeTip.Polygon(new[] { V(8.6f, 16f), V(15.4f, 16f), V(12f, 28f) }, hot);
+            spikeTip.Polygon(new[] { V(10.6f, 22f), V(13.4f, 22f), V(12f, 28f) }, Hex(0xFF8A5C)); // hottest at the point
+            for (int x = 0; x < 24; x++) for (int y = 16; y < 19; y++) { Color c = spikeTip.Get(x, y); if (c.a > 0f) spikeTip.Tint(x, y, Hex(0x5A1712), (19 - y) / 3f * 0.7f); } // fades into the iron
+            Save(spikeTip, "Traps/Log_SpikeTip", SpriteSettings.Make(64, new Vector2(0.5f, 0f)));
+
+            // Heavy iron chain, one tile = a face-on link and an edge-on link (16 x 32 px = 0.25 x 0.5 units).
+            // Tiled vertically by the prefab (pivot at the top), so the links never stretch.
+            var chain = new ArtCanvas(16, 32);
+            chain.FillRect(6, 0, 10, 19, ironDark);          // edge-on link
+            chain.FillRect(7, 1, 9, 18, ironLit);
+            for (int a = 0; a < 48; a++)                      // face-on link: an oval ring
+            {
+                float t0 = a / 48f * Mathf.PI * 2f, t1 = (a + 1) / 48f * Mathf.PI * 2f;
+                chain.Line(8f + Mathf.Cos(t0) * 5.2f, 24f + Mathf.Sin(t0) * 7.2f, 8f + Mathf.Cos(t1) * 5.2f, 24f + Mathf.Sin(t1) * 7.2f, 2.6f, iron);
+            }
+            for (int a = 4; a < 20; a++)                      // highlight on the upper-left of the ring
+            {
+                float t0 = a / 48f * Mathf.PI * 2f + 1.2f, t1 = (a + 1) / 48f * Mathf.PI * 2f + 1.2f;
+                chain.Line(8f + Mathf.Cos(t0) * 5.2f, 24f + Mathf.Sin(t0) * 7.2f, 8f + Mathf.Cos(t1) * 5.2f, 24f + Mathf.Sin(t1) * 7.2f, 1f, ironLit);
+            }
+            Save(chain, "Traps/Chain", SpriteSettings.Make(64, Top, true));
 
             var shadowTex = new ArtCanvas(128, 24);
             for (int y = 0; y < 24; y++) for (int x = 0; x < 128; x++)

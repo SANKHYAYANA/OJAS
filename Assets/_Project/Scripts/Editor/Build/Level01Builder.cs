@@ -112,7 +112,7 @@ namespace Ojas.EditorTools.Build
                 cameraRight = maxX + 9f;
             }
 
-            for (int i = 0; i < pendingSwings.Count; i++) SwingAt(groups["Hazards"], groups["Props"], pendingSwings[i].a[0], pendingSwings[i].a[1], pendingSwings[i].a[2], i, heights);
+            for (int i = 0; i < pendingSwings.Count; i++) SwingAt(groups["Hazards"], groups["Props"], pendingSwings[i].a[0], pendingSwings[i].a[1], pendingSwings[i].a[2], i, pendingSwings[i].a.Length > 3 && pendingSwings[i].a[3] > 0f, heights);
             pendingSwings.Clear();
             TerrainShapes(groups["Terrain"], heights);
             LightShafts(groups["Atmosphere"], heights, maxX);
@@ -271,10 +271,11 @@ namespace Ojas.EditorTools.Build
         /// Swinging log hanging from a beam at (x, pivotY) on ropes of length len, with two support posts outside
         /// its sweep. Logs alternate phase so two on screen are never in step.
         /// </summary>
-        static void SwingAt(Transform hazards, Transform props, float x, float pivotY, float len, int index, Dictionary<int, float> heights)
+        static void SwingAt(Transform hazards, Transform props, float x, float pivotY, float len, int index, bool safe, Dictionary<int, float> heights)
         {
-            var go = Place("Obstacles/SwingingLog", hazards, new Vector3(x, pivotY, 0f));
-            go.name = "SwingingLog_" + x;
+            // safe: no spikes underneath, so Ojas can slide under it (first meeting).
+            var go = Place(safe ? "Obstacles/SwingingLog_Safe" : "Obstacles/SwingingLog", hazards, new Vector3(x, pivotY, 0f));
+            go.name = (safe ? "SwingingLog_Safe_" : "SwingingLog_") + x;
             float ground = heights.TryGetValue(Mathf.FloorToInt(x), out float h) ? h : pivotY - len - 1f;
             var log = go.GetComponentInChildren<SwingingLog>();
             log.EditorSetup(len, index % 2 == 0 ? 0f : 0.5f, ground);

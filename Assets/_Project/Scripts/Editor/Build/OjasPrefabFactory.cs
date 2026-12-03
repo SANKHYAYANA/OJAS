@@ -36,7 +36,7 @@ namespace Ojas.EditorTools.Build
             ("VFX_Slash", 2, 3), ("VFX_StrikeHit", 3, 6), ("VFX_OjasHit", 1, 2), ("VFX_OjasDeath", 1, 2),
             ("VFX_EnemyDeath", 2, 4), ("VFX_Deflect", 1, 3), ("VFX_Impact", 2, 4), ("VFX_DarkBurst", 3, 6),
             ("VFX_WallBreak", 1, 2), ("VFX_CageBreak", 1, 2), ("VFX_RahuBurn", 1, 1),
-            ("VFX_JumpPuff", 2, 4), ("VFX_LandDust", 2, 4), ("VFX_SlideSparks", 1, 3), ("VFX_LogDust", 2, 4),
+            ("VFX_JumpPuff", 2, 4), ("VFX_LandDust", 2, 4), ("VFX_SlideSparks", 1, 3), ("VFX_LogDust", 2, 4), ("VFX_SpikeGlint", 4, 10), ("VFX_WoodChips", 1, 2),
             ("VFX_PlatformCrumble", 2, 4), ("VFX_PlatformBreak", 2, 4), ("VFX_DiyaRing", 1, 2),
             ("VFX_OrbSparkle", 3, 6), ("VFX_ShardBurst", 1, 2),
         };
@@ -233,6 +233,12 @@ namespace Ojas.EditorTools.Build
                 ("Dust", S("VFX_Smoke", 6, 0, V(0.5f, 0.9f), V(0.5f, 1.2f), V(0.35f, 0.6f), Dust, Dust).With(radius: 0.8f, gravity: 0.15f, rotation: 360f)));
             Pooled("VFX_LogDust", S("VFX_Smoke", 8, 0, V(0.5f, 0.9f), V(0.3f, 1f), V(0.3f, 0.6f), new Color(0.45f, 0.4f, 0.34f, 0.45f), Dust).With(radius: 0.9f, gravity: 0.4f, rotation: 360f),
                 ("Chips", S("VFX_Chip", 4, 0, V(0.5f, 0.8f), V(0.5f, 1.5f), V(0.06f, 0.11f), new Color(0.25f, 0.18f, 0.12f), new Color(0.18f, 0.13f, 0.09f)).With(radius: 1f, gravity: 2.5f, spin: 400f)));
+            // A short metallic glint on a spike tip (end of each swing): a white star flash and two tiny sparks.
+            Pooled("VFX_SpikeGlint", S("VFX_GlowAdd", 1, 0, V(0.16f, 0.2f), V(0f, 0f), V(0.35f, 0.45f), new Color(1f, 0.95f, 0.9f, 0.9f), new Color(1f, 0.75f, 0.65f, 0.8f)).With(radius: 0.01f),
+                ("Sparks", S("VFX_Spark", 2, 0, V(0.1f, 0.18f), V(1.5f, 3f), V(0.06f, 0.1f), Color.white, new Color(1f, 0.6f, 0.5f)).With(radius: 0.02f, stretch: true)));
+            // Wood chips and splinters where the log hits Ojas.
+            Pooled("VFX_WoodChips", S("VFX_Chip", 12, 0, V(0.5f, 0.9f), V(3f, 6f), V(0.08f, 0.16f), new Color(0.42f, 0.3f, 0.19f), new Color(0.25f, 0.18f, 0.12f)).With(radius: 0.25f, gravity: 2.5f, spin: 600f, rotation: 360f),
+                ("Dust", S("VFX_Smoke", 4, 0, V(0.4f, 0.7f), V(0.5f, 1.2f), V(0.25f, 0.45f), new Color(0.45f, 0.4f, 0.34f, 0.5f), Dust).With(radius: 0.3f, rotation: 360f)));
 
             // Enemies
             Pooled("VFX_EnemyDeath", S("VFX_Smoke", 16, 0, V(0.4f, 0.8f), V(0.8f, 2.5f), V(0.5f, 1.0f), smoke, new Color(0.25f, 0.06f, 0.05f, 0.9f)).With(radius: 0.4f, gravity: -0.2f, rotation: 360f),
@@ -464,34 +470,81 @@ namespace Ojas.EditorTools.Build
                 SetArr(w, "renderers", new Object[] { art }); Set(w, "breakVfx", Vfx("VFX_WallBreak"));
                 Save(go, Prefabs + "Obstacles/CrackedWall.prefab");
             }
-            // Swinging log (GDD 6.1). Root = pivot (middle of the beam). The log hangs level on two ropes;
-            // the level builder sets the rope length, phase and ground, and adds the support posts.
-            {
-                const float rope = 4f, ropeX = 0.9f;
-                var go = Root("SwingingLog", 0);
-                var beam = Sprite(go.transform, "Beam", "Traps/Log_Beam", new Vector3(0f, 0.12f, 0f), OrderTraps - 1, WorldUnlit);
-                beam.transform.localScale = new Vector3(1.4f, 1f, 1f);
-                var ropes = new Object[2];
-                for (int i = 0; i < 2; i++)
-                {
-                    var r = Sprite(go.transform, i == 0 ? "RopeL" : "RopeR", "Traps/Rope", new Vector3(i == 0 ? -ropeX : ropeX, 0f, 0f), OrderTraps - 1, WorldUnlit);
-                    r.transform.localScale = new Vector3(1f, rope, 1f);
-                    ropes[i] = r.transform;
-                }
-                var shadow = Sprite(go.transform, "Shadow", "Traps/Log_Shadow", new Vector3(0f, -rope - 1f, 0f), OrderTerrain + 1, SpriteUnlit);
-                shadow.transform.localScale = new Vector3(1.6f, 1f, 1f);
-                shadow.color = new Color(0f, 0f, 0f, 0.55f);
+            // Swinging logs (GDD 6.1): spikes all around, and a "safe" one with no spikes underneath (slide under it).
+            SwingingLogPrefab("SwingingLog", cfg, true);
+            SwingingLogPrefab("SwingingLog_Safe", cfg, false);
+        }
 
-                var log = Child(go.transform, "Log", new Vector3(0f, -rope, 0f));
-                log.layer = Hazard;
-                var rb = log.AddComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Kinematic;
-                var box = log.AddComponent<BoxCollider2D>(); box.isTrigger = true; box.size = new Vector2(2.7f, 0.5f); // a little smaller than the art
-                Sprite(log.transform, "Art", "Traps/Log", Vector3.zero, OrderTraps, WorldUnlit);
-                var sl = log.AddComponent<SwingingLog>();
-                Set(sl, "config", cfg); Set(sl, "vfxConfig", Config<VfxConfig>("VfxConfig"));
-                SetArr(sl, "ropes", ropes); Set(sl, "shadow", shadow); Set(sl, "endDust", Vfx("VFX_LogDust"));
-                Save(go, Prefabs + "Obstacles/SwingingLog.prefab");
+        // Log body and spike sizes, in units. They match the art exactly (Log 192 x 48 px with the wood from
+        // x 1..191, y 6..42; Log_Spike 14 x 28 px; both 64 px per unit), and the hitbox is built from them.
+        public const float LogHalfLength = 1.48f, LogHalfHeight = 0.28f, SpikeHalfWidth = 7f / 64f, SpikeLength = 28f / 64f;
+        static readonly float[] LogSpikeX = { -1.25f, -0.4f, 0.4f, 1.25f }; // clear of the iron bands at +-0.9
+
+        /// <summary>
+        /// Swinging log: root = pivot (middle of the beam). The log hangs level on two iron chains; iron spikes
+        /// with red-hot tips on top and at both ends, and underneath too when <paramref name="bottomSpikes"/>.
+        /// The deadly hitbox is one trigger polygon: the log body plus a triangle for every spike, from the same
+        /// numbers as the sprites. The level builder sets the chain length, phase and ground, and adds the posts.
+        /// </summary>
+        static void SwingingLogPrefab(string name, TrapConfig cfg, bool bottomSpikes)
+        {
+            const float chainLength = 4f, chainX = 0.9f;
+            var go = Root(name, 0);
+            var beam = Sprite(go.transform, "Beam", "Traps/Log_Beam", new Vector3(0f, 0.12f, 0f), OrderTraps - 1, WorldUnlit);
+            beam.transform.localScale = new Vector3(1.4f, 1f, 1f);
+            var chains = new Object[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var c = Sprite(go.transform, i == 0 ? "ChainL" : "ChainR", "Traps/Chain", new Vector3(i == 0 ? -chainX : chainX, 0f, 0f), OrderTraps - 1, WorldUnlit);
+                c.drawMode = SpriteDrawMode.Tiled;
+                c.size = new Vector2(0.25f, chainLength);
+                chains[i] = c.transform;
             }
+            var shadow = Sprite(go.transform, "Shadow", "Traps/Log_Shadow", new Vector3(0f, -chainLength - 1f, 0f), OrderTerrain + 2, SpriteUnlit);
+            shadow.transform.localScale = new Vector3(1.6f, 1f, 1f);
+            shadow.color = new Color(0f, 0f, 0f, 0.72f); // darker, so the path under the log reads clearly
+
+            var log = Child(go.transform, "Log", new Vector3(0f, -chainLength, 0f));
+            log.layer = Hazard;
+            var rb = log.AddComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Kinematic;
+            Sprite(log.transform, "Art", "Traps/Log", Vector3.zero, OrderTraps + 1, WorldUnlit);
+
+            // Spikes: (base point, direction). Bases sit 0.03 inside the wood so no gap shows.
+            var spikes = new List<(Vector2 basePt, Vector2 dir)>();
+            foreach (float x in LogSpikeX) spikes.Add((new Vector2(x, LogHalfHeight - 0.03f), Vector2.up));
+            if (bottomSpikes) foreach (float x in LogSpikeX) spikes.Add((new Vector2(x, -LogHalfHeight + 0.03f), Vector2.down));
+            spikes.Add((new Vector2(-LogHalfLength + 0.06f, 0f), Vector2.left));
+            spikes.Add((new Vector2(LogHalfLength - 0.06f, 0f), Vector2.right));
+
+            var poly = log.AddComponent<PolygonCollider2D>();
+            poly.isTrigger = true;
+            poly.pathCount = 1 + spikes.Count;
+            float hx = LogHalfLength, hy = LogHalfHeight;
+            poly.SetPath(0, new[] { // the wood, with the rounded ends cut as an octagon
+                new Vector2(-hx + 0.09f, -hy), new Vector2(hx - 0.09f, -hy), new Vector2(hx, -hy + 0.13f), new Vector2(hx, hy - 0.13f),
+                new Vector2(hx - 0.09f, hy), new Vector2(-hx + 0.09f, hy), new Vector2(-hx, hy - 0.13f), new Vector2(-hx, -hy + 0.13f) });
+            var glintTips = new List<Object>();
+            for (int i = 0; i < spikes.Count; i++)
+            {
+                var (b, d) = spikes[i];
+                var side = new Vector2(-d.y, d.x) * SpikeHalfWidth;
+                Vector2 tip = b + d * SpikeLength;
+                poly.SetPath(1 + i, new[] { b - side, b + side, tip });
+
+                float angle = Mathf.Atan2(-d.x, d.y) * Mathf.Rad2Deg; // the sprite points up
+                var s = Sprite(log.transform, "Spike_" + i, "Traps/Log_Spike", b, OrderTraps, WorldUnlit);
+                s.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+                Sprite(s.transform, "HotTip", "Traps/Log_SpikeTip", Vector3.zero, OrderTraps + 2, SpriteUnlit); // stays red in the grey world
+                // Glints play on the outer spikes (both ends and the outer top ones): the edges that lead the swing.
+                bool outer = d.x != 0f || (d.y > 0f && Mathf.Abs(b.x) > 1f);
+                if (outer) glintTips.Add(Child(s.transform, "Tip", new Vector3(0f, SpikeLength - 0.04f, 0f)).transform);
+            }
+
+            var sl = log.AddComponent<SwingingLog>();
+            Set(sl, "config", cfg); Set(sl, "vfxConfig", Config<VfxConfig>("VfxConfig"));
+            SetArr(sl, "ropes", chains); SetArr(sl, "glintTips", glintTips.ToArray()); Set(sl, "shadow", shadow);
+            Set(sl, "endDust", Vfx("VFX_LogDust")); Set(sl, "tipGlint", Vfx("VFX_SpikeGlint")); Set(sl, "hitChips", Vfx("VFX_WoodChips"));
+            Save(go, Prefabs + "Obstacles/" + name + ".prefab");
         }
 
         static void Platform<T>(string name, TrapConfig cfg, float width, bool falling) where T : MonoBehaviour

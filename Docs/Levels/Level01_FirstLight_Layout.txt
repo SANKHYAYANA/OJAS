@@ -11,7 +11,8 @@
 //   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
 //   EYES x y       Rahu's eyes open in the far background (shown as EE)
 //   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
-//   SWING x y len  swinging log: pivot at (x, y), rope length len, lowest point at y - len (shown as + : J)
+//   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len
+//                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
 // OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
 
 SECTION | 0 232 -4 18 | SECTION 1 - AWAKENING (x 0-232): village outskirts, learn to move and jump, three gentle traps; Diya 1a mid-way, Diya 1b at the end
@@ -56,8 +57,8 @@ LANT 94 102 5
 CAGE 70 -1
 EYES 58 9
 // --- Part B (x 108-232) ---
-// Swinging log, safe first meeting: slow swing above the street, lowest point 0.6 above Ojas. Slide under it; only a jump into it hurts.
-SWING 114 10 4
+// Swinging log, safe first meeting: slow swing above the street, no spikes underneath; its lowest point clears Ojas by 0.72. Slide under it; only a jump into it hurts.
+SWING 114 10 4 1
 // Falling platforms, safe first meeting: slow (1.2 s shake) over a shallow gap. Falling only means climbing back out.
 E 118 128 0
 F 119 122 3 1.2

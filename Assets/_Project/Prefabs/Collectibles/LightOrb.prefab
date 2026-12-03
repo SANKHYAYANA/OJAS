@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6797889659613610626}
+  - {fileID: 8012921364595033790}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &829531997766717861
@@ -144,7 +144,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.World.LightOrb
   worldConfig: {fileID: 11400000, guid: fb4f31dc214926145ab43bfeb738ba4b, type: 2}
   collectVfx: {fileID: 5757458024594005404, guid: 676853aef9464fa4a85cabc35868c902, type: 3}
---- !u!1 &3854201679670758388
+--- !u!1 &8216741029678741726
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -152,10 +152,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6797889659613610626}
-  - component: {fileID: 4448584023575188785}
-  - component: {fileID: 7473516530245753814}
-  - component: {fileID: 4753403195887692503}
+  - component: {fileID: 8012921364595033790}
+  - component: {fileID: 1317377246423744319}
+  - component: {fileID: 5469773600511349609}
+  - component: {fileID: 6686935067181082018}
   m_Layer: 0
   m_Name: Sparkle
   m_TagString: Untagged
@@ -163,13 +163,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6797889659613610626
+--- !u!4 &8012921364595033790
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3854201679670758388}
+  m_GameObject: {fileID: 8216741029678741726}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -178,13 +178,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3475009645022826169}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!198 &4448584023575188785
+--- !u!198 &1317377246423744319
 ParticleSystem:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3854201679670758388}
+  m_GameObject: {fileID: 8216741029678741726}
   serializedVersion: 8
   lengthInSec: 1
   simulationSpeed: 1
@@ -4901,14 +4901,14 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!199 &7473516530245753814
+--- !u!199 &5469773600511349609
 ParticleSystemRenderer:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3854201679670758388}
+  m_GameObject: {fileID: 8216741029678741726}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -4981,13 +4981,13 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!114 &4753403195887692503
+--- !u!114 &6686935067181082018
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3854201679670758388}
+  m_GameObject: {fileID: 8216741029678741726}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a84c7aae14fe52843a0396872d4b6fd0, type: 3}

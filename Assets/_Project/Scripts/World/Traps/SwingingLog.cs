@@ -6,9 +6,10 @@ namespace Ojas.World.Traps
 {
     /// <summary>
     /// Swinging log (GDD 6.1): a heavy log hanging level on two parallel ropes from a beam, swinging slowly
-    /// like a pendulum. Instant death on touch. The swing is a sine of time (eased at both ends, never random),
+    /// like a pendulum, on two iron chains, studded with iron spikes (red-hot tips). Instant death on touch:
+    /// the log and every spike are one polygon hitbox built from the same numbers as the art. The swing is a sine of time (eased at both ends, never random),
     /// so it is easy to read; a soft shadow on the ground shows where it passes. Dust and a rope creak at each
-    /// end of the swing.
+    /// end of the swing, with a rattle of the chains and a glint along the spike tips.
     ///
     /// Sits on the log (kinematic Rigidbody2D + trigger). Its parent is the pivot (the middle of the beam).
     /// </summary>
@@ -24,12 +25,18 @@ namespace Ojas.World.Traps
         [SerializeField, Range(0f, 1f)] private float phase;
         [Tooltip("Ground under the log (world y), for the shadow.")]
         [SerializeField] private float groundY;
-        [Tooltip("Rope sprites (1 unit long, pivot at the top), hung from the beam at their start positions.")]
+        [Tooltip("Chain sprites (tiled, pivot at the top), hung from the beam at their start positions.")]
         [SerializeField] private Transform[] ropes = System.Array.Empty<Transform>();
+        [Tooltip("Spike tips that glint at the end of each swing (the outer ones).")]
+        [SerializeField] private Transform[] glintTips = System.Array.Empty<Transform>();
         [SerializeField] private SpriteRenderer shadow;
         [SerializeField] private PooledVfx endDust;
+        [SerializeField] private PooledVfx tipGlint;
+        [Tooltip("Wood chips where the log hits Ojas.")]
+        [SerializeField] private PooledVfx hitChips;
 
         private Rigidbody2D rb;
+        private Collider2D hitbox;
         private Transform pivot;
         private Camera cam;
         private float lastSin;
@@ -39,15 +46,19 @@ namespace Ojas.World.Traps
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            hitbox = GetComponent<Collider2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             pivot = transform.parent;
             if (pivot == null) { Debug.LogError($"[SwingingLog] '{name}': needs a parent (the pivot). Disabling.", this); enabled = false; return; }
-            if (!GetComponent<Collider2D>().isTrigger) Debug.LogError($"[SwingingLog] '{name}': the log collider must be a trigger.", this);
+            if (!hitbox.isTrigger) Debug.LogError($"[SwingingLog] '{name}': the log collider must be a trigger.", this);
             if (config == null) { Debug.LogError($"[SwingingLog] '{name}': TrapConfig is not assigned. Disabling.", this); enabled = false; return; }
             if (vfxConfig == null) Debug.LogError($"[SwingingLog] '{name}': VfxConfig is not assigned; no end-of-swing dust.", this);
             if (shadow == null) Debug.LogError($"[SwingingLog] '{name}': Shadow is not assigned; the ground shadow is missing.", this);
             if (endDust == null) Debug.LogError($"[SwingingLog] '{name}': End Dust VFX is not assigned.", this);
+            if (tipGlint == null) Debug.LogError($"[SwingingLog] '{name}': Tip Glint VFX is not assigned.", this);
+            if (hitChips == null) Debug.LogError($"[SwingingLog] '{name}': Hit Chips VFX is not assigned.", this);
+            for (int i = 0; i < glintTips.Length; i++) if (glintTips[i] == null) Debug.LogError($"[SwingingLog] '{name}': glint tip {i} is missing.", this);
             for (int i = 0; i < ropes.Length; i++) if (ropes[i] == null) Debug.LogError($"[SwingingLog] '{name}': rope {i} is missing.", this);
 
             cam = Camera.main;
@@ -85,34 +96,41 @@ namespace Ojas.World.Traps
             Vector3 log = transform.position;
             float dx = log.x - cam.transform.position.x;
             if (dx > vfxConfig.logDustRange || dx < -vfxConfig.logDustRange) return;
-            if (endDust != null && PoolManager.Instance != null) PoolManager.Instance.PlayVfx(endDust, log);
-            AudioManager.PlayAt(GameSound.TrapShake, log, 0.45f, 0.6f); // low creak of the ropes
+            PoolManager pool = PoolManager.Instance;
+            if (pool != null)
+            {
+                if (endDust != null) pool.PlayVfx(endDust, log);
+                if (tipGlint != null)
+                    for (int i = 0; i < glintTips.Length; i++)
+                        if (glintTips[i] != null) pool.PlayVfx(tipGlint, glintTips[i].position);
+            }
+            AudioManager.PlayAt(GameSound.TrapShake, log, 0.45f, 0.6f); // low creak of the beam
+            AudioManager.PlayAt(GameSound.ChainRattle, log);
         }
 
         private void LateUpdate()
         {
-            // Ropes follow the (interpolated) log: same angle, same length, so the log hangs level.
+            // Chains follow the (interpolated) log at the same angle, so the log hangs level. Their length is fixed
+            // (tiled sprites, sized once), so the links never stretch.
             Vector3 log = transform.position;
             Vector3 p = pivot.position;
             float dx = log.x - p.x, dy = log.y - p.y;
-            float length = Mathf.Sqrt(dx * dx + dy * dy);
             Quaternion angle = Quaternion.Euler(0f, 0f, Mathf.Atan2(dx, -dy) * Mathf.Rad2Deg);
             for (int i = 0; i < ropes.Length; i++)
             {
                 Transform r = ropes[i];
                 if (r == null) continue;
                 r.rotation = angle;
-                r.localScale = new Vector3(1f, length, 1f);
             }
 
             if (shadow == null) return;
             // Shadow under the log: darker and tighter the lower it swings.
             float height = Mathf.Max(0f, log.y - groundY);
             float closeness = Mathf.Clamp01(1f - height / (ropeLength + 2f));
-            shadow.transform.position = new Vector3(log.x, groundY + 0.03f, 0f);
+            shadow.transform.position = new Vector3(log.x, groundY + 0.12f, 0f);
             shadow.transform.localScale = new Vector3(Mathf.Lerp(1.5f, 1f, closeness), 1f, 1f);
             Color c = shadow.color;
-            c.a = shadowAlpha * Mathf.Lerp(0.3f, 1f, closeness);
+            c.a = shadowAlpha * Mathf.Lerp(0.45f, 1f, closeness);
             shadow.color = c;
         }
 
@@ -120,7 +138,10 @@ namespace Ojas.World.Traps
         {
             if (!other.CompareTag("Player")) return;
             OjasDamage player = OjasDamage.Instance;
-            if (player != null) player.Kill();
+            if (player == null || player.IsDead) return;
+            if (hitChips != null && PoolManager.Instance != null)
+                PoolManager.Instance.PlayVfx(hitChips, hitbox.ClosestPoint(other.transform.position));
+            player.Kill();
         }
 
 #if UNITY_EDITOR
@@ -131,8 +152,14 @@ namespace Ojas.World.Traps
             phase = startPhase;
             groundY = ground;
             transform.localPosition = new Vector3(0f, -rope, 0f);
-            for (int i = 0; i < ropes.Length; i++) if (ropes[i] != null) ropes[i].localScale = new Vector3(1f, rope, 1f);
-            if (shadow != null) shadow.transform.position = new Vector3(transform.position.x, ground + 0.03f, 0f);
+            for (int i = 0; i < ropes.Length; i++)
+            {
+                if (ropes[i] == null) continue;
+                ropes[i].localRotation = Quaternion.identity;
+                SpriteRenderer chain = ropes[i].GetComponent<SpriteRenderer>();
+                if (chain != null) { chain.drawMode = SpriteDrawMode.Tiled; chain.size = new Vector2(0.25f, rope); }
+            }
+            if (shadow != null) shadow.transform.position = new Vector3(transform.position.x, ground + 0.12f, 0f);
         }
 #endif
     }

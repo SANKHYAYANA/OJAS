@@ -1149,3 +1149,91 @@ MonoBehaviour:
     noise: 0.5
     maxParticles: 8
     sortingOrder: 29
+  - name: VFX_SpikeGlint
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.16, y: 0.2}
+    speed: {x: 0, y: 0}
+    size: {x: 0.35, y: 0.45}
+    colorA: {r: 1, g: 0.95, b: 0.9, a: 0.9}
+    colorB: {r: 1, g: 0.75, b: 0.65, a: 0.8}
+    radius: 0.01
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_SpikeGlint/Sparks
+    material: VFX_Spark
+    count: 2
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.18}
+    speed: {x: 1.5, y: 3}
+    size: {x: 0.06, y: 0.1}
+    colorA: {r: 1, g: 1, b: 1, a: 1}
+    colorB: {r: 1, g: 0.6, b: 0.5, a: 1}
+    radius: 0.02
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_WoodChips
+    material: VFX_Chip
+    count: 12
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 3, y: 6}
+    size: {x: 0.08, y: 0.16}
+    colorA: {r: 0.42, g: 0.3, b: 0.19, a: 1}
+    colorB: {r: 0.25, g: 0.18, b: 0.12, a: 1}
+    radius: 0.25
+    edgeOnly: 0
+    gravity: 2.5
+    coneAngle: 0
+    rotation: 360
+    spin: 600
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_WoodChips/Dust
+    material: VFX_Smoke
+    count: 4
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.4, y: 0.7}
+    speed: {x: 0.5, y: 1.2}
+    size: {x: 0.25, y: 0.45}
+    colorA: {r: 0.45, g: 0.4, b: 0.34, a: 0.5}
+    colorB: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0

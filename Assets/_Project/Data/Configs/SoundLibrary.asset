@@ -223,6 +223,15 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 87dda770859f107409e7c2b70388d9fe, type: 3}
     volume: 1
     pitchRange: {x: 0.42, y: 0.45}
+  - id: 35
+    clips:
+    - {fileID: 8300000, guid: 574211dc04c7f8a478933564a5c128dd, type: 3}
+    - {fileID: 8300000, guid: 8c3149bf45da8ac4b80410ac31ec6df1, type: 3}
+    - {fileID: 8300000, guid: 0999beb4efba42f45aec1a07b2196b93, type: 3}
+    - {fileID: 8300000, guid: f5f581d5e47091340b475cb761cdcacb, type: 3}
+    - {fileID: 8300000, guid: 202a5d951c543c7498ddb608202b890a, type: 3}
+    volume: 0.45
+    pitchRange: {x: 0.55, y: 0.7}
   landMinFallSpeed: 1.5
   landFullVolumeFallSpeed: 18
   landMinVolume: 0.25
