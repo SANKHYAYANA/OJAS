@@ -45,7 +45,8 @@ namespace Ojas.Dev
         private SpiritCage[] cages;
         private bool[] cageHit;
         private ParticleSystem[] systems;
-        private ProfilerRecorder gcRec, drawRec, batchRec, setPassRec, gcCountRec;
+        private ProfilerRecorder gcRec, drawRec, batchRec, setPassRec, gcCountRec, playerLoopRec;
+        private float worstGameMs, worstGameAt; private double gameMsSum;
 
         private float t, y;
         private int frames, gcFrames, particleSamples;
@@ -85,6 +86,9 @@ namespace Ojas.Dev
             groundFilter.SetLayerMask(1 << 8); // Ground
             var fadeGo = GameObject.Find("FadeCanvas");
             if (fadeGo != null) fade = fadeGo.GetComponent<CanvasGroup>();
+            // Run to just past the Great Diya, wherever the level puts it (292 in Level 1, about 388 in Level 2).
+            foreach (var diya in FindObjectsByType<Diya>(FindObjectsSortMode.None))
+                if (diya.IsGreat) endX = Mathf.Max(endX, diya.transform.position.x + 6f);
             cages = FindObjectsByType<SpiritCage>(FindObjectsSortMode.None);
             cageHit = new bool[cages.Length];
             systems = FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -95,8 +99,12 @@ namespace Ojas.Dev
             drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            playerLoopRec = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "PlayerLoop");
             GameEvents.LevelCompleted += OnComplete;
             GameEvents.ChaseChanged += OnChase;
+            mainCam = Camera.main;
+            onBeginCamera = OnBeginCamera;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += onBeginCamera;
             var handGo = GameObject.Find("RahuHand_Chase");
             if (handGo != null)
             {
@@ -114,7 +122,8 @@ namespace Ojas.Dev
             Physics2D.IgnoreLayerCollision(PlayerLayer, HazardLayer, hazardWasIgnored);
             GameEvents.LevelCompleted -= OnComplete;
             GameEvents.ChaseChanged -= OnChase;
-            gcRec.Dispose(); gcCountRec.Dispose(); drawRec.Dispose(); batchRec.Dispose(); setPassRec.Dispose();
+            if (onBeginCamera != null) UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= onBeginCamera;
+            gcRec.Dispose(); gcCountRec.Dispose(); playerLoopRec.Dispose(); drawRec.Dispose(); batchRec.Dispose(); setPassRec.Dispose();
         }
 
         private void OnComplete() => completeAt = t;
@@ -161,27 +170,61 @@ namespace Ojas.Dev
             }
         }
 
+        // In the Editor the Game view sometimes draws the camera twice in one frame (a window repaint); a phone never does.
+        // Count the main camera's renders per frame, so draw calls are reported per render, and note Editor GCs.
+        private Camera mainCam;
+        private System.Action<UnityEngine.Rendering.ScriptableRenderContext, Camera> onBeginCamera;
+        private int rendersThisFrame, rendersLastFrame = 1, doubleRenderFrames;
+        private int gcCount = -1;
+        private float worstCleanVisibleDt, worstCleanVisibleAt, worstDirtyVisibleDt, worstDirtyVisibleAt;
+        private long rawDrawMax;
+
+        private void OnBeginCamera(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera cam) { if (cam == mainCam) rendersThisFrame++; }
+
         private void Update()
         {
             if (Done) return;
             float dt = Time.unscaledDeltaTime;
             t += dt;
+            rendersLastFrame = Mathf.Max(1, rendersThisFrame);
+            rendersThisFrame = 0;
+            int gcNow = System.GC.CollectionCount(0);
+            bool gcHappened = gcCount >= 0 && gcNow != gcCount;
+            gcCount = gcNow;
             // From the first frame: what the player can actually see (not hidden under the black start fade).
-            if ((fade == null || fade.alpha < 0.99f) && dt > worstVisibleDt) { worstVisibleDt = dt; worstVisibleAt = rb.position.x; }
+            if (fade == null || fade.alpha < 0.99f)
+            {
+                if (dt > worstVisibleDt) { worstVisibleDt = dt; worstVisibleAt = rb.position.x; }
+                bool editorNoise = gcHappened || rendersLastFrame > 1;
+                if (editorNoise && dt > worstDirtyVisibleDt) { worstDirtyVisibleDt = dt; worstDirtyVisibleAt = rb.position.x; }
+                if (!editorNoise && dt > worstCleanVisibleDt) { worstCleanVisibleDt = dt; worstCleanVisibleAt = rb.position.x; }
+            }
             if (t < warmup) return;
             if (!started) { started = true; return; } // skip the frame that crossed the warm-up (it holds the load time)
 
             frames++;
             sumDt += dt;
+            // The game's own work this frame (scripts, physics, animation, rendering setup), without the Editor's work.
+            float gameMs = playerLoopRec.LastValue * 1e-6f;
+            gameMsSum += gameMs;
+            if (completeAt < 0f && gameMs > worstGameMs) { worstGameMs = gameMs; worstGameAt = rb.position.x; }
             if (dt > worstDt) { worstDt = dt; worstAt = rb.position.x; }
             long gc = gcRec.LastValue;
             gcBytesTotal += gc;
             if (gc > 0) gcFrames++;
             if (gc > gcWorst) { gcWorst = gc; gcWorstAt = rb.position.x; }
-            long d = drawRec.LastValue, b = batchRec.LastValue;
+            long rawD = drawRec.LastValue;
+            if (rawD > rawDrawMax) rawDrawMax = rawD;
+            if (rendersLastFrame > 1) doubleRenderFrames++;
+            long d = rawD / rendersLastFrame, b = batchRec.LastValue / rendersLastFrame;
             drawSum += d; batchSum += b;
             if (d > drawMax) drawMax = d;
-            if (d > 100) over100++;
+            if (d > 100)
+            {
+                over100++;
+                int bucket = Mathf.Clamp(Mathf.FloorToInt(rb.position.x / 10f), 0, overBuckets.Length - 1);
+                overBuckets[bucket]++;
+            }
             bool gameplay = completeAt < 0f;
             if (gameplay && d > drawMaxGameplay) { drawMaxGameplay = d; drawMaxAt = rb.position.x; }
             if (gameplay && b > batchMaxGameplay) batchMaxGameplay = b;
@@ -202,9 +245,15 @@ namespace Ojas.Dev
             if (completeAt > 0f && t > completeAt + 4f) Finish();
         }
 
+        // Frames over 100 draw calls, per 10 units of x (where the busy spots are).
+        private readonly int[] overBuckets = new int[60];
+
         private void Finish()
         {
             Done = true;
+            var where = new System.Text.StringBuilder();
+            for (int i = 0; i < overBuckets.Length; i++) if (overBuckets[i] > 0) where.Append(" x").Append(i * 10).Append(":").Append(overBuckets[i]);
+            Debug.Log("[ProfileFlythrough] Over-100 frames by x:" + where);
             Report = string.Format(
                 "Run: {0:F1} s measured ({1} frames, after {2:F1} s warm-up)\n" +
                 "FPS avg {3:F1}; worst frame {4:F1} ms (at x {5:F0})\n" +
@@ -214,12 +263,16 @@ namespace Ojas.Dev
                 "Level complete at {19:F1} s\n" +
                 "Gameplay only (before the Great Diya): worst frame {20:F1} ms (at x {21:F0}); draw calls max {22} (at x {23:F0}); batches max {24}; particles max {25} (at x {26:F0})\n" +
                 "Worst frame while the screen is visible (not under the black fade): {27:F1} ms (at x {28:F0}); frames over 100 draw calls: {29}\n" +
-                "Chase: fingertips {30:F1} to {31:F1} units behind Ojas; off screen in {32} of {33} physics steps",
+                "Chase: fingertips {30:F1} to {31:F1} units behind Ojas; off screen in {32} of {33} physics steps\n" +
+                "Draw calls are per camera render. Editor double renders: {34} frames (raw per-frame max {35}). Worst visible frame without Editor GC or double render: {36:F1} ms (at x {37:F0}); worst with one: {38:F1} ms (at x {39:F0})\n" +
+                "Game work per frame (PlayerLoop, without the Editor): avg {40:F2} ms, worst during gameplay {41:F1} ms (at x {42:F0})",
                 sumDt, frames, warmup, frames / sumDt, worstDt * 1000f, worstAt,
                 gcFrames, gcBytesTotal, gcWorst, gcWorstAt,
                 frames > 0 ? (double)drawSum / frames : 0, drawMax, frames > 0 ? (double)batchSum / frames : 0, batchMax, setPassMax,
                 particleSamples > 0 ? (double)particlesSum / particleSamples : 0, particlesMax, particlesMaxAt, systems.Length,
-                completeAt, worstGameplayDt * 1000f, worstGameplayAt, drawMaxGameplay, drawMaxAt, batchMaxGameplay, particlesMaxGameplay, particlesMaxGameplayAt, worstVisibleDt * 1000f, worstVisibleAt, over100, gapMin, gapMax, offScreenSteps, chaseSteps);
+                completeAt, worstGameplayDt * 1000f, worstGameplayAt, drawMaxGameplay, drawMaxAt, batchMaxGameplay, particlesMaxGameplay, particlesMaxGameplayAt, worstVisibleDt * 1000f, worstVisibleAt, over100, gapMin, gapMax, offScreenSteps, chaseSteps,
+                doubleRenderFrames, rawDrawMax, worstCleanVisibleDt * 1000f, worstCleanVisibleAt, worstDirtyVisibleDt * 1000f, worstDirtyVisibleAt,
+                frames > 0 ? gameMsSum / frames : 0, worstGameMs, worstGameAt);
             Debug.Log("[ProfileFlythrough]\n" + Report);
         }
     }

@@ -255,6 +255,23 @@ namespace Ojas.EditorTools.Build
                 atlas = new SpriteAtlas();
                 AssetDatabase.CreateAsset(atlas, AtlasPath);
             }
+            // Packed sprites are compressed once, in the atlas (ASTC on Android); their sources stay uncompressed.
+            foreach (string src in new[] { "Traps/Saw", HubSprite })
+            {
+                var imp = (TextureImporter)AssetImporter.GetAtPath(OjasPrefabFactory.Art + src + ".png");
+                if (imp == null) continue;
+                bool dirty = imp.textureCompression != TextureImporterCompression.Uncompressed;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                foreach (string platform in new[] { "Android", "iPhone" })
+                {
+                    var ps = imp.GetPlatformTextureSettings(platform);
+                    if (!ps.overridden) continue;
+                    ps.overridden = false;
+                    imp.SetPlatformTextureSettings(ps);
+                    dirty = true;
+                }
+                if (dirty) imp.SaveAndReimport();
+            }
             atlas.Remove(atlas.GetPackables());
             atlas.Add(new Object[] { OjasPrefabFactory.LoadSprite("Traps/Saw"), OjasPrefabFactory.LoadSprite(HubSprite) });
             atlas.SetPackingSettings(new SpriteAtlasPackingSettings { enableRotation = false, enableTightPacking = false, padding = 4 });

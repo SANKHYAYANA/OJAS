@@ -1,0 +1,494 @@
+fileFormatVersion: 2
+guid: 5075eab045ae52c47ad0e1a0c18d129b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 106761590543111993
+    second: Five_Knight_Faces_Glowing_Expressions_0
+  - first:
+      213: -8376529537338560663
+    second: Five_Knight_Faces_Glowing_Expressions_1
+  - first:
+      213: 8404092769269543687
+    second: Five_Knight_Faces_Glowing_Expressions_2
+  - first:
+      213: -8519782102784775169
+    second: Five_Knight_Faces_Glowing_Expressions_3
+  - first:
+      213: -732607576589463394
+    second: Five_Knight_Faces_Glowing_Expressions_4
+  - first:
+      213: -1776206253657670364
+    second: Five_Knight_Faces_Glowing_Expressions_5
+  - first:
+      213: 6108578471898405008
+    second: Five_Knight_Faces_Glowing_Expressions_6
+  - first:
+      213: -5895953039768623125
+    second: Five_Knight_Faces_Glowing_Expressions_7
+  - first:
+      213: 6196991405454649535
+    second: Five_Knight_Faces_Glowing_Expressions_8
+  - first:
+      213: 8921299460972855898
+    second: Five_Knight_Faces_Glowing_Expressions_9
+  - first:
+      213: 6969063252432523850
+    second: Five_Knight_Faces_Glowing_Expressions_10
+  - first:
+      213: 8430084469864971659
+    second: Five_Knight_Faces_Glowing_Expressions_11
+  - first:
+      213: -4921944874173267919
+    second: Five_Knight_Faces_Glowing_Expressions_12
+  - first:
+      213: -7840454136560688824
+    second: Five_Knight_Faces_Glowing_Expressions_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2172
+        height: 724
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9375af7d91b4b7100800000000000000
+      internalID: 106761590543111993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_1
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 713
+        width: 20
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f2e5c34c690cb80800000000000000
+      internalID: -8376529537338560663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_2
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 712
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7037dbbc8d551a470800000000000000
+      internalID: 8404092769269543687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_3
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 15
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffb68c73157a3c980800000000000000
+      internalID: -8519782102784775169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_4
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 17
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9010a56a4145d5f0800000000000000
+      internalID: -732607576589463394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_5
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 15
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42d38e2b2d5a957e0800000000000000
+      internalID: -1776206253657670364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_6
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 9
+        width: 20
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0985a1c61c706c450800000000000000
+      internalID: 6108578471898405008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_7
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 14
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7e43cc2fd5d2ea0800000000000000
+      internalID: -5895953039768623125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_8
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 17
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb8e546a9d2200650800000000000000
+      internalID: 6196991405454649535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_9
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 7
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a52cb2ab792decb70800000000000000
+      internalID: 8921299460972855898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_10
+      rect:
+        serializedVersion: 2
+        x: 1209
+        y: 7
+        width: 23
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a42187aba1617b060800000000000000
+      internalID: 6969063252432523850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_11
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 15
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8db6dc292dadf470800000000000000
+      internalID: 8430084469864971659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_12
+      rect:
+        serializedVersion: 2
+        x: 1287
+        y: 15
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13009dae63db1bbb0800000000000000
+      internalID: -4921944874173267919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Five_Knight_Faces_Glowing_Expressions_13
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 0
+        width: 103
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841ee88d08c113390800000000000000
+      internalID: -7840454136560688824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Five_Knight_Faces_Glowing_Expressions_0: 106761590543111993
+      Five_Knight_Faces_Glowing_Expressions_1: -8376529537338560663
+      Five_Knight_Faces_Glowing_Expressions_10: 6969063252432523850
+      Five_Knight_Faces_Glowing_Expressions_11: 8430084469864971659
+      Five_Knight_Faces_Glowing_Expressions_12: -4921944874173267919
+      Five_Knight_Faces_Glowing_Expressions_13: -7840454136560688824
+      Five_Knight_Faces_Glowing_Expressions_2: 8404092769269543687
+      Five_Knight_Faces_Glowing_Expressions_3: -8519782102784775169
+      Five_Knight_Faces_Glowing_Expressions_4: -732607576589463394
+      Five_Knight_Faces_Glowing_Expressions_5: -1776206253657670364
+      Five_Knight_Faces_Glowing_Expressions_6: 6108578471898405008
+      Five_Knight_Faces_Glowing_Expressions_7: -5895953039768623125
+      Five_Knight_Faces_Glowing_Expressions_8: 6196991405454649535
+      Five_Knight_Faces_Glowing_Expressions_9: 8921299460972855898
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

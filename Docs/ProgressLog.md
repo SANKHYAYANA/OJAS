@@ -2,7 +2,7 @@
 
 Newest first. One entry per work session: what changed, what to test by hand, open questions.
 
-## 2026-12-04 — Level 2 "First Shadows" built (Patrol Blade, fade room); profiling pending
+## 2026-12-04 — Level 2 "First Shadows" built (Patrol Blade, fade room) and profiled
 
 **Level 1 is unchanged.** Level_01.unity, Level01Builder.cs and every existing prefab are untouched (checked with git diff). Level 1's Results "Next" button already pointed at "Level_02". It turns on now that Level_02 is in Build Settings, right after Level_01.
 
@@ -52,7 +52,29 @@ Newest first. One entry per work session: what changed, what to test by hand, op
 - GDD 7.4: secret types.
 - The map renderer draws FADE as f and GLINT as g.
 
-**Profiling:** not run yet (waiting for approval to enter Play mode).
+**Profiling (Medium quality, Editor fly-through at top speed, 4 full runs plus 1 Level 1 control run):**
+
+| Measure | Level 2 | Level 1 control (same Editor session) | Target |
+| --- | --- | --- | --- |
+| Average FPS | 58.9 to 59.5 | 59.8 | about 60 |
+| Worst visible frame | 139 to 146 ms at x 4 (Editor work, see below) | 128 ms at x 4 | hidden under the fade |
+| Game work per frame (PlayerLoop, without the Editor), first 8 s | avg 4.75 ms, worst 11.2 ms | not measured | |
+| Max draw calls (Editor counter, per frame) | 140 to 155 in under 1.7% of frames | 155 | under 100 |
+| Draw calls when standing at the busiest spots | 59 at the final blades, 64 to 77 elsewhere | | under 100 |
+| Batches avg / SetPass max | 59 / 86 to 94 | 53 / 83 | |
+| Particles, busiest gameplay moment | 426 to 433 (x 332 to 368) | 350 overall | each system 50 or fewer |
+| GC per frame from game code | 0 | 0 | 0 |
+
+- The spikes over 100 draw calls also appear in Level 1, which is unchanged and measured a 91 maximum in an earlier session. The Profiler shows the worst frame rendering the Game view twice (`RenderPlayModeViewCameras` x2), which is Editor work. Standing still at those spots gives 59 to 77 draw calls. These are not Level 2 content.
+- The 130 to 146 ms frame near the start is in `EditorLoop` (and a GPU wait on frame 1). The game's own work peaks at 11.2 ms in those frames. Level 1 shows the same frame in this session.
+- One-off allocations, not per frame:
+  - `Light2D.OnEnable` when a Diya lights (2.6 KB, inside Unity, the same as in Level 1).
+  - The orb-sparkle pool growing during very fast orb pickups (0.7 to 2.4 KB per run).
+- Fixes from this pass:
+  - The Patrol Blade atlas sources are now uncompressed, so they are compressed only once, in the atlas. This removes the two atlas warnings.
+  - The fly-through now ends past the Great Diya of any level (it was fixed at x 292, Level 1's end).
+  - The fly-through now reports draw calls per camera render, Editor GC and double-render frames, where the frames over 100 happen (per 10 units of x), and the game's own work per frame.
+- Still to do: confirm draw calls and the start hitch on a phone (development build plus Profiler). The Editor numbers in this session are noisier than before for both levels. The last two Level 2 runs stalled (Unity was throttled in the background), so the "game work" figure covers only the first 8 seconds.
 
 **To test by hand:**
 1. Finish Level 1. On the Results screen, Next is now active and loads Level 2.
