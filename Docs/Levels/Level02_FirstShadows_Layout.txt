@@ -1,78 +1,214 @@
-// Level 2 "First Shadows" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 2 on 2026-12-04 (levels no longer have sections).
-// DRAFT, not built yet. Rebased to start at x 0 by the OFFSET below. This is the core of the level; it is extended to
-// 1.5-2.5 minutes for a first-time player (GDD 7.3) before it is built.
+// Level 2 "First Shadows" layout. Units; 1 unit = 1 tile. Designed 2026-12-04 (PROPOSAL, waiting for approval; not built).
+// About 392 units, 3 to 4 minutes for a first-time player. Teach, test, combine; the last third is the hardest.
+// Built from the old Section 2 ideas (slimes, spike pits, the temple tower) plus the new Patrol Blade.
 // Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level02_FirstShadows_Layout.txt
-// Elements (x in units, y = top surface row):
+// Elements (x in units, y = top surface row; single objects sit at y = surface + 1):
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
-//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
-//   K x1 x2 y            spikes                                       M x1 x2 y       moving platform (horizontal, x1 -> x2)
-//   V x _ y1 y2          moving platform (vertical)                   R x1 x2 y       saw on a rail
-//   C x1 x2 y1 y2        crusher block (hanging)                      % x1 x2 y1 y2   cracked wall
-//   single symbols at x y: O start, o orb, * shard, D Diya, G Great Diya, S slime, B bat, P spitter, X brute, A dart shooter, @ saw
+//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform ([s] = shake time, default 0.6; 1.2 = slow)
+//   K x1 x2 y            spikes                                       % x1 x2 y1 y2   cracked wall
+//   single symbols at x y: O start, o orb, D Diya, G Great Diya, S slime, A dart shooter (A x y dir, dir L or R)
+//   BLADE x1 x2 y [start] [slow]   patrol blade rolling between x1 and x2 on the floor at y (shown as B> or <B along ----);
+//                  start = where it begins, 0 to 1 along the range (0.5 = out of step with a blade that starts at 0); slow = 1 for the intro blade
 //   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
 //   EYES x y       Rahu's eyes open in the far background (shown as EE)
-//   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
-//   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len
-//                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
-// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
+//   HINT x y key   tutorial hint text at (x, y): move, strike, stomp, blade (shown as H)
+//   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len (shown as + : J)
 
-OFFSET -110
-SECTION | 110 243 -4 30 | LEVEL 2 - FIRST SHADOWS: slimes, spike pits, the temple tower climb and the big drop
-O 111 4
-E 110 112 3
-E 112 128 1
-L 118 124 4
-E 128 132 -2
-K 128 132 -1
-E 132 150 1
-L 136 142 3
-E 150 154 2
-E 154 158 4
-E 158 180 6
-K 158 162 7
-// Temple tower: zig-zag ledges 3 units apart and 3 units up, floor 6 to top 28 (22 units high)
-L 175 179 9
-L 168 172 12
-L 175 179 15
-L 168 172 18
-L 175 179 21
-L 168 172 24
-L 175 179 27
-E 180 186 28
-// Leap off the top: 6-unit void, 22-unit drop to the landing
-E 192 199 6
-E 199 203 2
-K 199 203 3
-E 203 211 6
-E 211 215 2
-K 211 215 3
-E 215 243 6
-L 217 225 9
-S 121 2
-S 139 4
-S 146 2
-S 207 7
-S 221 7
-* 183 29
-o 114 2
-o 116 2
-o 121 5
-o 130 2
-o 144 2
-o 177 10
-o 170 13
-o 177 16
-o 170 19
-o 177 22
-o 170 25
-o 189 22
-o 190 17
-o 191 12
-o 196 7
-o 219 10
-o 221 10
-o 223 10
-G 233 7
-LANT 112 128 3
-LANT 132 150 5
-CAGE 225 10
+SECTION | 0 100 -4 14 | LEVEL 2 - FIRST SHADOWS, part A (x 0-100): slimes (stomp, then strike), spike pits, an easy cage; Diya 1
+O 2 1
+E 0 12 0
+o 6 1
+o 9 1
+// First slime: a step and a ledge lead over it, so the natural move is to drop on it (stomp). Its floor ends at walls, so it can't wander off.
+E 12 16 2
+L 16 22 4
+E 16 34 0
+S 28 1
+HINT 20 7 stomp
+o 14 3
+o 19 5
+o 24 4
+// Spike pit, 4 across, with an orb over the middle.
+E 34 38 -2
+K 34 38 -1
+o 36 3
+// Two slimes at different heights: one patrols a ledge (strike it from below or jump up and strike), one patrols the floor.
+E 38 58 0
+L 44 52 3
+S 48 4
+S 54 1
+o 46 5
+o 50 5
+o 41 1
+// Spikes in the middle of a raised lane, then a slime that hops at Ojas. Spirit cage 1 (easy): in plain sight at the lane's end.
+E 58 72 2
+K 62 64 3
+S 68 3
+CAGE 71 3
+o 60 3
+o 63 5
+// Steps up to Diya 1.
+E 72 76 3
+E 76 80 4
+E 80 92 5
+o 74 5
+o 78 6
+D 86 6
+LANT 80 92 7
+LANT 38 56 7
+EYES 60 12
+
+SECTION | 92 192 -4 36 | LEVEL 2 - FIRST SHADOWS, part B (x 92-192): Patrol Blade intro, the temple tower climb with hazards, the hidden cage; Diya 2
+// PATROL BLADE, safe first meeting: one slow blade on a wide floor; a ledge 3 up to wait on while it passes underneath. Seen from Diya 1.
+E 92 116 4
+BLADE 96 115 5 0.6 1
+L 101 107 7
+HINT 99 10 blade
+o 102 8
+o 104 8
+o 106 8
+o 113 5
+E 116 120 5
+// Temple tower: zig-zag ledges 3 across and 3 up, base floor 6 to the top at 28. A miss drops back to a lower ledge or the base, never to death.
+E 120 140 6
+L 135 139 9
+L 128 132 12
+// Ledge 15: spikes on its far end punish overshooting.
+L 133 139 15
+K 137 139 16
+// Ledge 18: slow falling platform: keep climbing.
+F 128 132 18 1.2
+// Ledge 21: a slime patrols it; strike it as you land.
+L 133 139 21
+S 138 22
+L 128 132 24
+L 135 139 27
+// Top of the tower (a pillar to the ground).
+E 140 146 28
+o 137 10
+o 130 13
+o 134 16
+o 130 19
+o 134 22
+o 130 25
+o 137 28
+// Spirit cage 3 (well hidden): turn back LEFT from the top. One orb on a ledge 3 above ledge 27 hints at it; two more ledges lead
+// off screen to a nook with the cage. Nothing else up here.
+L 129 133 30
+L 121 125 32
+L 113 118 32
+o 131 31
+o 123 33
+CAGE 115 33
+// The leap: off the top into a long drop to the landing floor, past a trail of orbs. No hazard within 10 units of the landing.
+E 146 162 6
+o 149 25
+o 151 20
+o 153 15
+o 155 10
+D 157 7
+LANT 150 170 8
+// Slime that hops, then a spike pit.
+E 162 170 7
+S 166 8
+E 170 174 3
+K 170 174 4
+// Two blades on one floor, out of step, with a raised step in the middle to wait on.
+E 174 196 6
+BLADE 176 195 7 0
+BLADE 176 195 7 0.5
+L 183 187 9
+o 184 10
+o 186 10
+o 179 9
+
+SECTION | 190 300 -4 18 | LEVEL 2 - FIRST SHADOWS, part C (x 190-300): blades with slimes and pits, route choice 1 (cage 2), Diya 3, route choice 2 (low ceiling or roof)
+E 196 200 3
+K 196 200 4
+o 198 7
+// Slime on a short platform, then a blade on the next floor.
+E 200 206 6
+S 203 7
+E 206 218 5
+BLADE 207 217 6 0
+o 211 9
+// ROUTE CHOICE 1. Low (safe): street with a spike tuft and a slime. High (risky): a ledge, then 3 normal falling platforms to spirit cage 2 and 6 orbs.
+// Falling from the high route lands on the street (no death).
+L 216 220 8
+F 222 225 10
+F 228 231 11
+F 234 237 11
+L 239 244 11
+CAGE 242 12
+o 218 9
+o 223 11
+o 229 12
+o 235 12
+o 240 12
+E 218 244 3
+K 226 228 4
+S 236 4
+o 222 4
+o 232 4
+// Diya 3.
+E 244 260 4
+D 250 5
+EYES 232 15
+LANT 244 258 6
+// ROUTE CHOICE 2. Low: a corridor under a low ceiling with a blade (only a tap jump fits; a full jump hits the ceiling).
+// High: a thin ledge, then the corridor roof with 4 orbs and a spiked log swinging across it (time it).
+L 258 261 7
+E 260 282 4
+W 263 279 9 10
+BLADE 264 281 5 0.3
+SWING 271 16 4
+o 265 11
+o 268 11
+o 274 11
+o 277 11
+o 259 8
+// One dart shooter (a preview of Level 5): set in the face of a pillar, it fires left along the floor. Jump the darts, then climb the pillar.
+E 282 294 4
+E 294 298 7
+A 294 5 L
+o 288 6
+
+SECTION | 296 392 -4 18 | LEVEL 2 - FIRST SHADOWS, part D (x 296-392): the gauntlet set piece, Diya 4, Rahu's eyes and the final run to the Great Diya
+// THE GAUNTLET (set piece): a short platform with a blade (no room to wait: jump it), then a spike pit crossed by a stone rest pillar,
+// a falling platform under a swinging log, and a second falling platform.
+E 298 308 4
+BLADE 299 307 5 0
+E 308 324 0
+K 308 310 1
+E 310 313 4
+K 313 324 1
+SWING 316 11 5
+F 315 318 4
+F 320 323 4
+o 303 7
+o 311 6
+o 316 6
+o 321 6
+// Diya 4: a breather after the gauntlet.
+E 324 336 4
+D 330 5
+LANT 324 336 6
+// Rahu's eyes, final moment (bigger and lower than before): they open as Ojas leaves Diya 4 and watch the whole final run.
+EYES 352 13
+// Final run: a spike pit, then two fast-reacting blades out of step on one floor, with one raised step to use; then the Great Diya.
+E 336 344 4
+E 344 348 1
+K 344 348 2
+E 348 368 4
+BLADE 349 367 5 0
+BLADE 349 367 5 0.5
+L 356 360 7
+o 346 6
+o 357 8
+o 359 8
+E 368 372 5
+E 372 392 6
+o 370 7
+o 375 7
+G 382 7
+LANT 372 390 8
