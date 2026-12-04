@@ -77,6 +77,14 @@ namespace Ojas.Systems
         [Min(0f)] public float slideSparkMinSpeed = 4f;
         [Min(0f)] public float slideSparkCooldown = 0.25f;
 
+        [Header("Bloom cost per quality (Low has no post-processing)")]
+        [Tooltip("Bloom blur iterations on Medium. Each one costs a few full-screen passes; 4 keeps the glow under the draw-call budget.")]
+        [Range(1, 8)] public int mediumBloomIterations = 4;
+        [Tooltip("Medium renders Bloom at quarter resolution (cheaper fill on phones).")]
+        public bool mediumBloomQuarterRes = true;
+        [Range(1, 8)] public int highBloomIterations = 5;
+        public bool highBloomQuarterRes = false;
+
         [Header("Shard flash")]
         public Color flashColor = new Color(1f, 0.85f, 0.5f, 1f);
         [Range(0f, 1f)] public float flashAlpha = 0.45f;

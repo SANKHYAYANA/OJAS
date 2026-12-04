@@ -1,7 +1,7 @@
-// Level 4 "Temple Gate" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 4 on 2026-12-04 (levels no longer have sections).
+// Level 4 "The Broken Bridge" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 3 on 2026-12-04 (levels no longer have sections).
 // DRAFT, not built yet. Rebased to start at x 0 by the OFFSET below. This is the core of the level; it is extended to
 // 1.5-2.5 minutes for a first-time player (GDD 7.3) before it is built.
-// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level04_TempleGate_Layout.txt
+// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level04_BrokenBridge_Layout.txt
 // Elements (x in units, y = top surface row):
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
 //   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
@@ -16,42 +16,38 @@
 //                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
 // OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
 
-OFFSET -332
-SECTION | 332 446 -4 16 | LEVEL 4 - TEMPLE GATE: crusher hall, dart-shooter climb, spitter, cracked-wall secret
-O 334 6
-E 332 344 5
-E 344 348 3
-E 348 394 2
-W 346 366 9 10
-W 366 380 9 10
-W 364 380 14 14
-C 354 356 7 8
-C 362 364 7 8
-C 370 372 7 8
-L 381 385 5
-L 387 391 8
-L 381 385 11
-L 387 391 14
-E 394 420 13
-A 394 6
-% 378 380 11 13
-K 400 404 14
-E 410 416 15
-P 413 16
-E 420 426 11
-E 426 430 9
-E 430 446 7
-* 370 11
-o 336 6
-o 340 6
-o 346 4
-o 358 3
-o 366 3
-o 383 6
-o 389 9
-o 374 11
-o 406 15
-o 418 14
-o 424 12
-G 438 8
-CAGE 415 16
+OFFSET -241
+SECTION | 241 359 -4 14 | LEVEL 4 - THE BROKEN BRIDGE: falling platforms (with a safe stone ledge), collapsing bridge, movers, a bat
+O 243 7
+E 241 249 6
+F 250 254 6
+F 257 261 7
+E 264 268 7
+F 271 275 6
+E 277 281 6
+F 281 305 6
+F 283 287 9
+F 289 293 11
+E 305 311 6
+M 311 325 6
+V 325 0 6 11
+E 330 337 11
+E 337 341 9
+E 341 345 7
+E 345 361 5
+B 317 10
+* 296 13
+o 245 7
+o 252 7
+o 259 8
+o 266 8
+o 273 7
+o 288 7
+o 294 7
+o 285 10
+o 291 12
+o 316 8
+o 327 9
+G 353 6
+CAGE 334 12
+EYES 288 13

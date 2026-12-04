@@ -17,6 +17,21 @@ namespace Ojas.Dev
     /// </summary>
     public sealed class ProfileFlythrough : MonoBehaviour
     {
+        private const string AutoKey = "Ojas.ProfileFlythrough.Auto";
+
+        /// <summary>Arms one run that starts by itself on the next Play, from the first frame (no tool call mid-run).</summary>
+        public static void ArmForNextPlay() => UnityEditor.SessionState.SetBool(AutoKey, true);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void AutoStart()
+        {
+            if (!UnityEditor.SessionState.GetBool(AutoKey, false)) return;
+            UnityEditor.SessionState.SetBool(AutoKey, false);
+            Application.runInBackground = true;
+            var ojas = GameObject.Find("Ojas");
+            if (ojas != null) ojas.AddComponent<ProfileFlythrough>();
+        }
+
         public float speed = 7f;
         public float endX = 292f;
         public float warmup = 1f;
@@ -41,6 +56,15 @@ namespace Ojas.Dev
         private int particlesMax, particlesSum;
         private float particlesMaxAt, gcWorstAt;
         private float completeAt = -1f;
+        private CanvasGroup fade;            // the black overlay: frames under it are not seen by the player
+        private float worstVisibleDt, worstVisibleAt;
+        private bool started;
+        private int over100;
+        private Transform hand;
+        private float handFront = 2f; // palm to fingertips, read from RahuHandChase
+        private bool chaseOn;
+        private float chaseTime, gapMin = float.MaxValue, gapMax;
+        private int chaseSteps, offScreenSteps;
         private long drawMaxGameplay, batchMaxGameplay; private float drawMaxAt;
         private int particlesMaxGameplay; private float particlesMaxGameplayAt;
         private float worstGameplayDt, worstGameplayAt;
@@ -59,6 +83,8 @@ namespace Ojas.Dev
             rb.linearVelocity = Vector2.zero;
             groundFilter = new ContactFilter2D { useTriggers = false };
             groundFilter.SetLayerMask(1 << 8); // Ground
+            var fadeGo = GameObject.Find("FadeCanvas");
+            if (fadeGo != null) fade = fadeGo.GetComponent<CanvasGroup>();
             cages = FindObjectsByType<SpiritCage>(FindObjectsSortMode.None);
             cageHit = new bool[cages.Length];
             systems = FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -70,12 +96,24 @@ namespace Ojas.Dev
             batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             GameEvents.LevelCompleted += OnComplete;
+            GameEvents.ChaseChanged += OnChase;
+            var handGo = GameObject.Find("RahuHand_Chase");
+            if (handGo != null)
+            {
+                hand = handGo.transform;
+                var fo = typeof(Ojas.World.Chase.RahuHandChase).GetField("frontOffset", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var hc = handGo.GetComponent<Ojas.World.Chase.RahuHandChase>();
+                if (fo != null && hc != null) handFront = (float)fo.GetValue(hc);
+            }
         }
+
+        private void OnChase(bool on) { chaseOn = on; chaseTime = 0f; }
 
         private void OnDestroy()
         {
             Physics2D.IgnoreLayerCollision(PlayerLayer, HazardLayer, hazardWasIgnored);
             GameEvents.LevelCompleted -= OnComplete;
+            GameEvents.ChaseChanged -= OnChase;
             gcRec.Dispose(); gcCountRec.Dispose(); drawRec.Dispose(); batchRec.Dispose(); setPassRec.Dispose();
         }
 
@@ -94,6 +132,20 @@ namespace Ojas.Dev
             if (Done) return;
             float dt = Time.fixedDeltaTime;
             Vector2 p = rb.position;
+            if (chaseOn && hand != null)
+            {
+                chaseTime += dt;
+                // After the 1.2 s rise: distance from Ojas back to the fingertips (palm + front offset), and whether they are on screen.
+                if (chaseTime > 1.3f)
+                {
+                    float gap = p.x - (hand.position.x + handFront);
+                    if (gap < gapMin) gapMin = gap;
+                    if (gap > gapMax) gapMax = gap;
+                    Camera cam = Camera.main;
+                    if (cam != null && hand.position.x + handFront < cam.transform.position.x - cam.orthographicSize * cam.aspect) offScreenSteps++;
+                    chaseSteps++;
+                }
+            }
             if (p.x < endX)
             {
                 float x = p.x + speed * dt;
@@ -112,10 +164,13 @@ namespace Ojas.Dev
         private void Update()
         {
             if (Done) return;
-            t += Time.unscaledDeltaTime;
-            if (t < warmup) return;
-
             float dt = Time.unscaledDeltaTime;
+            t += dt;
+            // From the first frame: what the player can actually see (not hidden under the black start fade).
+            if ((fade == null || fade.alpha < 0.99f) && dt > worstVisibleDt) { worstVisibleDt = dt; worstVisibleAt = rb.position.x; }
+            if (t < warmup) return;
+            if (!started) { started = true; return; } // skip the frame that crossed the warm-up (it holds the load time)
+
             frames++;
             sumDt += dt;
             if (dt > worstDt) { worstDt = dt; worstAt = rb.position.x; }
@@ -126,6 +181,7 @@ namespace Ojas.Dev
             long d = drawRec.LastValue, b = batchRec.LastValue;
             drawSum += d; batchSum += b;
             if (d > drawMax) drawMax = d;
+            if (d > 100) over100++;
             bool gameplay = completeAt < 0f;
             if (gameplay && d > drawMaxGameplay) { drawMaxGameplay = d; drawMaxAt = rb.position.x; }
             if (gameplay && b > batchMaxGameplay) batchMaxGameplay = b;
@@ -156,12 +212,14 @@ namespace Ojas.Dev
                 "Draw calls avg {10:F0}, max {11}; batches avg {12:F0}, max {13}; SetPass max {14}\n" +
                 "Particles avg {15:F0}, max {16} (at x {17:F0}); systems in scene {18}\n" +
                 "Level complete at {19:F1} s\n" +
-                "Gameplay only (before the Great Diya): worst frame {20:F1} ms (at x {21:F0}); draw calls max {22} (at x {23:F0}); batches max {24}; particles max {25} (at x {26:F0})",
+                "Gameplay only (before the Great Diya): worst frame {20:F1} ms (at x {21:F0}); draw calls max {22} (at x {23:F0}); batches max {24}; particles max {25} (at x {26:F0})\n" +
+                "Worst frame while the screen is visible (not under the black fade): {27:F1} ms (at x {28:F0}); frames over 100 draw calls: {29}\n" +
+                "Chase: fingertips {30:F1} to {31:F1} units behind Ojas; off screen in {32} of {33} physics steps",
                 sumDt, frames, warmup, frames / sumDt, worstDt * 1000f, worstAt,
                 gcFrames, gcBytesTotal, gcWorst, gcWorstAt,
                 frames > 0 ? (double)drawSum / frames : 0, drawMax, frames > 0 ? (double)batchSum / frames : 0, batchMax, setPassMax,
                 particleSamples > 0 ? (double)particlesSum / particleSamples : 0, particlesMax, particlesMaxAt, systems.Length,
-                completeAt, worstGameplayDt * 1000f, worstGameplayAt, drawMaxGameplay, drawMaxAt, batchMaxGameplay, particlesMaxGameplay, particlesMaxGameplayAt);
+                completeAt, worstGameplayDt * 1000f, worstGameplayAt, drawMaxGameplay, drawMaxAt, batchMaxGameplay, particlesMaxGameplay, particlesMaxGameplayAt, worstVisibleDt * 1000f, worstVisibleAt, over100, gapMin, gapMax, offScreenSteps, chaseSteps);
             Debug.Log("[ProfileFlythrough]\n" + Report);
         }
     }

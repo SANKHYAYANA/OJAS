@@ -32,6 +32,16 @@ namespace Ojas.World
         [Tooltip("Fade back in at the Diya, in seconds.")]
         [Min(0.01f)] public float respawnFadeInTime = 0.25f;
 
+        [Header("Level start")]
+        [Tooltip("The screen starts black and fades in once the first frames have run, so a loading hitch is never seen as a frozen frame.")]
+        [Min(0.05f)] public float levelStartFadeInTime = 0.6f;
+        [Tooltip("Smooth frames in a row (see Smooth Frame Time) before the fade-in starts; capped by Max Hold.")]
+        [Min(1)] public int levelStartHoldFrames = 6;
+        [Tooltip("A frame shorter than this (seconds) counts as smooth.")]
+        [Min(0.005f)] public float levelStartSmoothFrameTime = 0.05f;
+        [Tooltip("Never hold black longer than this (seconds, unscaled).")]
+        [Min(0.1f)] public float levelStartMaxHold = 1.5f;
+
         [Header("Collectibles (GDD 5.11)")]
         [Tooltip("Energy a light orb refills.")]
         [Min(0f)] public float orbEnergyRefill = 15f;

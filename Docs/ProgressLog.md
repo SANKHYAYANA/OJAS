@@ -2,7 +2,57 @@
 
 Newest first. One entry per work session: what changed, what to test by hand, open questions.
 
-## 2026-12-04 — Part 1 of 3: levels without sections; Level 1 "First Light" (INTERRUPTED, work in progress)
+## 2026-12-04 — Part 1 of 3 finished: performance fixes, chase tuning, chase music, start fade, 10-level plan
+
+Part 1 is complete: Level 1, the Results screen, the quality rules, the 10-level plan (approved) and profiling.
+
+**Fixes:**
+- **GC: pooled objects.** `QualityScaledParticles`, `EnemyBase` and `SpitOrb` now subscribe to their events once (Awake) and unsubscribe in OnDestroy. Their handlers ignore the event while the object is disabled. Every `+=` or `-=` on a C# event allocates, so subscribing in OnEnable/OnDisable allocated each time a pooled object switched on or off (9.2 KB per run). `ShadowSpitter`'s OnDestroy now calls the base one.
+- **GC: orb pickup.** Traced with temporary profiler markers. It was not per pickup: `SoundLibrary` built its sound lookup on the first sound played (about 4 KB once, boxing the enum values). In the fly-through, the first sound is the first orb, so it averaged out to "470 B per orb". The lookup is now built in `AudioManager.Awake` (`SoundLibrary.Prepare`). The orb-sparkle pool prewarm went from 3 to 5.
+- The "Level complete" log is now editor and development builds only.
+- **Draw calls.** The Frame Debugger showed the peak was Bloom, not sprites: 6 blur iterations at half resolution cost about 94 draw calls and 63 SetPass calls. A frame at Diya 1 had 163 draw calls with Bloom and 69 without. Bloom now uses 4 iterations at quarter resolution on Medium, and 5 at half resolution on High, set by `QualityManager` from new `VfxConfig` fields. The same frame is now 58. No Sprite Atlas was needed for this; sprites were not the problem.
+- **Chase (Level 1).** It has its own `ChaseConfig_Level01`, written by the builder: the hand starts 5 behind, chases at 5.7 units/s, and catches up at 7.8 units/s when more than 6.5 units behind. The camera keeps more room behind (screen X -0.1). The hand now moves forward while it rises, so it surfaces close behind Ojas. The old `speedScale` field is removed.
+- **Chase music.** `AudioManager` listens to `ChaseChanged` and crossfades between the level layers and the boss track over 0.5 s (equal power), then back when the chase ends. A third music source was added, and SFX voices dropped from 13 to 12, so the total stays at 16.
+- **Start fade-in.** The screen starts black. `RespawnController` holds it until 6 smooth frames (under 50 ms) in a row, or at most 1.5 s, then eases it in over 0.6 s. Input waits for the fade. Values are in `WorldConfig` (Level start).
+- **10-level plan.** Paths of Glow (Light Platforms) is Level 3. The old Sections 3, 4 and 5 become Levels 4, 5 and 6, and the Guardian moves to Level 7. Layout files were renamed (Level04_BrokenBridge, Level05_TempleGate, Level06_Escape) with their headers. GDD updated: 7.2, 7.3, first-level columns (3, 6.1, 6.2), story beat, 6.3, music table and 5.14. From Level 3 on, every level reuses Light Platforms at least once.
+- **Shards.** Level 1 has none; the spirit rating (part 2) takes their place.
+
+**Profiling (Editor, Medium, fly-through at top speed, no tool calls during the run; 44.3 s, 2,635 frames):**
+
+| | Before | Now |
+| --- | --- | --- |
+| FPS average | 58.0 | **59.5** |
+| Worst frame the player can see | 1,437 ms (frozen start) | **27 ms** (the start hitch, 327 ms, is fully under the black fade) |
+| Draw calls, gameplay max | 176 | **91** (x 110, Diya 1); overall max 96; 0 frames over 100 |
+| Batches / SetPass max | 168 / 98 | 94 / 70 |
+| Particles, gameplay max | 279 | 276 (x 230); overall max 353 (Great Diya) |
+| Chase: hand fingertips behind Ojas | about 12, off screen | **6.6 to 6.8**, on screen in every step |
+
+GC in PlayerLoop during gameplay: no game script allocates per frame. What is left:
+- CinemachineBrain's `OnGUI`, which is editor-only (about 92% of the total).
+- The test harness.
+- One-offs from URP's Light2D when a Diya light switches on.
+- The Results screen build after the level ends.
+- The "Level complete" log, which the editor still runs.
+
+`QualityScaledParticles` and `LightOrb` no longer appear.
+
+**Profiling tools:**
+- `ProfileFlythrough.ArmForNextPlay()` and `PlayerLoopGcProbe.ArmForNextPlay()` start a run by themselves on the next Play, so no tool call stalls the run.
+- The report adds the worst frame visible to the player (not under the fade), frames over 100 draw calls, and the chase gap.
+
+**To test by hand:**
+1. Start Level 1: the screen fades in from black (about 0.6 s) with no frozen frame, and Ojas can't move until the fade starts.
+2. Pass Diya 2: the hand rises close behind Ojas and stays on screen. The music crossfades to the boss track, then back when the Great Diya burns the hand away. Die during the chase once: the music returns to the level layers.
+3. Bloom on Medium: check the Diya glow still looks rich (4 iterations, quarter resolution). If it's too tight, raise `mediumBloomIterations` in VfxConfig (each step costs about 15 draw calls).
+4. Pooled enemies and effects still reset on respawn (enemies back at their spawn, spit orbs cleared).
+
+**Open:**
+- Shards in Levels 2 to 10: the GDD still lists 3 per level (and World 2 unlock by shards). Confirm whether "no Surya Shards" means the whole game.
+- `Assets/Scenes/SampleScene.unity` is still first in Build Settings.
+- Device check of the level start and frame rate on a 4 GB phone.
+
+## 2026-12-04 — Part 1 of 3: levels without sections; Level 1 "First Light" (first session, interrupted; finished in the entry above)
 
 Stopped on request before the profiling pass and the final checks were finished. Committed as "WIP: Level 1 part 1 (interrupted)".
 
@@ -18,7 +68,18 @@ Stopped on request before the profiling pass and the final checks were finished.
 4. Chase music: nothing listens to `ChaseChanged` yet (GDD 5.14 boss-track crossfade).
 5. Your hand test (list below) and the 10-level plan approval.
 
-**Profiling so far (Editor, Medium, scripted fly-through at top speed, about 50 s; numbers polluted, see notes):**
+**Resumed (same day):** the scripts compile (the 3 GC fixes and the fly-through changes are loaded) and the console is clean. The quality choice is reset to auto.
+
+**Clean profiling run (Editor, Medium, fly-through at top speed, no tool calls during the run, 45.7 s, 2,651 frames):**
+- FPS average **58.0**. The worst frame was 1,437 ms at x 2: one hitch at the very start, with 5 MB allocated in the same frame (pool prewarm, first-call JIT and the Profiler starting up). It's not in gameplay, but it was measured in the Editor; check the level start on a device.
+- GC in PlayerLoop (the game only): it allocates every frame, but about 91% is CinemachineBrain's editor-only `OnGUI` and about 5% is the test harness. Game code still allocating:
+  - `LightOrb.OnTriggerEnter2D` is about 470 B per pickup (5.2 KB over 11 orbs). Not traced yet. Likely suspects: the OrbSparkle pool growing past its prewarm of 3 when orbs are picked up quickly in a row, or first-call JIT.
+  - `QualityScaledParticles.OnDisable` is still 9.2 KB, even with the cached delegate. Removing a handler from a C# event rebuilds the subscriber list, which allocates on every unsubscribe. In this run it happens under activation (pool prewarm at load); not confirmed for gameplay toggles. Proper fix: subscribe once in Awake, unsubscribe in OnDestroy, and apply the quality in OnEnable. The same applies to EnemyBase and SpitOrb.
+  - One-off: the Results screen canvas build (25 KB, after the level ends), URP's Light2D, and the "Level complete" log.
+- Draw calls average **61**, max **176** (gameplay, at x 113 = Diya 1 lighting: colour wave, ring, flame light). Batches max 168, SetPass max 98. The peak is real, so it's not a double render. Over budget (100) at peak moments only; the fix is Sprite Atlases plus cheaper Diya-lighting effects.
+- Particles average 195, gameplay max **279** (x 230, Diya 2), overall max **356** when the Great Diya lights.
+
+**Earlier profiling (polluted by my tool calls, kept for reference):**
 - FPS average 46.5 to 51 in the Editor; the Game view was unfocused and my tool calls stalled frames. Worst frames (1.6 s and 3.0 s) were caused by my own script saves and polls, not the game.
 - GC inside PlayerLoop: about 98% is CinemachineBrain's `OnGUI`, which is editor-only (`#if UNITY_EDITOR` in the package), and about 34 B/frame is the test harness. Real game finding: pooled objects that subscribe in OnEnable with a method group allocate a delegate each time. Fixed in QualityScaledParticles, EnemyBase and SpitOrb (not yet compile-checked). Other allocations are one-off: Mono JIT on first calls (not on IL2CPP), the Results canvas build-up, and the URP Light2D OnEnable when a Diya lights.
 - Draw calls: average 61, gameplay max 186 (at x 38, see Left to do 2).

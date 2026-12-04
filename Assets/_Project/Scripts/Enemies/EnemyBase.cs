@@ -84,7 +84,8 @@ namespace Ojas.Enemies
         protected virtual void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
-            onPlayerRespawned = OnPlayerRespawned; // cached: subscribing with a method group allocates each time
+            // Subscribed once for the object's life (every += or -= on an event allocates); ignored while disabled.
+            GameEvents.PlayerRespawned += OnPlayerRespawned;
             valid = true;
             if (BaseConfig == null) { Debug.LogError($"[{GetType().Name}] '{name}': Config is not assigned. Disabling.", this); valid = false; }
             if (hurtbox == null) { Debug.LogError($"[{GetType().Name}] '{name}': Hurtbox is not assigned. Disabling.", this); valid = false; }
@@ -122,13 +123,11 @@ namespace Ojas.Enemies
         {
             if (!valid) return;
             DamageableRegistry.Register(hurtbox, this);
-            GameEvents.PlayerRespawned += onPlayerRespawned;
         }
 
         protected virtual void OnDisable()
         {
             if (hurtbox != null) DamageableRegistry.Unregister(hurtbox);
-            GameEvents.PlayerRespawned -= onPlayerRespawned;
         }
 
         private void FixedUpdate()
@@ -316,10 +315,11 @@ namespace Ojas.Enemies
 
         // ---------- Reset on respawn ----------
 
-        private System.Action<Vector2> onPlayerRespawned;
+        protected virtual void OnDestroy() => GameEvents.PlayerRespawned -= OnPlayerRespawned;
 
         private void OnPlayerRespawned(Vector2 position)
         {
+            if (!valid || !isActiveAndEnabled) return; // disabled (pooled or switched off): nothing to reset
             if (State == EnemyState.Dead) return; // defeated enemies stay defeated
             rb.position = spawnPosition;
             transform.position = spawnPosition;

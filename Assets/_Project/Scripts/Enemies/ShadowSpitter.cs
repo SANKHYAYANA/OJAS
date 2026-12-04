@@ -118,6 +118,10 @@ namespace Ojas.Enemies
             idleTimer = 0f;
         }
 
-        private void OnDestroy() => pool?.Clear();
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            pool?.Clear();
+        }
     }
 }

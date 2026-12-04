@@ -112,6 +112,12 @@ namespace Ojas.Systems
             return index >= 0 && index < byId.Length ? byId[index] : null;
         }
 
+        /// <summary>Builds the id lookup now (at load), so the first sound played in gameplay allocates nothing.</summary>
+        public void Prepare()
+        {
+            if (byId == null) BuildLookup();
+        }
+
         private void OnEnable() => byId = null;
 
         private void OnValidate() => byId = null;

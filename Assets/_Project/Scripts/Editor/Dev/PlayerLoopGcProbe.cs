@@ -12,8 +12,24 @@ namespace Ojas.EditorTools.Dev
     /// own loop, by reading the Profiler's recorded frames as they arrive. Start() turns the Profiler on;
     /// Stop() returns a report with the worst frames and the markers that allocated in them.
     /// </summary>
+    [InitializeOnLoad]
     public static class PlayerLoopGcProbe
     {
+        const string AutoKey = "Ojas.PlayerLoopGcProbe.Auto";
+
+        static PlayerLoopGcProbe()
+        {
+            EditorApplication.playModeStateChanged += s =>
+            {
+                if (s != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(AutoKey, false)) return;
+                SessionState.SetBool(AutoKey, false);
+                Start();
+            };
+        }
+
+        /// <summary>Starts the probe by itself when Play mode is next entered (no tool call during the run).</summary>
+        public static void ArmForNextPlay() => SessionState.SetBool(AutoKey, true);
+
         static bool running;
         static int nextFrame;
         static int frames, framesWithGc;

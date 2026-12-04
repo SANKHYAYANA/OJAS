@@ -34,7 +34,8 @@ namespace Ojas.Enemies
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
-            onPlayerRespawned = OnPlayerRespawned; // cached: subscribing with a method group allocates each time
+            // Subscribed once for the object's life (every += or -= on an event allocates); ignored while disabled.
+            GameEvents.PlayerRespawned += OnPlayerRespawned;
             hitbox = GetComponent<Collider2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             hitbox.isTrigger = true;
@@ -48,13 +49,11 @@ namespace Ojas.Enemies
         private void OnEnable()
         {
             DamageableRegistry.Register(hitbox, this);
-            GameEvents.PlayerRespawned += onPlayerRespawned;
         }
 
         private void OnDisable()
         {
             DamageableRegistry.Unregister(hitbox);
-            GameEvents.PlayerRespawned -= onPlayerRespawned;
         }
 
         internal void Bind(IObjectPool<SpitOrb> owner) => pool = owner;
@@ -100,10 +99,11 @@ namespace Ojas.Enemies
             return true;
         }
 
-        private System.Action<Vector2> onPlayerRespawned;
+        private void OnDestroy() => GameEvents.PlayerRespawned -= OnPlayerRespawned;
 
         private void OnPlayerRespawned(Vector2 position)
         {
+            if (!isActiveAndEnabled) return; // disabled (pooled or switched off): nothing to reset
             if (flying) Release();
         }
 

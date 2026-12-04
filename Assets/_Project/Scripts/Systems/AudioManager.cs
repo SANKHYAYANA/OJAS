@@ -6,9 +6,10 @@ using UnityEngine.Audio;
 namespace Ojas.Systems
 {
     /// <summary>
-    /// Persistent audio (GDD 11): pooled SFX voices, a slide loop, and two synced music layers (dark + light),
-    /// all routed through the OJAS mixer. Listens to GameEvents, so gameplay objects never hold clips.
-    /// Total voices = SFX voices + slide + 2 music = at most 16 (GDD 11.3).
+    /// Persistent audio (GDD 11): pooled SFX voices, a slide loop, two synced music layers (dark + light) and a
+    /// boss track that crossfades in during Rahu's Shadow Chase (GDD 5.14), all routed through the OJAS mixer.
+    /// Listens to GameEvents, so gameplay objects never hold clips.
+    /// Total voices = SFX voices + slide + 3 music = at most 16 (GDD 11.3).
     /// Volumes are saved in PlayerPrefs until the SaveSystem exists.
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,14 +26,21 @@ namespace Ojas.Systems
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioMixerGroup musicGroup;
         [SerializeField] private AudioMixerGroup sfxGroup;
-        [Tooltip("One-shot voices. Plus the slide loop and 2 music layers, the total stays at 16 or fewer.")]
-        [SerializeField, Range(1, 13)] private int sfxVoices = 13;
+        [Tooltip("One-shot voices. Plus the slide loop and 3 music sources, the total stays at 16 or fewer.")]
+        [SerializeField, Range(1, MaxSfxVoices)] private int sfxVoices = MaxSfxVoices;
+        [Tooltip("Crossfade time between the level music and the boss track when a chase starts or ends (GDD 5.14: 0.5 s).")]
+        [SerializeField, Min(0.05f)] private float chaseCrossfadeTime = 0.5f;
+
+        private const int MaxSfxVoices = 12;
 
         private AudioSource[] voices;
         private int nextVoice;
         private AudioSource slideSource;
         private AudioSource darkSource;
         private AudioSource lightSource;
+        private AudioSource bossSource;
+        private float bossLevel;       // 0 = level music, 1 = boss track
+        private float bossTarget;
 
         private float slideTargetVolume;
         private float slideTargetPitch = 1f;
@@ -76,13 +84,16 @@ namespace Ojas.Systems
             else Debug.LogError($"[AudioManager] '{name}' must be a root object to persist between scenes.", this);
 
             if (library == null) Debug.LogError($"[AudioManager] '{name}': SoundLibrary is not assigned; the game will be silent.", this);
+            else library.Prepare(); // build the sound lookup at load, not on the first sound in gameplay
             if (mixer == null || musicGroup == null || sfxGroup == null) Debug.LogError($"[AudioManager] '{name}': Mixer or mixer groups are not assigned; volume settings won't work.", this);
 
+            sfxVoices = Mathf.Clamp(sfxVoices, 1, MaxSfxVoices);
             voices = new AudioSource[sfxVoices];
             for (int i = 0; i < sfxVoices; i++) voices[i] = CreateSource("SFX Voice", sfxGroup, false);
             slideSource = CreateSource("Slide Loop", sfxGroup, true);
             darkSource = CreateSource("Music Dark Layer", musicGroup, true);
             lightSource = CreateSource("Music Light Layer", musicGroup, true);
+            bossSource = CreateSource("Music Boss", musicGroup, true);
 
             musicVolume = PlayerPrefs.GetFloat(MusicPrefKey, 1f);
             sfxVolume = PlayerPrefs.GetFloat(SfxPrefKey, 1f);
@@ -111,6 +122,7 @@ namespace Ojas.Systems
             GameEvents.PlayerDied += OnPlayerDied;
             GameEvents.PlayerRespawned += OnPlayerRespawned;
             GameEvents.LevelCompleted += OnLevelCompleted;
+            GameEvents.ChaseChanged += OnChaseChanged;
         }
 
         private void OnDisable()
@@ -121,6 +133,7 @@ namespace Ojas.Systems
             GameEvents.PlayerDied -= OnPlayerDied;
             GameEvents.PlayerRespawned -= OnPlayerRespawned;
             GameEvents.LevelCompleted -= OnLevelCompleted;
+            GameEvents.ChaseChanged -= OnChaseChanged;
         }
 
         private void OnDestroy()
@@ -239,6 +252,8 @@ namespace Ojas.Systems
             lightLayerLevel = 0f;
             lightLayerTarget = 0f;
             duckLevel = duckTarget = 1f;
+            bossSource.Stop();
+            bossLevel = bossTarget = 0f;
             UpdateMusicVolumes();
 
             double start = AudioSettings.dspTime + 0.1; // same start time keeps the layers in sync
@@ -251,14 +266,19 @@ namespace Ojas.Systems
         {
             darkSource.Stop();
             lightSource.Stop();
+            bossSource.Stop();
+            bossLevel = bossTarget = 0f;
             musicPlaying = false;
         }
 
         private void UpdateMusicVolumes()
         {
             float baseVolume = library != null ? library.musicVolume : 1f;
-            darkSource.volume = baseVolume * duckLevel;
-            lightSource.volume = baseVolume * duckLevel * lightLayerLevel;
+            // Equal-power crossfade between the level layers and the boss track.
+            float level = Mathf.Cos(bossLevel * Mathf.PI * 0.5f), boss = Mathf.Sin(bossLevel * Mathf.PI * 0.5f);
+            darkSource.volume = baseVolume * duckLevel * level;
+            lightSource.volume = baseVolume * duckLevel * lightLayerLevel * level;
+            bossSource.volume = baseVolume * duckLevel * boss;
         }
 
         private void Update()
@@ -288,6 +308,8 @@ namespace Ojas.Systems
             {
                 lightLayerLevel = Mathf.MoveTowards(lightLayerLevel, lightLayerTarget, dt / library.lightLayerFadeTime);
                 duckLevel = Mathf.MoveTowards(duckLevel, duckTarget, dt / library.musicDuckTime);
+                bossLevel = Mathf.MoveTowards(bossLevel, bossTarget, dt / chaseCrossfadeTime);
+                if (bossLevel <= 0f && bossTarget <= 0f && bossSource.isPlaying) bossSource.Stop();
                 UpdateMusicVolumes();
             }
         }
@@ -306,6 +328,19 @@ namespace Ojas.Systems
             orbChainStep = now - lastOrbTime <= library.orbChainWindow ? Mathf.Min(orbChainStep + 1, library.orbChainMaxSteps) : 0;
             lastOrbTime = now;
             PlayInternal(GameSound.OrbCollect, 1f, 1f + orbChainStep * library.orbChainPitchStep);
+        }
+
+        // GDD 5.14: the boss track crossfades in while the hand chases Ojas, and out when the chase ends.
+        private void OnChaseChanged(bool active)
+        {
+            if (library == null || library.bossMusic == null || !musicPlaying) return;
+            bossTarget = active ? 1f : 0f;
+            if (active && !bossSource.isPlaying)
+            {
+                bossSource.clip = library.bossMusic;
+                bossSource.time = 0f;
+                bossSource.Play();
+            }
         }
 
         private void OnShardCollected(int index) => PlayInternal(GameSound.ShardCollect, 1f, 1f);

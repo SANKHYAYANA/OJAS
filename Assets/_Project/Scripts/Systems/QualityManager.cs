@@ -118,6 +118,15 @@ namespace Ojas.Systems
             bool post = level != QualityLevel.Low;
             if (cameraData != null) cameraData.renderPostProcessing = post;
             if (bloom != null) bloom.active = post;
+            if (bloom != null && post)
+            {
+                // Bloom is the most expensive part of the frame (about 90 draw calls at full settings): trim it per level.
+                bool high = level == QualityLevel.High;
+                int iterations = vfxConfig != null ? (high ? vfxConfig.highBloomIterations : vfxConfig.mediumBloomIterations) : (high ? 5 : 4);
+                bool quarter = vfxConfig != null ? (high ? vfxConfig.highBloomQuarterRes : vfxConfig.mediumBloomQuarterRes) : !high;
+                bloom.maxIterations.Override(iterations);
+                bloom.downscale.Override(quarter ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half);
+            }
             if (vignette != null) vignette.active = level == QualityLevel.High;
 
             try { Changed?.Invoke(level); }

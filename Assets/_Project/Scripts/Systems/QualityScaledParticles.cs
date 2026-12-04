@@ -17,25 +17,22 @@ namespace Ojas.Systems
         private float baseRate;
         private float baseRatePerUnit;
         private int baseMax;
-        private System.Action<QualityLevel> onQualityChanged; // cached: += and -= with a method group allocate a new delegate each time
 
         private void Awake()
         {
             particles = GetComponent<ParticleSystem>();
-            onQualityChanged = OnQualityChanged;
+            // Subscribed once for the object's life: pooled effects switch on and off during play, and every
+            // += or -= on an event allocates (a new delegate and a new invocation list).
+            QualityManager.Changed += OnQualityChanged;
             ParticleSystem.EmissionModule em = particles.emission;
             baseRate = em.rateOverTimeMultiplier;
             baseRatePerUnit = em.rateOverDistanceMultiplier;
             baseMax = particles.main.maxParticles;
         }
 
-        private void OnEnable()
-        {
-            QualityManager.Changed += onQualityChanged;
-            Apply(QualityManager.Current);
-        }
+        private void OnEnable() => Apply(QualityManager.Current);
 
-        private void OnDisable() => QualityManager.Changed -= onQualityChanged;
+        private void OnDestroy() => QualityManager.Changed -= OnQualityChanged;
 
         private void OnQualityChanged(QualityLevel level) => Apply(level);
 

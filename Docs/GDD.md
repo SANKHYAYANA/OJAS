@@ -60,7 +60,7 @@ God sends Ojas, a small orb of divine energy, down to earth. Ojas must:
 | Intro panel 2 | Rahu's giant shadow swallowing the Sun; everything turns gray | "Then Rahu swallowed the Sun." |
 | Intro panel 3 | A small golden orb falling from the sky | "But one light remained: Ojas." |
 | Level 1 end | The first Diya lights; color returns to the screen | None |
-| Before Level 6 | The Dark Guardian rises from the ground | "The Guardian of Rahu blocks the way." |
+| Before Level 7 | The Dark Guardian rises from the ground | "The Guardian of Rahu blocks the way." |
 | Before Level 10 | Rahu's shadow form towers over the village temple | "You cannot defeat the night, little light." |
 | World 1 end | The village turns fully golden; a sliver of the Sun appears in the sky | "The village is free. The Sun waits." |
 
@@ -98,10 +98,10 @@ All enemies share one visual language: black body, glowing red eyes, slight smok
 | Enemy | First level | Look | Weak point |
 | --- | --- | --- | --- |
 | Shadow Slime | 2 | Small black blob that squishes as it moves | Stomp from above, or Light Strike |
-| Shadow Bat | 3 | Flapping black shape with red eyes | Light Strike, stomp, or Light Burst |
-| Shadow Spitter | 4 | Hunched black plant-like shape rooted to a ledge | Light Strike (its spit orbs can be struck too) |
-| Shadow Brute | 5 | Big hulking walker with heavy shoulders | From behind, or while stunned after it crashes into a wall |
-| Dark Guardian (mini-boss) | 6 | Large stone golem made of shadow | Head, when stunned |
+| Shadow Bat | 4 | Flapping black shape with red eyes | Light Strike, stomp, or Light Burst |
+| Shadow Spitter | 5 | Hunched black plant-like shape rooted to a ledge | Light Strike (its spit orbs can be struck too) |
+| Shadow Brute | 6 | Big hulking walker with heavy shoulders | From behind, or while stunned after it crashes into a wall |
+| Dark Guardian (mini-boss) | 7 | Large stone golem made of shadow | Head, when stunned |
 | Rahu's Shadow (boss) | 10 | Giant smoky upper body with arms | Glowing cracks, when exposed |
 
 Full behaviour values are in section 6.
@@ -287,10 +287,10 @@ Rahu has locked small spirits of light in dark cages. Freeing them is optional a
 
 ### 5.14 Rahu's Shadow Chase (level finale event)
 
-A chase that turns the end of a level into an escape. First used, gently, at the end of Level 1 (about 7 s, no hazards on the route, the hand at 90% speed via its per-level speed scale); used in full at the end of Level 5.
+A chase that turns the end of a level into an escape. First used, gently, at the end of Level 1 (about 8 s, no hazards on the route; Level 1 has its own chase settings, `ChaseConfig_Level01`: the hand rises 5 units behind Ojas, chases at 5.7 units/s and catches up at 7.8 units/s beyond 6.5 units, so it stays 6 to 7 units behind and always on screen); used in full at the end of Level 6.
 
 - **Start:** after the last checkpoint Diya, when Ojas crosses a trigger point, a giant dark hand of Rahu rises from the void behind him. It takes 1.2 s to rise (the warning), with a deep roar and a short screen shake.
-- **Chase:** the hand sweeps after Ojas at 6.3 units/s (90% of Ojas's top speed, 7). If it falls more than 12 units behind, it speeds up to 7.5 units/s, so it always stays on screen just behind Ojas. Touching it is instant death.
+- **Chase:** the hand sweeps after Ojas at 6.3 units/s (90% of Ojas's top speed, 7). If it falls more than 12 units behind, it speeds up to 7.5 units/s, so it always stays on screen just behind Ojas. While rising it already moves forward at its chase speed, so it surfaces close behind him. Touching it is instant death. (Full-chase values; Level 1 uses gentler ones, see above.)
 - **Pressure, not unfairness:** the chase route has no timed traps that force the player to stop and wait (no crushers, no rail saws). It uses only jump-timing hazards: falling platforms, spike pits, darts that can be jumped over. At top speed Ojas pulls slowly ahead; small mistakes cost distance, not life.
 - **Presentation:** faster music (the boss track crossfades in over 0.5 s), the camera leads further ahead so more of the route is visible, and the screen darkens behind the hand with smoke trailing from its fingers.
 - **Death during the chase:** Ojas respawns at the last Diya, the hand sinks back into the void, and the chase restarts when Ojas crosses the trigger again.
@@ -307,20 +307,20 @@ Each obstacle and enemy is one prefab with one script and its own config values.
 | --- | --- | --- | --- | --- |
 | Spikes | 1 | Static, red-tipped | Instant death | Sizes: 1, 2, 3 units wide |
 | Pushable stone box | Cut from World 1 (2026-12-04) | Physics box Ojas can push | Platform to climb | Mass 2, friction 0.6 |
-| Moving platform | 3 | Moves between two points (or up and down) with eased stops | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
+| Moving platform | 4 | Moves between two points (or up and down) with eased stops | Carries Ojas | Speed 2 units/s, 0.5 s pause at ends |
 | Falling platform | 1 | Shakes, then falls | Fall risk | Shakes 0.6 s after touch (1.2 s "slow" version in Level 1), respawns after 3 s (at once if Ojas respawns) |
-| Collapsing bridge | 3 | Row of tiles; each tile Ojas steps on shakes, then drops (the next tile follows 0.15 s later) | Fall risk: keep moving | Shake 0.35 s per tile, tiles return after 4 s or when Ojas respawns |
+| Collapsing bridge | 4 | Row of tiles; each tile Ojas steps on shakes, then drops (the next tile follows 0.15 s later) | Fall risk: keep moving | Shake 0.35 s per tile, tiles return after 4 s or when Ojas respawns |
 | Swinging log | 1 | Heavy log bound with 2 iron bands, hung level on two heavy iron chains from a fixed beam and swinging slowly like a pendulum. Sharp iron spikes with red-glowing tips (#E5332A) stick out of the top and both ends, and underneath too except on the "safe" log of a first meeting (Ojas can slide under that one). At each end of the swing: dust, a creak with a chain rattle, and a short metallic glint on the outer spike tips | Instant death on touching the log or any spike, with wood chips where it hits. The hitbox is the log plus every spike exactly as drawn (no invisible danger, no safe-looking spikes) | Period 3.6 s, swing 50 degrees each side, chain 4 units, eased at the ends. Spikes 0.44 long. A safe log hangs so its lowest point clears Ojas by at least 0.5 units. A dark shadow on the ground shows where it will pass |
-| Crusher | 4 | Heavy stone block that slams down on a fixed timer | Instant death if under it during the slam | Every 2.2 s; 0.7 s warning (shake, falling dust, red underside glows); slam 22 units/s; stays down 0.6 s; rises 2.5 units/s |
-| Dart shooter | 4 | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
+| Crusher | 5 | Heavy stone block that slams down on a fixed timer | Instant death if under it during the slam | Every 2.2 s; 0.7 s warning (shake, falling dust, red underside glows); slam 22 units/s; stays down 0.6 s; rises 2.5 units/s |
+| Dart shooter | 5 | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
 | Cracked wall | 2 | Stone wall with glowing cracks | Blocks the way until broken | Breaks with one Light Strike; usually hides a secret |
 | Spirit cage | 1 | Small black cage with red-glowing bars and a gold spirit inside | Harmless | Breaks with one Light Strike; frees a Light Spirit (5.13) |
-| Rahu's hand (chase) | 1 | Giant shadow hand that rises from the void and chases Ojas (5.14) | Instant death on touch | Rise 1.2 s; 6.3 units/s, 7.5 units/s when more than 12 units behind |
+| Rahu's hand (chase) | 1 | Giant shadow hand that rises from the void and chases Ojas (5.14) | Instant death on touch | Rise 1.2 s; 6.3 units/s, 7.5 units/s when more than 12 units behind (Level 1: 5.7 and 7.8 beyond 6.5 units) |
 | Shadow wall | 8 | Thin wall of smoke | Blocks path; Dash passes through | Thickness 0.5 units |
 | Darkness pool | 9 | Swirling black liquid | Drains 25 energy/s | Any width; no instant death |
-| Spinning saw | 5 | Rotates on a fixed point or on a visible rail | Instant death | Spin 360 deg/s, rail speed 2.5 units/s, 0.3 s pause at rail ends |
+| Spinning saw | 6 | Rotates on a fixed point or on a visible rail | Instant death | Spin 360 deg/s, rail speed 2.5 units/s, 0.3 s pause at rail ends |
 | Saw switch | Cut from World 1 (2026-12-04) | Button on the floor | Stops linked saws | Saws stop for 4 s, with a visible countdown ring |
-| Light Platform | 7 | Solid only inside glow | See 5.3 | Fade in 0.15 s, grace 0.4 s |
+| Light Platform | 3 | Solid only inside glow | See 5.3 | Fade in 0.15 s, grace 0.4 s |
 | Eclipse shelter | 9 | Stone arch with a lotus mark | Safe zone from the eclipse | Width 2 units |
 
 Trap rules:
@@ -338,7 +338,7 @@ Trap rules:
 | Shadow Bat | Flies a sine-wave patrol. When Ojas is within 5 units it hovers, flashes its eyes 0.5 s, dives at where Ojas was, then flies back up | Contact: -34 energy | Light Strike, stomp, Dash, or Light Burst | Health 1; speed 2.5 units/s; dive 7 units/s; 1.5 s between dives |
 | Shadow Spitter | Rooted on a ledge; turns to face Ojas within 8 units. Glows red and flashes its eyes 0.6 s, then spits a slow dark orb that arcs toward Ojas | Contact or spit orb: -34 energy | Light Strike or stomp. Spit orbs can be destroyed with Light Strike | Health 3; one spit every 2.5 s; orb flight 1.3 s, low gravity |
 | Shadow Brute | A big walker that patrols edge to edge. When Ojas is in front of it within 7 units and at a similar height, it roars for 1 s (wind-up, eyes flash, body shakes), then charges | Contact or charge: -34 energy | Only from behind, or while stunned. Charging into a wall stuns it for 1.5 s | Health 4; patrol 1.2 units/s; charge 7 units/s up to 10 units; stops at ledges; frontal hits clang off |
-| Dark Guardian (Level 6 mini-boss) | See 6.3 | Slam shockwave, rolling boulders | 3 head stomps while stunned | Health 3 |
+| Dark Guardian (Level 7 mini-boss) | See 6.3 | Slam shockwave, rolling boulders | 3 head stomps while stunned | Health 3 |
 | Rahu's Shadow (Level 10 boss) | See 6.4 | Falling darkness, sweeping hands, eclipse | Hit glowing cracks; light 3 arena Diyas | Health 3 phases |
 
 Enemy fairness rules:
@@ -350,7 +350,7 @@ Enemy fairness rules:
 - Every enemy has a black body, glowing red eyes and a little smoke at its edges, flashes white when hit, and is knocked back.
 - When Ojas respawns, living enemies return to where they started; defeated enemies stay defeated.
 
-### 6.3 Dark Guardian (Level 6)
+### 6.3 Dark Guardian (Level 7)
 
 A single-room fight that tests jumping and timing.
 
@@ -395,28 +395,30 @@ World 1, "The Fallen Village", has 10 short levels. Each one teaches one new ide
 | 3 | 3 | 1 to 2 |
 | 4 | 4 | 1 to 3 |
 | 5 | 5 | 2 to 3 |
-| 6 (mini-boss) | 5 | 1 to 3 |
-| 7 | 5 | 2 to 3 |
+| 6 | 6 | 2 to 4 |
+| 7 (mini-boss) | 5 | 1 to 3 |
 | 8 | 6 | 2 to 4 |
 | 9 | 7 | 3 to 5 |
 | 10 (boss) | 8 | 4 to 8 |
 
 ### 7.3 Level-by-level design
 
-The layout of each level lives in `Docs/Levels/LevelNN_Name_Layout.txt` (render one with `Tools/render_level_map.ps1 -DataFile <file>`). Levels 2 to 5 are the old Level 1 sections 2 to 5, moved into their own files and rebased to start at x 0; each is extended to 1.5 to 2.5 minutes before it is built. **Levels 6 to 10 are a proposal, pending approval (2026-12-04).**
+The layout of each level lives in `Docs/Levels/LevelNN_Name_Layout.txt` (render one with `Tools/render_level_map.ps1 -DataFile <file>`). Levels 2, 4, 5 and 6 are the old Level 1 sections 2 to 5, moved into their own files and rebased to start at x 0; each is extended to 1.5 to 2.5 minutes before it is built. The 10-level plan was approved on 2026-12-04, with Light Platforms ("Paths of Glow", the signature mechanic) moved to Level 3.
 
 | # | Level | New idea | Ends with | Status |
 | --- | --- | --- | --- | --- |
 | 1 | First Light | Movement, jumps, gentle traps, Light Strike on spirit cages, Rahu's eyes | Gentle chase, Great Diya | Built |
 | 2 | First Shadows | Shadow Slimes, stomp and strike, spike pits, the tower climb | Great Diya | Layout draft (old Section 2) |
-| 3 | The Broken Bridge | Falling platforms, collapsing bridge, moving platforms, first Shadow Bat | Great Diya | Layout draft (old Section 3) |
-| 4 | Temple Gate | Crushers, dart shooter, Shadow Spitter, cracked-wall secret | Great Diya | Layout draft (old Section 4) |
-| 5 | Escape to the Great Diya | Shadow Brute, spinning saws, combined traps | Full chase, Great Diya | Layout draft (old Section 5) |
-| 6 | The Dark Guardian | Mini-boss (6.3) | Arena Diya, Great Diya | Proposed |
-| 7 | Paths of Glow | Light Platforms (5.3) | Great Diya | Proposed |
-| 8 | Divine Dash | Dash (5.5), shadow walls | Great Diya | Proposed |
-| 9 | Pools of Night | Light Burst (5.6), darkness pools, Rahu's Eclipse (5.9) | Eclipse run, Great Diya | Proposed |
-| 10 | Rahu's Shadow | Boss (6.4) | Sun sliver, World 1 end | Proposed |
+| 3 | Paths of Glow | Light Platforms (5.3), the signature mechanic | Great Diya | Planned |
+| 4 | The Broken Bridge | Falling platforms, collapsing bridge, moving platforms, first Shadow Bat | Great Diya | Layout draft (old Section 3) |
+| 5 | Temple Gate | Crushers, dart shooter, Shadow Spitter, cracked-wall secret | Great Diya | Layout draft (old Section 4) |
+| 6 | Escape to the Great Diya | Shadow Brute, spinning saws, combined traps | Full chase, Great Diya | Layout draft (old Section 5) |
+| 7 | The Dark Guardian | Mini-boss (6.3) | Arena Diya, Great Diya | Planned |
+| 8 | Divine Dash | Dash (5.5), shadow walls | Great Diya | Planned |
+| 9 | Pools of Night | Light Burst (5.6), darkness pools, Rahu's Eclipse (5.9) | Eclipse run, Great Diya | Planned |
+| 10 | Rahu's Shadow | Boss (6.4) | Sun sliver, World 1 end | Planned |
+
+From Level 3 on, Light Platforms are part of the toolkit: every later level uses them at least once, so the signature mechanic keeps coming back in new combinations.
 
 **Level 1: First Light** (built 2026-12-04)
 
@@ -424,9 +426,9 @@ A short first level (296 units, about 1.5 to 2 minutes for a first-time player) 
 
 1. **Start to Diya 1 (x 0 to 108):** movement, tap and hold jumps, light orbs, with a glowing **move/jump hint** at the start. A landing plaza with an orb line, a low wall and rubble to climb, a 4-unit gap over a shallow pit with no death, a rooftop high route with orbs above a street low route, then a sunken lane where Ojas meets **spikes** for the first time (a single tuft on a flat lane with a long run-up and an orb above showing the hop). **Spirit cage 1** is half hidden behind rubble in the sunken lane, with the **Light Strike hint** above it (it fades when the spirit is freed). **Rahu's eyes, moment 1:** above the rooftops, the eyes open in the far clouds. Temple steps lead up to **Diya 1**, the first colour wave.
 2. **Diya 1 to Diya 2 (x 108 to 232):** a safe **swinging log** (slide under it), two **slow falling platforms** over a shallow gap, a **climb** up broken scaffolding, a **long rooftop run** over three roofs with floors under every gap. **Spirit cage 3** sits on a broken balcony 3 units above the middle roof. From the last roof, a long drop into a **sunken alley** where each trap returns with a little danger (a low-swinging log, a 4-unit spike pit, a slow falling platform over spikes). An **optional high route** of ledges above the alley skips it for orbs and ends at **spirit cage 2**. **Rahu's eyes, moment 2** open over the alley exit as a warning. Steps lead out to **Diya 2**.
-3. **The chase (x 232 to 296, about 7 seconds):** just past Diya 2, **Rahu's hand** rises from the void behind Ojas and follows him along an easy run: flat ground, one-unit steps and one 3-unit hop with a floor 1 unit below. There are no hazards on the route, and the hand moves at 90% of its normal chase speed in Level 1, so only stopping gets Ojas caught. Lighting the **Great Diya** burns the hand away and colours the whole level; then the Results screen.
+3. **The chase (x 232 to 296, about 8 seconds):** just past Diya 2, **Rahu's hand** rises from the void close behind Ojas and follows him along an easy run: flat ground, one-unit steps and one 3-unit hop with a floor 1 unit below. There are no hazards on the route. In Level 1 the hand is slower than Ojas but holds about 6 to 7 units behind him, so it is always on screen and only stopping gets Ojas caught (Level 1 has its own chase settings, `ChaseConfig_Level01`). The music crossfades to the boss track for the chase. Lighting the **Great Diya** burns the hand away and colours the whole level; then the Results screen.
 
-- **Diyas:** 2 + Great Diya. **Light orbs:** 33. **Light Spirits:** 3 cages. **Rahu's eyes:** 2 moments, plus the chase. **Shards:** none yet (open question for part 2: add 3, or let the spirit rating replace shards in Level 1).
+- **Diyas:** 2 + Great Diya. **Light orbs:** 33. **Light Spirits:** 3 cages. **Rahu's eyes:** 2 moments, plus the chase. **Shards:** none. The spirit rating (part 2) takes their place in Level 1.
 - **Goal for the player:** "I can move, I know Rahu is watching, and I want to see what's next."
 
 **Level 2: First Shadows** (core: old Section 2)
@@ -436,59 +438,60 @@ A short first level (296 units, about 1.5 to 2 minutes for a first-time player) 
 - **To extend:** an opening run where a slime patrols a low road under a rooftop route (choose to fight or avoid); a stomp-bounce used as a tool to reach a high ledge (taught safely, then over spikes); a first cracked wall hiding the hidden shard.
 - **Diyas:** 2 + Great Diya.
 
-**Level 3: The Broken Bridge** (core: old Section 3)
+**Level 3: Paths of Glow** (planned)
+
+- **Teaches:** Light Platforms (5.3), the signature mechanic: platforms that exist only inside Ojas's glow. Uses only what Levels 1 and 2 taught around them (falling platforms, spikes, slimes); moving platforms and bats wait for Level 4.
+- **Layout:** (a) a gap over a shallow floor with a faint outline; as Ojas comes near, the platform appears (hint: "Your light reveals the way"). (b) A row of Light Platforms over a shallow floor, then over spikes: keep moving. (c) Diya 1: Light Platforms near a lit Diya stay solid forever, used to open a shortcut back. (d) Light Platforms mixed with slow falling platforms, with a slime patrolling the solid ground between them. (e) Diya 2. (f) A climb up a shaft of Light Platforms (a spirit cage on a side ledge only the glow reveals) to the Great Diya.
+- **Spirits:** 3 cages, one of them on a hidden Light Platform route.
+- **Diyas:** 2 + Great Diya.
+
+**Level 4: The Broken Bridge** (core: old Section 3)
 
 - **Teaches:** falling platforms with danger, collapsing bridges, moving platforms (horizontal and vertical), the first Shadow Bat.
 - **Core layout (done):** falling platforms over a ravine with a safe stone ledge to stop on, a 24-unit collapsing bridge, a horizontal mover under a Shadow Bat, a vertical mover up to a high ledge (spirit cage at its back), stairs down. A risky route of falling platforms above the bridge holds a shard. **Rahu's eyes** watch the bridge crossing.
-- **To extend:** a calm opening teaching a single moving platform, and a final combined run (a collapsing bridge that feeds onto a moving platform, with a bat diving at the join).
+- **To extend:** a calm opening teaching a single moving platform; a broken span of the bridge crossed on Light Platforms; and a final combined run (a collapsing bridge that feeds onto a moving platform, with a bat diving at the join).
 - **Diyas:** 2 + Great Diya.
 
-**Level 4: Temple Gate** (core: old Section 4)
+**Level 5: Temple Gate** (core: old Section 4)
 
 - **Teaches:** crushers, dart shooters, the Shadow Spitter, cracked walls hiding secrets.
 - **Core layout (done):** a covered hall with 3 crushers out of step and safe spots between them, a vertical climb past a dart shooter, a rooftop with spikes and a Spitter on a raised ledge (cage behind it). The hidden shard is in a room on the hall roof behind a cracked wall.
-- **To extend:** a first single crusher with a long safe run-up, and a closing corridor that combines darts with crushers.
+- **To extend:** a first single crusher with a long safe run-up; a Light Platform route over the hall roof; and a closing corridor that combines darts with crushers.
 - **Diyas:** 2 + Great Diya.
 
-**Level 5: Escape to the Great Diya** (core: old Section 5)
+**Level 6: Escape to the Great Diya** (core: old Section 5)
 
 - **Teaches:** the Shadow Brute (dodge the charge, strike it while it is stunned) and spinning saws (static and on a rail); then combines World 1 so far.
 - **Core layout (done):** a lantern-lit courtyard with a Brute, a rail saw and a half-buried saw with an optional high route over them (spirit cage), a crusher before the last Diya, then **Rahu's Shadow Chase** at full speed (about 12 to 15 s) over a collapsing bridge, falling platforms, a spike pit and a dart shooter to the Great Diya. No timed waits on the chase route.
-- **To extend:** an opening that teaches a single static saw safely, and a second Brute that must be turned into a wall to open a path.
+- **To extend:** an opening that teaches a single static saw safely, a second Brute that must be turned into a wall to open a path, and a stretch of Light Platforms in the chase (they appear as Ojas runs onto them).
 - **Diyas:** 2 + Great Diya.
 
-**Level 6: The Dark Guardian (mini-boss)** (proposed)
+**Level 7: The Dark Guardian (mini-boss)** (planned)
 
 - **Tests:** jumping, timing, stomping. Story line before the level: "The Guardian of Rahu blocks the way."
-- **Layout:** a short run-in (about 30 s) with one Diya, a shard on an optional ledge, then a closed arena with flat ground and two small side ledges for escaping shockwaves. Fight as described in 6.3 (about 1 to 1.5 minutes). After the third hit the arena Diya lights itself, the arena gate opens, and a short walk leads to the Great Diya.
+- **Layout:** a short run-in (about 30 s) with one Diya, a shard on an optional ledge, then a closed arena with flat ground and two small side ledges for escaping shockwaves (Light Platforms that appear when Ojas is close). Fight as described in 6.3 (about 1 to 1.5 minutes). After the third hit the arena Diya lights itself, the arena gate opens, and a short walk leads to the Great Diya.
 - **Shards:** run-in ledge, arena side ledge, awarded for winning. **Spirits:** 3 cages (run-in, arena ledge, after the gate).
 
-**Level 7: Paths of Glow** (proposed)
-
-- **Teaches:** Light Platforms (5.3), the signature mechanic: platforms that exist only inside Ojas's glow.
-- **Layout:** (a) a gap over a shallow floor with a faint outline; as Ojas comes near, the platform appears (hint: "Your light reveals the way"). (b) A row of Light Platforms over spikes: keep moving. (c) Diya 1: Light Platforms near a lit Diya stay solid forever, used to open a shortcut. (d) Light Platforms combined with a moving platform and a Shadow Bat. (e) Diya 2. (f) A climb up a shaft of alternating moving and Light Platforms to the Great Diya.
-- **Shards:** path; end of a falling-platform chain; hidden above the shaft on a Light Platform route.
-
-**Level 8: Divine Dash** (proposed)
+**Level 8: Divine Dash** (planned)
 
 - **Teaches:** the Dash (5.5), unlocked at the start with a short glow animation and a hint; shadow walls.
 - **Layout:** (a) a shadow wall blocking the path: dash through. (b) A gap too wide to jump: jump plus dash. (c) Diya 1. (d) Bats in the way: dash through them. (e) Dash between two Light Platforms before they fade. (f) Diya 2. (g) A combined run of walls, gaps and bats to the Great Diya.
 - **Shards:** path; behind a hidden shadow wall; at the end of a long dash-jump chain.
 
-**Level 9: Pools of Night** (proposed)
+**Level 9: Pools of Night** (planned)
 
 - **Teaches:** darkness pools, Light Burst (5.6) and Rahu's Eclipse (5.9).
-- **Layout:** (a) a short darkness pool: Ojas dims, showing the energy rule; orbs after it teach refilling. (b) Diya 1; Light Burst unlocks with a hint. (c) A group of slimes beside a pool: burst them; an unlit Diya lit by a Burst opens a hidden room. (d) Diya 2. (e) The first eclipse: one slow wave with a long 5-second warning and a shelter right next to the player, then a second wave with the shelter further away. (f) An eclipse run to the Great Diya.
+- **Layout:** (a) a short darkness pool: Ojas dims, showing the energy rule; orbs after it teach refilling. (b) Diya 1; Light Burst unlocks with a hint. (c) A group of slimes beside a pool: burst them; an unlit Diya lit by a Burst opens a hidden room. (d) Diya 2. (e) The first eclipse: one slow wave with a long 5-second warning and a shelter right next to the player, then a second wave with the shelter further away. (f) An eclipse run to the Great Diya, partly over Light Platforms that dim during the eclipse.
 - **Shards:** path; across a long pool, needing smart refills; hidden behind a Burst-lit Diya.
 
-**Level 10: Rahu's Shadow (boss)** (proposed)
+**Level 10: Rahu's Shadow (boss)** (planned)
 
 - **Tests:** everything from World 1. Story line before the fight: "You cannot defeat the night, little light."
 - **Layout:** a short run-in with one Diya, then the arena fight described in 6.4 (about 1.5 to 2 minutes).
 - **Shards:** one in the run-in, one appears during phase 2, one awarded for winning.
 - **After winning:** World 1 end story panel, then the World 2 teaser (locked).
 
-**Changed from the old 10-level plan:** the old Levels 2 to 4 (Shadow Crawlers, Spikes and First Glow, Heavy Stones) are replaced by the old Level 1 sections. Pushable stone boxes and saw switches are cut from World 1 (they can return in World 2). Light Platforms move from Level 3 (intro) and Level 6 to Level 7, the Dash from Level 7 to 8, Light Burst and the eclipse from Level 8 to 9, and the Dark Guardian from Level 5 to 6.
+**Changed from the old 10-level plan:** the old Levels 2 to 4 (Shadow Crawlers, Spikes and First Glow, Heavy Stones) are replaced by the old Level 1 sections. Pushable stone boxes and saw switches are cut from World 1 (they can return in World 2). Light Platforms are introduced in Level 3 (the signature mechanic, approved 2026-12-04) and reused in every later level; the old sections 3 to 5 become Levels 4 to 6; the Dark Guardian moves from Level 5 to 7, the Dash from Level 7 to 8, and Light Burst and the eclipse from Level 8 to 9.
 
 ## 8. Progression, economy and monetization
 
@@ -658,9 +661,9 @@ Music is calm and mythic in the dark, and swells into warmth when light returns.
 | Track | Used in | Mood and instruments | Length |
 | --- | --- | --- | --- |
 | Main theme | Main Menu, World Map | Hopeful: bansuri flute, soft tanpura drone, light strings | 1:30 loop |
-| Dark village | Levels 1 to 4, 6 to 9 | Quiet and mysterious: low drone, sparse flute, soft bells | 2:00 loop |
+| Dark village | Levels 1 to 6, 8 and 9 | Quiet and mysterious: low drone, sparse flute, soft bells | 2:00 loop |
 | Light layer | Added on top when a Diya is lit | Warm strings and santoor; fades in over 2 s | Same loop length as Dark village |
-| Guardian | Level 6 | Heavy: tabla, low drums | 1:30 loop |
+| Guardian | Level 7 | Heavy: tabla, low drums | 1:30 loop |
 | Rahu | Level 10 | Epic: dhol, choir "aah", deep brass | 2:30 loop with phase changes |
 | Victory sting | Results screen | Short rising flute and bells | 4 s |
 

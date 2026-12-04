@@ -1,7 +1,7 @@
-// Level 5 "Escape to the Great Diya" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 5 on 2026-12-04 (levels no longer have sections).
+// Level 6 "Escape to the Great Diya" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 5 on 2026-12-04 (levels no longer have sections).
 // DRAFT, not built yet. Rebased to start at x 0 by the OFFSET below. This is the core of the level; it is extended to
 // 1.5-2.5 minutes for a first-time player (GDD 7.3) before it is built.
-// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level05_Escape_Layout.txt
+// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level06_Escape_Layout.txt
 // Elements (x in units, y = top surface row):
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
 //   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
@@ -17,7 +17,7 @@
 // OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
 
 OFFSET -442
-SECTION | 442 592 -4 16 | LEVEL 5 - ESCAPE TO THE GREAT DIYA: brute, saws, combined traps, Diya, Rahu chase finale
+SECTION | 442 592 -4 16 | LEVEL 6 - ESCAPE TO THE GREAT DIYA: brute, saws, combined traps, Diya, Rahu chase finale
 O 444 8
 E 442 476 7
 L 470 474 10

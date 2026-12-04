@@ -32,8 +32,6 @@ namespace Ojas.EditorTools.Build
         const string ShapePath = "Assets/_Project/Art/Sprites/Generated/Terrain/Terrain_Ruins.asset";
         const string NextScene = "Level_02";
         const float TerrainBottom = -16f;
-        // Level 1's chase hand moves at 90% of the normal chase speed (a gentle first chase).
-        const float Level1ChaseSpeedScale = 0.9f;
 
         struct Element { public string code; public float[] a; public int section; public string key; }
 
@@ -487,6 +485,28 @@ namespace Ojas.EditorTools.Build
         static readonly List<Element> pendingHands = new List<Element>();
 
         /// <summary>
+        /// Level 1's own chase values (a gentle first chase): the hand is slower than Ojas (5.7 vs 7) but holds about
+        /// 6.5 units behind him, and the camera keeps more room behind, so the hand is always on screen.
+        /// Rewritten on every build; tune here.
+        /// </summary>
+        static Ojas.World.Chase.ChaseConfig Level1ChaseConfig()
+        {
+            var c = OjasPrefabFactory.Config<Ojas.World.Chase.ChaseConfig>("ChaseConfig_Level01");
+            c.riseTime = 1.2f;
+            c.riseDepth = 12f;
+            c.startDistanceBehind = 5f;
+            c.speed = 5.7f;
+            c.catchUpSpeed = 7.8f;
+            c.catchUpDistance = 6.5f;
+            c.cameraScreenX = -0.1f;
+            c.cameraEaseTime = 0.6f;
+            c.burnTime = 1.4f;
+            EditorUtility.SetDirty(c);
+            AssetDatabase.SaveAssets();
+            return c;
+        }
+
+        /// <summary>
         /// Rahu's Shadow Chase (GDD 5.14): the hand rises when Ojas passes triggerX and its front stops at endX
         /// (just before the Great Diya). palmY is the hand's height while chasing.
         /// </summary>
@@ -498,7 +518,7 @@ namespace Ojas.EditorTools.Build
             OjasPrefabFactory.SetF(hand, "triggerX", triggerX);
             OjasPrefabFactory.SetF(hand, "endX", endX);
             OjasPrefabFactory.SetF(hand, "chaseY", palmY);
-            OjasPrefabFactory.SetF(hand, "speedScale", Level1ChaseSpeedScale);
+            OjasPrefabFactory.Set(hand, "config", Level1ChaseConfig());
             var cm = Object.FindFirstObjectByType<CinemachineCamera>();
             OjasPrefabFactory.Set(hand, "composer", cm != null ? cm.GetComponent<CinemachinePositionComposer>() : null);
             PrefabUtility.RecordPrefabInstancePropertyModifications(hand);

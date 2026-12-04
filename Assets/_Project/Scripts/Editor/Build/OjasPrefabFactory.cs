@@ -38,7 +38,7 @@ namespace Ojas.EditorTools.Build
             ("VFX_WallBreak", 1, 2), ("VFX_CageBreak", 1, 2), ("VFX_RahuBurn", 1, 1),
             ("VFX_JumpPuff", 2, 4), ("VFX_LandDust", 2, 4), ("VFX_SlideSparks", 1, 3), ("VFX_LogDust", 2, 4), ("VFX_SpikeGlint", 4, 10), ("VFX_WoodChips", 1, 2),
             ("VFX_PlatformCrumble", 2, 4), ("VFX_PlatformBreak", 2, 4), ("VFX_DiyaRing", 1, 2),
-            ("VFX_OrbSparkle", 3, 6), ("VFX_ShardBurst", 1, 2),
+            ("VFX_OrbSparkle", 5, 6), ("VFX_ShardBurst", 1, 2),
         };
 
         [MenuItem("OJAS/Build/Prefabs")]
