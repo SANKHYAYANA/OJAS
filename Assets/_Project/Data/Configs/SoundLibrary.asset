@@ -240,6 +240,9 @@ MonoBehaviour:
   slidePitchMin: 0.8
   slidePitchMax: 1.3
   slideFadeSpeed: 6
+  bladeLoop: {fileID: 8300000, guid: 613089938ceb3bf45ad485e465f383db, type: 3}
+  bladeLoopMaxVolume: 0.3
+  bladeLoopFadeSpeed: 3
   orbChainWindow: 0.6
   orbChainPitchStep: 0.06
   orbChainMaxSteps: 8

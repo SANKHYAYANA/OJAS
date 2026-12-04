@@ -121,7 +121,7 @@ The player slides Ojas through a dark level, uses light to reveal paths and beat
 ### Level loop (minutes)
 
 1. Choose a level on the World Map.
-2. Play the level (1.5 to 2.5 minutes, with 2 checkpoint Diyas).
+2. Play the level (about 2 minutes in Level 1, growing to 3 to 4 minutes, with a checkpoint Diya every 35 to 45 s).
 3. Light the Great Diya at the end: the whole level bursts into color.
 4. Results screen: time, deaths, light orbs, spirits freed (and shards, where the level has them).
 5. Next level unlocks. Return to the map or replay for missing shards.
@@ -312,7 +312,8 @@ Each obstacle and enemy is one prefab with one script and its own config values.
 | Collapsing bridge | 4 | Row of tiles; each tile Ojas steps on shakes, then drops (the next tile follows 0.15 s later) | Fall risk: keep moving | Shake 0.35 s per tile, tiles return after 4 s or when Ojas respawns |
 | Swinging log | 1 | Heavy log bound with 2 iron bands, hung level on two heavy iron chains from a fixed beam and swinging slowly like a pendulum. Sharp iron spikes with red-glowing tips (#E5332A) stick out of the top and both ends, and underneath too except on the "safe" log of a first meeting (Ojas can slide under that one). At each end of the swing: dust, a creak with a chain rattle, and a short metallic glint on the outer spike tips | Instant death on touching the log or any spike, with wood chips where it hits. The hitbox is the log plus every spike exactly as drawn (no invisible danger, no safe-looking spikes) | Period 3.6 s, swing 50 degrees each side, chain 4 units, eased at the ends. Spikes 0.44 long. A safe log hangs so its lowest point clears Ojas by at least 0.5 units. A dark shadow on the ground shows where it will pass |
 | Crusher | 5 | Heavy stone block that slams down on a fixed timer | Instant death if under it during the slam | Every 2.2 s; 0.7 s warning (shake, falling dust, red underside glows); slam 22 units/s; stays down 0.6 s; rises 2.5 units/s |
-| Dart shooter | 5 | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
+| Patrol Blade | 2 | Spinning saw blade with a dark hub and a red eye-slot that rolls along the ground between two points like a guard, turning at the ends (eased stop, short pause, a squash bounce). When Ojas is within range on the same floor, the eye-slot glows red for 0.4 s (rev and warning sound), then it speeds up toward him until he leaves its floor or it reaches its patrol limit. Ground sparks at the contact point, a whine that rises in pitch with speed, a red trail while chasing. Reusable prefab, all values in PatrolBladeConfig | Instant death. Light Strike can't destroy it: it sparks, clangs and bounces Ojas back | Patrol 2.5 units/s, chase 4.5 units/s (eased over 0.35 s), notices Ojas within 6 units on its floor (a ledge 3.2+ above is safe), 0.4 s warning, 1 s before it can notice again, 0.25 s pause at the ends. Variants: slow single blade (x0.7, first meeting), two blades out of step on one floor, a blade under a low ceiling |
+| Dart shooter | 2 (one, near the end) | Stone statue in a wall that fires a dark dart straight ahead | Enemy-style hit (-34 energy, knockback) | Every 2 s; red eye flashes 0.5 s before each shot; dart 7 units/s |
 | Cracked wall | 2 | Stone wall with glowing cracks | Blocks the way until broken | Breaks with one Light Strike; usually hides a secret |
 | Spirit cage | 1 | Small black cage with red-glowing bars and a gold spirit inside | Harmless | Breaks with one Light Strike; frees a Light Spirit (5.13) |
 | Rahu's hand (chase) | 1 | Giant shadow hand that rises from the void and chases Ojas (5.14) | Instant death on touch | Rise 1.2 s; 6.3 units/s, 7.5 units/s when more than 12 units behind (Level 1: 5.7 and 7.8 beyond 6.5 units) |
@@ -371,13 +372,13 @@ A 3-phase arena fight, about 2 to 3 minutes total. Three unlit Diyas sit around 
 
 ## 7. Level design
 
-World 1, "The Fallen Village", has 10 short levels. Each one teaches one new idea, tests it, then combines it with earlier ideas. Levels no longer have sections (changed 2026-12-04): each level is one short run of about 1.5 to 2.5 minutes that ends with a Great Diya and the Results screen.
+World 1, "The Fallen Village", has 10 levels. Each one teaches one new idea, tests it, then combines it with earlier ideas. Levels have no sections (changed 2026-12-04): each level is one run that ends with a Great Diya and the Results screen. Levels grow from about 2 minutes (Level 1) to 3-4 minutes, with a checkpoint Diya every 35-45 s.
 
 ### 7.1 Level design rules (apply to every level)
 
 1. **Teach, test, twist.** Show a new element safely first, then add danger, then combine it with something the player already knows.
-2. **Short levels.** Every level takes about 1.5 to 2.5 minutes for a first-time player (about 200 to 320 units). It introduces one main idea (or one small group of related ideas). Bosses introduce nothing new.
-3. **Checkpoints.** Two checkpoint Diyas per level (about one every 40 to 60 seconds), then the Great Diya at the end. A player should never repeat more than about 45 to 60 seconds after a death.
+2. **Level length.** Levels grow from about 2 minutes (Level 1, about 300 units) to 3-4 minutes (about 350 to 400 units from Level 2) for a first-time player. No empty land: something to do or see on every screen; the last third is the hardest. It introduces one main idea (or one small group of related ideas). Bosses introduce nothing new.
+3. **Checkpoints.** A checkpoint Diya every 35-45 s of play (2 in Level 1, 4 in Level 2), then the Great Diya at the end. A player should never repeat more than about 45 seconds after a death.
 4. **Read before risk.** Every hazard is visible on screen at least 1 second before Ojas can reach it at full speed. The camera looks ahead in the direction of travel.
 5. **Collectibles.** 3 spirit cages per level, off the main path (5.13). Shards: Shard 1 on the main path, Shard 2 behind a small detour or skill, Shard 3 hidden (Light Platform route or fake wall).
 6. **No blind jumps.** The landing spot of every required jump is visible before the jump.
@@ -408,7 +409,7 @@ The layout of each level lives in `Docs/Levels/LevelNN_Name_Layout.txt` (render 
 | # | Level | New idea | Ends with | Status |
 | --- | --- | --- | --- | --- |
 | 1 | First Light | Movement, jumps, gentle traps, Light Strike on spirit cages, Rahu's eyes | Gentle chase, Great Diya | Built |
-| 2 | First Shadows | Shadow Slimes, stomp and strike, spike pits, the tower climb | Great Diya | Layout draft (old Section 2) |
+| 2 | First Shadows | Shadow Slimes, stomp and strike, Patrol Blades, the tower climb, a foreground fade room | Gauntlet, Rahu's eyes, Great Diya | Built |
 | 3 | Paths of Glow | Light Platforms (5.3), the signature mechanic | Great Diya | Planned |
 | 4 | The Broken Bridge | Falling platforms, collapsing bridge, moving platforms, first Shadow Bat | Great Diya | Layout draft (old Section 3) |
 | 5 | Temple Gate | Crushers, dart shooter, Shadow Spitter, cracked-wall secret | Great Diya | Layout draft (old Section 4) |
@@ -431,12 +432,16 @@ A short first level (296 units, about 1.5 to 2 minutes for a first-time player) 
 - **Diyas:** 2 + Great Diya. **Light orbs:** 33. **Light Spirits:** 3 cages. **Rahu's eyes:** 2 moments, plus the chase. **Shards:** none. The spirit rating (part 2) takes their place in Level 1.
 - **Goal for the player:** "I can move, I know Rahu is watching, and I want to see what's next."
 
-**Level 2: First Shadows** (core: old Section 2)
+**Level 2: First Shadows** (built 2026-12-04; layout `Docs/Levels/Level02_FirstShadows_Layout.txt`)
 
-- **Teaches:** Shadow Slimes; stomp and Light Strike against enemies; spike pits and ledge-edge spikes.
-- **Core layout (done):** the first slime has a ledge above it, so the natural move is to drop onto it. A spike pit, two slimes at different heights (Light Strike hint), a ledge edge with spikes. **Temple tower:** a 22-unit zig-zag climb with an orb on every ledge and a shard on top, then a leap into a long drop past a trail of orbs. Spike pits with a slime between them, and an optional slime-bounce ledge with a spirit cage.
-- **To extend:** an opening run where a slime patrols a low road under a rooftop route (choose to fight or avoid); a stomp-bounce used as a tool to reach a high ledge (taught safely, then over spikes); a first cracked wall hiding the hidden shard.
-- **Diyas:** 2 + Great Diya.
+- **Teaches:** Shadow Slimes (stomp them, or Light Strike), and the new **Patrol Blade** (6.1), which can't be broken: watch it, then jump over it. About 392 units, 3 to 4 minutes for a first-time player.
+- **Part A (x 0 to 92), slimes:** the first slime walks under a ledge, so the natural move is to drop onto it (stomp hint). A spike pit, a slime on a ledge and one on the floor, ledge-edge spikes and a hopping slime. Cage 1 (easy) sits above the slime lane. Rahu's eyes glance over the rooftops. **Diya 1** at x 86.
+- **Part B (x 92 to 192), blades and the tower:** the first Patrol Blade is the slow variant on a wide floor with a safe ledge above it (blade hint). Then the **temple tower**: a zig-zag climb of ledges with spikes, a slow falling platform and a slime, to a top floor at height 28. An optional path leads off screen to the left to **cage 2 (well hidden)**; the clue is a short orb trail up from the top ledges and a faint gold flicker seen from below. A long drop past orbs lands at **Diya 2** (x 157). Then two blades out of step on one floor under a safe ledge.
+- **Part C (x 196 to 296), two route choices:** a pit, a slime, a blade yard. **Choice 1:** a high route of falling platforms to **cage 3 (risky)**, or the low street with spikes and a slime, where a ruined house front is a **foreground fade room** (7.4) hiding 3 orbs. **Diya 3** at x 250 under Rahu's eyes. **Choice 2:** a corridor with a blade under a low ceiling, or the roof above it past a spiked swinging log. Then the one **dart shooter**, set in a pillar and firing left down the approach.
+- **Part D (x 296 to 392), the hardest third:** the **gauntlet**: a blade, then a spike pit crossed on a rest pillar, falling platforms and a spiked swinging log. **Diya 4** at x 330. Rahu's eyes open wide over the last run: a spike pit, then two blades out of step on the final floor. The **Great Diya** at x 382 in front of the temple.
+- **Orbs:** 61. **Spirits:** 3 cages (easy, risky, well hidden). **Diyas:** 4 + Great Diya.
+- **Effects (richer than Level 1, same budgets):** blade ground sparks, dust and red chase trails, strike sparks (pooled), more ambient embers and drifting dust motes, gold clue flickers, light shafts.
+
 
 **Level 3: Paths of Glow** (planned)
 
@@ -492,6 +497,12 @@ A short first level (296 units, about 1.5 to 2 minutes for a first-time player) 
 - **After winning:** World 1 end story panel, then the World 2 teaser (locked).
 
 **Changed from the old 10-level plan:** the old Levels 2 to 4 (Shadow Crawlers, Spikes and First Glow, Heavy Stones) are replaced by the old Level 1 sections. Pushable stone boxes and saw switches are cut from World 1 (they can return in World 2). Light Platforms are introduced in Level 3 (the signature mechanic, approved 2026-12-04) and reused in every later level; the old sections 3 to 5 become Levels 4 to 6; the Dark Guardian moves from Level 5 to 7, the Dash from Level 7 to 8, and Light Burst and the eclipse from Level 8 to 9.
+
+### 7.4 Secret types (reusable)
+
+- **Off-screen nook:** a path leads off the visible screen to a hidden ledge (Level 2: cage 2 above the tower). There is always a clue: a short trail of orbs leading toward it and a faint gold flicker (`GLINT` in the layout) visible from the normal route.
+- **Foreground fade room:** a dark wall (a ruined house front) is drawn in front of the gameplay plane and hides a small room. It has no collider. When Ojas walks into it, the wall fades (eased, 0.35 s) to see-through with a faint outline left, revealing what is inside, and a soft chime plays the first time. It fades back when he leaves. Script `ForegroundFadeRoom`, layout code `FADE x1 x2 y1 y2`. Rule: never hide a hazard behind one (7.1 rule 4). Its Update runs only while fading.
+- **Cracked wall:** see 6.1 (from Level 5).
 
 ## 8. Progression, economy and monetization
 

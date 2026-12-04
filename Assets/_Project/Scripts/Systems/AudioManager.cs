@@ -9,7 +9,7 @@ namespace Ojas.Systems
     /// Persistent audio (GDD 11): pooled SFX voices, a slide loop, two synced music layers (dark + light) and a
     /// boss track that crossfades in during Rahu's Shadow Chase (GDD 5.14), all routed through the OJAS mixer.
     /// Listens to GameEvents, so gameplay objects never hold clips.
-    /// Total voices = SFX voices + slide + 3 music = at most 16 (GDD 11.3).
+    /// Total voices = SFX voices + slide + blade whine + 3 music = at most 16 (GDD 11.3).
     /// Volumes are saved in PlayerPrefs until the SaveSystem exists.
     /// </summary>
     [DisallowMultipleComponent]
@@ -26,16 +26,18 @@ namespace Ojas.Systems
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioMixerGroup musicGroup;
         [SerializeField] private AudioMixerGroup sfxGroup;
-        [Tooltip("One-shot voices. Plus the slide loop and 3 music sources, the total stays at 16 or fewer.")]
+        [Tooltip("One-shot voices. Plus the slide loop, the blade whine and 3 music sources, the total stays at 16 or fewer.")]
         [SerializeField, Range(1, MaxSfxVoices)] private int sfxVoices = MaxSfxVoices;
         [Tooltip("Crossfade time between the level music and the boss track when a chase starts or ends (GDD 5.14: 0.5 s).")]
         [SerializeField, Min(0.05f)] private float chaseCrossfadeTime = 0.5f;
 
-        private const int MaxSfxVoices = 12;
+        private const int MaxSfxVoices = 11;
 
         private AudioSource[] voices;
         private int nextVoice;
         private AudioSource slideSource;
+        private AudioSource bladeSource;   // one shared whine for the loudest Patrol Blade near the camera
+        private float bladeOfferVolume, bladeOfferPitch = 1f;
         private AudioSource darkSource;
         private AudioSource lightSource;
         private AudioSource bossSource;
@@ -91,6 +93,7 @@ namespace Ojas.Systems
             voices = new AudioSource[sfxVoices];
             for (int i = 0; i < sfxVoices; i++) voices[i] = CreateSource("SFX Voice", sfxGroup, false);
             slideSource = CreateSource("Slide Loop", sfxGroup, true);
+            bladeSource = CreateSource("Blade Whine Loop", sfxGroup, true);
             darkSource = CreateSource("Music Dark Layer", musicGroup, true);
             lightSource = CreateSource("Music Light Layer", musicGroup, true);
             bossSource = CreateSource("Music Boss", musicGroup, true);
@@ -239,6 +242,18 @@ namespace Ojas.Systems
             slideTargetPitch = Mathf.Lerp(library.slidePitchMin, library.slidePitchMax, speed01);
         }
 
+        /// <summary>
+        /// Patrol Blades offer their whine every frame (loudness 0..1 by distance and speed, and a pitch); the loudest
+        /// offer of the frame drives one shared looping voice, so any number of blades costs one voice.
+        /// </summary>
+        public static void OfferBladeLoop(float loudness01, float pitch)
+        {
+            AudioManager m = Instance;
+            if (m == null || loudness01 <= m.bladeOfferVolume) return;
+            m.bladeOfferVolume = Mathf.Min(loudness01, 1f);
+            m.bladeOfferPitch = pitch;
+        }
+
         // ---------- Music ----------
 
         /// <summary>Starts the level music: dark layer audible, light layer silent and in sync.</summary>
@@ -302,6 +317,22 @@ namespace Ojas.Systems
             {
                 slideSource.Stop();
             }
+
+            // Blade whine: follows this frame's loudest offer smoothly, then the offer resets for the next frame.
+            float bladeTarget = bladeOfferVolume * library.bladeLoopMaxVolume;
+            float bladeStep = library.bladeLoopFadeSpeed * dt;
+            bladeSource.volume = Mathf.MoveTowards(bladeSource.volume, bladeTarget, bladeStep);
+            bladeSource.pitch = Mathf.MoveTowards(bladeSource.pitch, bladeOfferPitch, bladeStep * 2f);
+            bladeOfferVolume = 0f;
+            if (bladeSource.volume > 0.001f)
+            {
+                if (!bladeSource.isPlaying && library.bladeLoop != null)
+                {
+                    bladeSource.clip = library.bladeLoop;
+                    bladeSource.Play();
+                }
+            }
+            else if (bladeSource.isPlaying) bladeSource.Stop();
 
             // Music layer fades.
             if (musicPlaying)

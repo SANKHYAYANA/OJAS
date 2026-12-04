@@ -20,6 +20,10 @@ MonoBehaviour:
   landDustIntensity: {x: 0.35, y: 2}
   slideSparkMinSpeed: 4
   slideSparkCooldown: 0.25
+  mediumBloomIterations: 4
+  mediumBloomQuarterRes: 1
+  highBloomIterations: 5
+  highBloomQuarterRes: 0
   flashColor: {r: 1, g: 0.85, b: 0.5, a: 1}
   flashAlpha: 0.45
   flashTime: 0.3
@@ -1237,3 +1241,201 @@ MonoBehaviour:
     noise: 0
     maxParticles: 0
     sortingOrder: 0
+  - name: VFX_BladeStrikeSparks
+    material: VFX_Spark
+    count: 16
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.35}
+    speed: {x: 4, y: 8}
+    size: {x: 0.1, y: 0.2}
+    colorA: {r: 1, g: 0.85, b: 0.55, a: 1}
+    colorB: {r: 1, g: 0.5, b: 0.2, a: 1}
+    radius: 0.05
+    edgeOnly: 0
+    gravity: 1.2
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 20
+    sortingOrder: 0
+  - name: VFX_BladeStrikeSparks/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.14}
+    speed: {x: 0, y: 0}
+    size: {x: 1.2, y: 1.5}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 0.9}
+    colorB: {r: 1, g: 0.85, b: 0.6, a: 0.8}
+    radius: 0.01
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 1
+    sortingOrder: 0
+  - name: Blade_GroundSparks
+    material: VFX_Spark
+    count: 0
+    rate: 18
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.24}
+    speed: {x: 2.5, y: 5}
+    size: {x: 0.08, y: 0.16}
+    colorA: {r: 1, g: 0.78, b: 0.45, a: 1}
+    colorB: {r: 1, g: 0.45, b: 0.2, a: 1}
+    radius: 0.05
+    edgeOnly: 0
+    gravity: 1.4
+    coneAngle: 30
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 10
+    sortingOrder: 9
+  - name: Blade_Dust
+    material: VFX_Smoke
+    count: 0
+    rate: 3
+    ratePerUnit: 0
+    lifetime: {x: 0.5, y: 0.9}
+    speed: {x: 0.2, y: 0.5}
+    size: {x: 0.3, y: 0.55}
+    colorA: {r: 0.5, g: 0.48, b: 0.45, a: 0.35}
+    colorB: {r: 0.3, g: 0.29, b: 0.28, a: 0.3}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: -0.05
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 6
+    sortingOrder: 4
+  - name: Blade_ChaseTrail
+    material: VFX_GlowDot
+    count: 0
+    rate: 0
+    ratePerUnit: 6
+    lifetime: {x: 0.3, y: 0.5}
+    speed: {x: 0, y: 0.2}
+    size: {x: 0.25, y: 0.45}
+    colorA: {r: 0.95, g: 0.18, b: 0.12, a: 0.75}
+    colorB: {r: 1, g: 0.35, b: 0.15, a: 0.6}
+    radius: 0.4
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 24
+    sortingOrder: 5
+  - name: Secret_Glint
+    material: VFX_GlowAdd
+    count: 0
+    rate: 1.6
+    ratePerUnit: 0
+    lifetime: {x: 0.6, y: 1.1}
+    speed: {x: 0, y: 0.05}
+    size: {x: 0.9, y: 1.4}
+    colorA: {r: 1, g: 0.72, b: 0.3, a: 0.35}
+    colorB: {r: 1, g: 0.82, b: 0.45, a: 0.25}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 3
+    sortingOrder: 4
+  - name: Secret_Motes
+    material: VFX_GlowDot
+    count: 0
+    rate: 2
+    ratePerUnit: 0
+    lifetime: {x: 1.5, y: 2.5}
+    speed: {x: 0.05, y: 0.2}
+    size: {x: 0.05, y: 0.1}
+    colorA: {r: 1, g: 0.8, b: 0.4, a: 0.9}
+    colorB: {r: 1, g: 0.7, b: 0.3, a: 0.8}
+    radius: 0.8
+    edgeOnly: 0
+    gravity: -0.01
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.3
+    maxParticles: 6
+    sortingOrder: 4
+  - name: L2_Ambient_Embers
+    material: VFX_GlowDot
+    count: 0
+    rate: 4
+    ratePerUnit: 0
+    lifetime: {x: 4, y: 7}
+    speed: {x: 0.2, y: 0.5}
+    size: {x: 0.05, y: 0.11}
+    colorA: {r: 1, g: 0.55, b: 0.2, a: 0.85}
+    colorB: {r: 1, g: 0.75, b: 0.35, a: 0.8}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: -0.03
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.35
+    maxParticles: 24
+    sortingOrder: 29
+  - name: L2_Ambient_Dust
+    material: VFX_GlowDot
+    count: 0
+    rate: 3
+    ratePerUnit: 0
+    lifetime: {x: 5, y: 8}
+    speed: {x: 0.03, y: 0.12}
+    size: {x: 0.03, y: 0.06}
+    colorA: {r: 0.95, g: 0.9, b: 0.8, a: 0.35}
+    colorB: {r: 1, g: 0.85, b: 0.6, a: 0.3}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.2
+    maxParticles: 30
+    sortingOrder: 29

@@ -79,6 +79,12 @@ namespace Ojas.Systems
         [Tooltip("How fast the slide volume follows speed, in volume per second.")]
         [Min(0.1f)] public float slideFadeSpeed = 6f;
 
+        [Header("Patrol Blade whine (one shared loop; pitch rises as a blade speeds up)")]
+        public AudioClip bladeLoop;
+        [Range(0f, 1f)] public float bladeLoopMaxVolume = 0.3f;
+        [Tooltip("How fast the whine follows the blades, in volume per second.")]
+        [Min(0.1f)] public float bladeLoopFadeSpeed = 3f;
+
         [Header("Orb chain (pitch rises with each orb in a quick chain)")]
         [Min(0f)] public float orbChainWindow = 0.6f;
         [Min(0f)] public float orbChainPitchStep = 0.06f;

@@ -62,9 +62,29 @@ namespace Ojas.EditorTools.Build
             if (r.Ok) Debug.Log("[BuilderPreflight] " + r); else Debug.LogError("[BuilderPreflight] " + r);
         }
 
-        public static Report Check(string layoutPath, string templateScene, int expectedCages)
+        /// <summary>What a level's builder adds on top of the shared codes and assets (Level 2 and later).</summary>
+        public sealed class Rules
+        {
+            public readonly Dictionary<string, int> extraCodes = new Dictionary<string, int>();
+            public readonly HashSet<string> nowBuilt = new HashSet<string>();     // codes from NotBuilt that this builder builds
+            public readonly List<string> extraPrefabs = new List<string>();
+            public readonly List<string> extraConfigs = new List<string>();
+            public readonly HashSet<string> hintKeys = new HashSet<string> { "move", "strike" };
+        }
+
+        public static Report Check(string layoutPath, string templateScene, int expectedCages) => Check(layoutPath, templateScene, expectedCages, null);
+
+        public static Report Check(string layoutPath, string templateScene, int expectedCages, Rules rules)
         {
             var r = new Report();
+            var codes = new Dictionary<string, int>(Codes);
+            var notBuilt = new HashSet<string>(NotBuilt);
+            var hintKeys = rules != null ? rules.hintKeys : new HashSet<string> { "move", "strike" };
+            if (rules != null)
+            {
+                foreach (var kv in rules.extraCodes) codes[kv.Key] = kv.Value;
+                foreach (string c in rules.nowBuilt) notBuilt.Remove(c);
+            }
 
             // Editor state.
             if (Application.isPlaying) r.errors.Add("Play mode is running. Stop it first.");
@@ -75,13 +95,17 @@ namespace Ojas.EditorTools.Build
 
             // Assets.
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(templateScene) == null) r.errors.Add($"Template scene missing: {templateScene}");
-            foreach (string p in Prefabs)
+            var prefabs = new List<string>(Prefabs);
+            if (rules != null) prefabs.AddRange(rules.extraPrefabs);
+            foreach (string p in prefabs)
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(OjasPrefabFactory.Prefabs + p + ".prefab") == null) r.errors.Add($"Prefab missing: {p} (run OJAS/Build/Prefabs).");
             foreach (string s in Sprites)
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(OjasPrefabFactory.Art + s + ".png") == null) r.errors.Add($"Sprite missing: {s}");
             foreach (string m in new[] { "World_Unlit", "Sprite_Unlit", "VFX_GlowAdd" })
                 if (AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + m + ".mat") == null) r.errors.Add($"Material missing: {m}");
-            foreach (string c in new[] { "VfxConfig", "ChaseConfig", "WorldConfig" })
+            var configs = new List<string> { "VfxConfig", "ChaseConfig", "WorldConfig" };
+            if (rules != null) configs.AddRange(rules.extraConfigs);
+            foreach (string c in configs)
                 if (AssetDatabase.LoadAssetAtPath<ScriptableObject>(OjasPrefabFactory.Configs + c + ".asset") == null) r.errors.Add($"Config missing: {c}");
             if (AssetDatabase.LoadAssetAtPath<Object>(OjasPrefabFactory.PostProfilePath) == null) r.errors.Add("Post-processing profile missing (run OJAS/Build/Prefabs).");
 
@@ -105,8 +129,8 @@ namespace Ojas.EditorTools.Build
                     if (p.Length < 2 || !Num(p[1], out offset)) r.errors.Add($"Line {lineNo}: OFFSET needs a number.");
                     continue;
                 }
-                if (NotBuilt.Contains(p[0])) { r.warnings.Add($"Line {lineNo}: '{p[0]}' is not built by this builder yet; it will be skipped."); continue; }
-                if (!Codes.TryGetValue(p[0], out int need)) { r.errors.Add($"Line {lineNo}: unknown code '{p[0]}'."); continue; }
+                if (notBuilt.Contains(p[0])) { r.warnings.Add($"Line {lineNo}: '{p[0]}' is not built by this builder yet; it will be skipped."); continue; }
+                if (!codes.TryGetValue(p[0], out int need)) { r.errors.Add($"Line {lineNo}: unknown code '{p[0]}'."); continue; }
                 if (p.Length - 1 < need) { r.errors.Add($"Line {lineNo}: '{p[0]}' needs {need} values, has {p.Length - 1}."); continue; }
                 int numeric = p[0] == "HINT" ? 2 : p.Length - 1;
                 var a = new float[p.Length - 1];
@@ -122,7 +146,7 @@ namespace Ojas.EditorTools.Build
                     case "CAGE": cages++; break;
                     case "HAND": hands++; handTrigger = x; handEnd = a[1] + offset; break;
                     case "E": maxTerrain = Mathf.Max(maxTerrain, a[1] + offset); if (a[1] <= a[0]) r.errors.Add($"Line {lineNo}: terrain x2 must be greater than x1."); break;
-                    case "HINT": if (p[3] != "move" && p[3] != "strike") r.errors.Add($"Line {lineNo}: HINT key must be 'move' or 'strike'."); break;
+                    case "HINT": if (!hintKeys.Contains(p[3])) r.errors.Add($"Line {lineNo}: HINT key must be one of: {string.Join(", ", hintKeys)}."); break;
                 }
             }
             if (starts != 1) r.errors.Add($"Layout needs exactly one start 'O' (found {starts}).");

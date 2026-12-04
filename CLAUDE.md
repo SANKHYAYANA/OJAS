@@ -60,7 +60,8 @@ Performance (target: 60 FPS on 4 GB RAM phones, Medium quality):
 - After building, profile one run through the level in the Editor Profiler and report: average FPS, worst frame time, GC allocations per frame (must be 0 during gameplay), draw calls, and particle count at the busiest moment.
 
 ## Level structure
-- Each level is one short run (about 1.5-2.5 minutes for a first-time player): 2 checkpoint Diyas, then a Great Diya and the Results screen. No sections. 3 spirit cages per level.
+- Each level is one run that ends with a Great Diya and the Results screen. No sections. 3 spirit cages per level.
+- Levels grow from about 2 minutes (Level 1) to 3-4 minutes, with a checkpoint Diya every 35-45 s.
 - Layouts live in Docs/Levels/LevelNN_Name_Layout.txt. Run the builder preflight (OJAS/Build/Preflight Check) before rebuilding a level; the level builder also runs it and stops on errors.
 
 ## Quality settings

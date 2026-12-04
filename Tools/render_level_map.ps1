@@ -30,6 +30,8 @@ function Flush($s) {
       'LANT' { for ($x = $a[0]; $x -lt $a[1]; $x += 4) { Put $x $a[2] 'L' } }   # lantern row: x1 x2 y
       'SWING' { Put $a[0] $a[1] '+'; for ($y = $a[1]-1; $y -gt $a[1]-$a[2]; $y--) { Put $a[0] $y ':' }; Put ($a[0]-2) ($a[1]-$a[2]) 'J'; Put $a[0] ($a[1]-$a[2]) 'J'; Put ($a[0]+2) ($a[1]-$a[2]) 'J' }  # swinging log: pivot, rope, log
       'HINT' { Put $e[1] $e[2] 'H' }                                       # tutorial hint text
+      'FADE' { for ($y = $a[2]; $y -le $a[3]; $y++) { for ($x = $a[0]; $x -lt $a[1]; $x += 2) { $c = [int][math]::Floor(($x - $s.x0) / 2); $r = $s.ytop - [int]$y; if ($c -ge 0 -and $c -lt $cols -and $r -ge 0 -and $r -lt $rows -and $grid[$r][$c] -eq ' ') { $grid[$r][$c] = 'f' } } } }  # foreground fade room (drawn behind objects)
+      'GLINT' { Put $a[0] $a[1] 'g' }                                       # faint gold flicker (clue)
       'BLADE' {                                                             # patrol blade: range x1..x2 on the floor at y; start = 0..1 along the range
         for ($x = $a[0]; $x -lt $a[1]; $x += 2) { $c = [int][math]::Floor(($x - $s.x0) / 2); $r = $s.ytop - [int]$a[2]; if ($c -ge 0 -and $c -lt $cols -and $r -ge 0 -and $r -lt $rows -and $grid[$r][$c] -eq ' ') { $grid[$r][$c] = '-' } }
         $st = 0.0; if ($a.Length -gt 3) { $st = $a[3] }
@@ -59,7 +61,7 @@ function Flush($s) {
 }
 $dx = 0.0
 # Which parameters of each element are X coordinates (shifted by OFFSET).
-$xParams = @{ 'E'=@(0,1); 'T'=@(0,1); 'L'=@(0,1); 'W'=@(0,1); 'F'=@(0,1); 'K'=@(0,1); 'M'=@(0,1); 'V'=@(0); 'R'=@(0,1); 'C'=@(0,1); '%'=@(0,1); 'LANT'=@(0,1); 'HAND'=@(0,1); 'BLADE'=@(0,1) }
+$xParams = @{ 'E'=@(0,1); 'T'=@(0,1); 'L'=@(0,1); 'W'=@(0,1); 'F'=@(0,1); 'K'=@(0,1); 'M'=@(0,1); 'V'=@(0); 'R'=@(0,1); 'C'=@(0,1); '%'=@(0,1); 'LANT'=@(0,1); 'HAND'=@(0,1); 'BLADE'=@(0,1); 'FADE'=@(0,1) }
 $only = $env:MAP_SECTIONS  # e.g. "2,3,4" to render some sections
 $index = 0
 foreach ($line in $lines) {

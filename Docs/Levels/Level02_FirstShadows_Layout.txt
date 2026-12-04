@@ -1,4 +1,4 @@
-// Level 2 "First Shadows" layout. Units; 1 unit = 1 tile. Designed 2026-12-04 (PROPOSAL, waiting for approval; not built).
+// Level 2 "First Shadows" layout. Units; 1 unit = 1 tile. Designed and approved 2026-12-04; built by OJAS/Build/Level 02 - First Shadows.
 // About 392 units, 3 to 4 minutes for a first-time player. Teach, test, combine; the last third is the hardest.
 // Built from the old Section 2 ideas (slimes, spike pits, the temple tower) plus the new Patrol Blade.
 // Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level02_FirstShadows_Layout.txt
@@ -6,7 +6,9 @@
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
 //   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform ([s] = shake time, default 0.6; 1.2 = slow)
 //   K x1 x2 y            spikes                                       % x1 x2 y1 y2   cracked wall
-//   single symbols at x y: O start, o orb, D Diya, G Great Diya, S slime, A dart shooter (A x y dir, dir L or R)
+//   single symbols at x y: O start, o orb, D Diya, G Great Diya, S slime, A dart shooter (A x y dir: dir -1 fires left, 1 fires right)
+//   FADE x1 x2 y1 y2   foreground fade room: a dark wall in front of rows y1..y2 that turns see-through when Ojas walks in (shown as f)
+//   GLINT x y          faint gold flicker (a clue to a secret)
 //   BLADE x1 x2 y [start] [slow]   patrol blade rolling between x1 and x2 on the floor at y (shown as B> or <B along ----);
 //                  start = where it begins, 0 to 1 along the range (0.5 = out of step with a blade that starts at 0); slow = 1 for the intro blade
 //   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
@@ -93,13 +95,18 @@ o 134 22
 o 130 25
 o 137 28
 // Spirit cage 3 (well hidden): turn back LEFT from the top. One orb on a ledge 3 above ledge 27 hints at it; two more ledges lead
-// off screen to a nook with the cage. Nothing else up here.
+// off screen to a nook with the cage. Nothing else up here. Clue: a short orb trail leads up from ledge 27, and a faint gold
+// flicker shows above ledge 30 (seen from the ledges below) and at the nook.
 L 129 133 30
 L 121 125 32
 L 113 118 32
+o 133 29
 o 131 31
 o 123 33
 CAGE 115 33
+o 119 33
+GLINT 130 33
+GLINT 115 35
 // The leap: off the top into a long drop to the landing floor, past a trail of orbs. No hazard within 10 units of the landing.
 E 146 162 6
 o 149 25
@@ -146,6 +153,10 @@ o 229 12
 o 235 12
 o 240 12
 E 218 244 3
+// Foreground fade room on the low street: a ruined house front hides 3 orbs; it turns see-through as Ojas rolls in. No hazard behind it.
+FADE 221 226 4 7
+o 220 4
+o 224 4
 K 226 228 4
 S 236 4
 o 222 4
@@ -170,7 +181,7 @@ o 259 8
 // One dart shooter (a preview of Level 5): set in the face of a pillar, it fires left along the floor. Jump the darts, then climb the pillar.
 E 282 294 4
 E 294 298 7
-A 294 5 L
+A 294 5 -1
 o 288 6
 
 SECTION | 296 392 -4 18 | LEVEL 2 - FIRST SHADOWS, part D (x 296-392): the gauntlet set piece, Diya 4, Rahu's eyes and the final run to the Great Diya
