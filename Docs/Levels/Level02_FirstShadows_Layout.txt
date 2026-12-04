@@ -1,0 +1,78 @@
+// Level 2 "First Shadows" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 2 on 2026-12-04 (levels no longer have sections).
+// DRAFT, not built yet. Rebased to start at x 0 by the OFFSET below. This is the core of the level; it is extended to
+// 1.5-2.5 minutes for a first-time player (GDD 7.3) before it is built.
+// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level02_FirstShadows_Layout.txt
+// Elements (x in units, y = top surface row):
+//   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
+//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
+//   K x1 x2 y            spikes                                       M x1 x2 y       moving platform (horizontal, x1 -> x2)
+//   V x _ y1 y2          moving platform (vertical)                   R x1 x2 y       saw on a rail
+//   C x1 x2 y1 y2        crusher block (hanging)                      % x1 x2 y1 y2   cracked wall
+//   single symbols at x y: O start, o orb, * shard, D Diya, G Great Diya, S slime, B bat, P spitter, X brute, A dart shooter, @ saw
+//   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
+//   EYES x y       Rahu's eyes open in the far background (shown as EE)
+//   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
+//   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len
+//                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
+// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
+
+OFFSET -110
+SECTION | 110 243 -4 30 | LEVEL 2 - FIRST SHADOWS: slimes, spike pits, the temple tower climb and the big drop
+O 111 4
+E 110 112 3
+E 112 128 1
+L 118 124 4
+E 128 132 -2
+K 128 132 -1
+E 132 150 1
+L 136 142 3
+E 150 154 2
+E 154 158 4
+E 158 180 6
+K 158 162 7
+// Temple tower: zig-zag ledges 3 units apart and 3 units up, floor 6 to top 28 (22 units high)
+L 175 179 9
+L 168 172 12
+L 175 179 15
+L 168 172 18
+L 175 179 21
+L 168 172 24
+L 175 179 27
+E 180 186 28
+// Leap off the top: 6-unit void, 22-unit drop to the landing
+E 192 199 6
+E 199 203 2
+K 199 203 3
+E 203 211 6
+E 211 215 2
+K 211 215 3
+E 215 243 6
+L 217 225 9
+S 121 2
+S 139 4
+S 146 2
+S 207 7
+S 221 7
+* 183 29
+o 114 2
+o 116 2
+o 121 5
+o 130 2
+o 144 2
+o 177 10
+o 170 13
+o 177 16
+o 170 19
+o 177 22
+o 170 25
+o 189 22
+o 190 17
+o 191 12
+o 196 7
+o 219 10
+o 221 10
+o 223 10
+G 233 7
+LANT 112 128 3
+LANT 132 150 5
+CAGE 225 10

@@ -84,6 +84,7 @@ namespace Ojas.Enemies
         protected virtual void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            onPlayerRespawned = OnPlayerRespawned; // cached: subscribing with a method group allocates each time
             valid = true;
             if (BaseConfig == null) { Debug.LogError($"[{GetType().Name}] '{name}': Config is not assigned. Disabling.", this); valid = false; }
             if (hurtbox == null) { Debug.LogError($"[{GetType().Name}] '{name}': Hurtbox is not assigned. Disabling.", this); valid = false; }
@@ -121,13 +122,13 @@ namespace Ojas.Enemies
         {
             if (!valid) return;
             DamageableRegistry.Register(hurtbox, this);
-            GameEvents.PlayerRespawned += OnPlayerRespawned;
+            GameEvents.PlayerRespawned += onPlayerRespawned;
         }
 
         protected virtual void OnDisable()
         {
             if (hurtbox != null) DamageableRegistry.Unregister(hurtbox);
-            GameEvents.PlayerRespawned -= OnPlayerRespawned;
+            GameEvents.PlayerRespawned -= onPlayerRespawned;
         }
 
         private void FixedUpdate()
@@ -314,6 +315,8 @@ namespace Ojas.Enemies
         protected virtual void OnDied() { }
 
         // ---------- Reset on respawn ----------
+
+        private System.Action<Vector2> onPlayerRespawned;
 
         private void OnPlayerRespawned(Vector2 position)
         {

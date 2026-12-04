@@ -45,6 +45,24 @@
 - Shaders: keep shaders simple (Shader Graph, unlit/sprite-lit). No heavy per-pixel loops. Grayscale-to-color effect via one shader parameter, not per-object scripts.
 - Post-processing: only Bloom + Vignette on mobile; provide a "Low Quality" toggle that disables them.
 
+## Animation quality and performance rules (all new animations and UI)
+Quality:
+- Smooth, polished motion with easing curves (ease-in/out, overshoot, squash and stretch); nothing linear unless intended.
+- Secondary motion where it fits (trailing tails, swaying chains, lingering smoke).
+- Responsive timing: feedback within 1 frame of a hit (flash, hit-stop 0.04-0.06 s).
+- Match the art style: glowing gold on black silhouettes, red only for Rahu's energy.
+Performance (target: 60 FPS on 4 GB RAM phones, Medium quality):
+- Animate with code (transforms, tweens, shader parameters) or Unity Timeline; avoid the Animator on simple objects.
+- No allocations during animations or gameplay: no new, no LINQ, no string building, no per-frame GetComponent; cache and reuse.
+- All particles pooled and scaled down on Low quality.
+- Disable animation updates for off-screen objects (and switch Update off when an animation is idle).
+- Sprite atlases for all new sprites (draw calls under 100).
+- After building, profile one run through the level in the Editor Profiler and report: average FPS, worst frame time, GC allocations per frame (must be 0 during gameplay), draw calls, and particle count at the busiest moment.
+
+## Level structure
+- Each level is one short run (about 1.5-2.5 minutes for a first-time player): 2 checkpoint Diyas, then a Great Diya and the Results screen. No sections. 3 spirit cages per level.
+- Layouts live in Docs/Levels/LevelNN_Name_Layout.txt. Run the builder preflight (OJAS/Build/Preflight Check) before rebuilding a level; the level builder also runs it and stops on errors.
+
 ## Quality settings
 - Provide Low / Medium / High quality presets: auto-pick Low at 3 GB RAM or less, Medium above 3 GB, High at 6 GB+.
 - Every particle effect takes its counts from config and scales them by the quality level.

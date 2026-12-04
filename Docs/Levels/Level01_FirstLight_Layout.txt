@@ -1,6 +1,7 @@
-// Level 1 "First Light" layout (approved 2026-12-03; Section 1 doubled 2026-12-04, pending approval). Units; 1 unit = 1 tile.
+// Level 1 "First Light" layout. Units; 1 unit = 1 tile. A complete short level (about 1.5-2.5 minutes for a first-time player):
+// the old Section 1 (approved 2026-12-03, doubled 2026-12-04) plus a short Rahu chase to the Great Diya (added 2026-12-04, pending play-test).
 // Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level01_FirstLight_Layout.txt
-//   (set $env:MAP_SECTIONS = "2,3" to render only some sections)
+//   (each SECTION line is one map block; set $env:MAP_SECTIONS = "2" to render only some blocks)
 // Elements (x in units, y = top surface row):
 //   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
 //   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
@@ -10,12 +11,13 @@
 //   single symbols at x y: O start, o orb, * shard, D Diya, G Great Diya, S slime, B bat, P spitter, X brute, A dart shooter, @ saw
 //   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
 //   EYES x y       Rahu's eyes open in the far background (shown as EE)
-//   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
+//   HAND x1 x2 y   Rahu's hand rises when Ojas passes x1 and chases him; its front stops at x2; y = palm height (shown as R....)
+//   HINT x y key   tutorial hint text at (x, y): move, strike (shown as H)
 //   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len
 //                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
-// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
+// OFFSET n shifts every following x by n. Each OFFSET replaces the last one.
 
-SECTION | 0 232 -4 18 | SECTION 1 - AWAKENING (x 0-232): village outskirts, learn to move and jump, three gentle traps; Diya 1a mid-way, Diya 1b at the end
+SECTION | 0 232 -4 18 | LEVEL 1 - FIRST LIGHT, part 1 (x 0-232): village outskirts, learn to move and jump, gentle traps, 3 spirit cages; Diya 1 mid-way, Diya 2 before the chase
 // --- Part A (x 0-108): the approved start, plus the first spikes in the sunken lane ---
 E 0 16 0
 E 16 18 1
@@ -49,12 +51,16 @@ o 53 8
 o 55 8
 o 57 8
 o 65 2
+// Diya 1 (checkpoint).
 D 108 4
 LANT 36 50 2
 LANT 52 60 6
 LANT 80 92 4
 LANT 94 102 5
+// Spirit cage 1: half hidden behind rubble in the sunken lane, with the Light Strike hint above it.
 CAGE 70 -1
+HINT 70 4 strike
+HINT 6 5 move
 EYES 58 9
 // --- Part B (x 108-232) ---
 // Swinging log, safe first meeting: slow swing above the street, no spikes underneath; its lowest point clears Ojas by 0.72. Slide under it; only a jump into it hurts.
@@ -75,12 +81,17 @@ E 165 167 10
 E 167 176 13
 E 176 178 10
 E 178 188 12
+// Spirit cage 3: on a broken balcony 3 above the middle roof (optional; jump up from the roof).
+L 170 174 16
+CAGE 172 17
 // Second high route (optional, harder): jump UP from the roof edge; ledges 4 apart above the alley, then down to the street.
 // The first ledge is 1 above the roof, so sliding off the roof passes under it.
 L 191 195 13
 L 199 203 12
 L 207 211 11
 L 215 219 9
+// Spirit cage 2: at the far end of the optional high route over the alley.
+CAGE 217 10
 // Longer drop: slide off the last roof, 14 units down into the sunken alley. A full-speed slide lands about 7 units out,
 // so the floor runs 18 units before the first hazard.
 E 188 206 -2
@@ -95,7 +106,7 @@ E 213 219 -4
 K 213 219 -3
 F 215 217 -2 1.2
 E 219 222 -2
-// Out of the alley to the street and Diya 1b.
+// Out of the alley to the street and Diya 2.
 E 222 225 1
 E 225 232 3
 o 120 5
@@ -114,182 +125,31 @@ o 193 15
 o 201 14
 o 209 13
 o 217 11
+// Diya 2 (checkpoint), right before the chase.
 D 228 4
 LANT 120 136 6
-LANT 156 186 16
+LANT 156 164 16
+LANT 180 186 16
 LANT 196 220 3
+// Rahu's eyes, moment 2: they open over the alley exit, just before Diya 2, as the warning for the chase.
+EYES 222 12
 
-OFFSET 122
-SECTION | 110 243 -4 30 | SECTION 2 - FIRST SHADOWS (x 232-363): slimes, spike pits, the temple tower climb and the big drop
-E 110 112 3
-E 112 128 1
-L 118 124 4
-E 128 132 -2
-K 128 132 -1
-E 132 150 1
-L 136 142 3
-E 150 154 2
-E 154 158 4
-E 158 180 6
-K 158 162 7
-// Temple tower: zig-zag ledges 3 units apart and 3 units up, floor 6 to top 28 (22 units high)
-L 175 179 9
-L 168 172 12
-L 175 179 15
-L 168 172 18
-L 175 179 21
-L 168 172 24
-L 175 179 27
-E 180 186 28
-// Leap off the top: 6-unit void, 22-unit drop to the landing
-E 192 199 6
-E 199 203 2
-K 199 203 3
-E 203 211 6
-E 211 215 2
-K 211 215 3
-E 215 243 6
-L 217 225 9
-S 121 2
-S 139 4
-S 146 2
-S 207 7
-S 221 7
-* 183 29
-o 114 2
-o 116 2
-o 121 5
-o 130 2
-o 144 2
-o 177 10
-o 170 13
-o 177 16
-o 170 19
-o 177 22
-o 170 25
-o 189 22
-o 190 17
-o 191 12
-o 196 7
-o 219 10
-o 221 10
-o 223 10
-D 233 7
-LANT 112 128 3
-LANT 132 150 5
-CAGE 225 10
-
-SECTION | 241 359 -4 14 | SECTION 3 - THE BROKEN BRIDGE (x 363-481): falling platforms (with a safe stone ledge), collapsing bridge, movers, a bat
-E 241 249 6
-F 250 254 6
-F 257 261 7
-E 264 268 7
-F 271 275 6
-E 277 281 6
-F 281 305 6
-F 283 287 9
-F 289 293 11
-E 305 311 6
-M 311 325 6
-V 325 0 6 11
-E 330 337 11
-E 337 341 9
-E 341 345 7
-E 345 361 5
-B 317 10
-* 296 13
-o 245 7
-o 252 7
-o 259 8
-o 266 8
-o 273 7
-o 288 7
-o 294 7
-o 285 10
-o 291 12
-o 316 8
-o 327 9
-D 353 6
-CAGE 334 12
-EYES 288 13
-
-OFFSET 147
-SECTION | 332 446 -4 16 | SECTION 4 - TEMPLE GATE (x 479-591): crusher hall, dart-shooter climb, spitter, cracked-wall secret
-E 332 344 5
-E 344 348 3
-E 348 394 2
-W 346 366 9 10
-W 366 380 9 10
-W 364 380 14 14
-C 354 356 7 8
-C 362 364 7 8
-C 370 372 7 8
-L 381 385 5
-L 387 391 8
-L 381 385 11
-L 387 391 14
-E 394 420 13
-A 394 6
-% 378 380 11 13
-K 400 404 14
-E 410 416 15
-P 413 16
-E 420 426 11
-E 426 430 9
-E 430 446 7
-* 370 11
-o 336 6
-o 340 6
-o 346 4
-o 358 3
-o 366 3
-o 383 6
-o 389 9
-o 374 11
-o 406 15
-o 418 14
-o 424 12
-D 438 8
-CAGE 415 16
-
-SECTION | 442 592 -4 16 | SECTION 5 - ESCAPE TO THE GREAT DIYA (x 589-739): brute, saws, combined traps, Diya, finale
-E 442 476 7
-L 470 474 10
-E 476 480 11
-E 480 506 9
-L 482 488 13
-L 492 498 13
-R 484 494 10
-@ 500 9
-E 506 516 9
-F 516 540 9
-F 542 546 9
-F 549 553 10
-// Crusher moved before Diya 5: the chase after Diya 5 must never force a wait (fairness).
-W 498 508 15 15
-C 502 504 12 13
-E 556 566 10
-E 566 570 7
-K 566 570 8
-E 570 578 10
-W 578 580 10 12
-A 578 11
-E 580 592 8
-X 458 8
-D 510 10
-G 586 9
-LANT 444 468 11
-CAGE 496 14
-EYES 504 16
-// Rahu's Shadow Chase (about 12 s): the hand rises under the collapsing bridge after Diya 5 and chases Ojas to the Great Diya.
-HAND 517 584 6
-o 450 8
-o 466 8
-o 472 11
-o 485 14
-o 495 14
-o 497 10
-o 544 10
-o 551 11
-o 561 11
-o 574 11
+SECTION | 226 296 -4 18 | LEVEL 1 - FIRST LIGHT, part 2 (x 232-296): Rahu's Shadow Chase (about 7 s), an easy run to the Great Diya
+// Gentle chase: flat ground, one-unit steps and one 3-unit hop with a floor only 1 below, so a miss costs a step, not a life.
+// No hazards on the route. Ojas (top speed 7) pulls ahead of the hand (5.7 in Level 1); stopping is what gets him caught.
+E 232 244 3
+E 244 248 4
+E 248 252 3
+E 252 255 2
+E 255 266 3
+E 266 270 4
+E 270 296 5
+o 238 5
+o 246 6
+o 253 6
+o 260 5
+o 268 6
+o 276 7
+LANT 256 264 6
+G 286 6
+HAND 236 284 7

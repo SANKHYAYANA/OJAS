@@ -15,7 +15,8 @@ using UnityEngine.U2D;
 namespace Ojas.EditorTools.Build
 {
     /// <summary>
-    /// Builds Level 1 from Docs/Levels/Level01_FirstLight_Layout.txt, one section at a time.
+    /// Builds Level 1 "First Light" from Docs/Levels/Level01_FirstLight_Layout.txt: one short level that ends with a
+    /// Rahu chase and the Great Diya, then the Results screen. Runs BuilderPreflight first and stops if it fails.
     ///
     /// Units: layout x is world x. A terrain "top" row r has its walkable surface at world y = r + 1; a single
     /// object in row r sits on y = r (its cell is r..r+1). Terrain is Sprite Shape (ruined stone with grass and
@@ -26,29 +27,38 @@ namespace Ojas.EditorTools.Build
     public static class Level01Builder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Levels/Level_01.unity";
-        const string TemplateScene = "Assets/_Project/Scenes/Test_Movement.unity";
-        const string LayoutPath = "Docs/Levels/Level01_FirstLight_Layout.txt";
+        public const string TemplateScene = "Assets/_Project/Scenes/Test_Movement.unity";
+        public const string LayoutPath = "Docs/Levels/Level01_FirstLight_Layout.txt";
         const string ShapePath = "Assets/_Project/Art/Sprites/Generated/Terrain/Terrain_Ruins.asset";
+        const string NextScene = "Level_02";
         const float TerrainBottom = -16f;
-        const float LevelLength = 740f;
+        // Level 1's chase hand moves at 90% of the normal chase speed (a gentle first chase).
+        const float Level1ChaseSpeedScale = 0.9f;
 
-        struct Element { public string code; public float[] a; public int section; }
+        struct Element { public string code; public float[] a; public int section; public string key; }
 
-        [MenuItem("OJAS/Build/Level 01 - Section 1")]
-        public static void BuildSection1() => Build(1, 1);
+        [MenuItem("OJAS/Build/Level 01 - First Light")]
+        public static void BuildMenu() => Debug.Log("[Level01Builder] " + Build());
 
-        /// <summary>Creates the Level_01 scene from the test scene's systems and builds sections first..last.</summary>
-        public static string Build(int first, int last)
+        /// <summary>Creates the Level_01 scene from the test scene's systems and builds the whole level.</summary>
+        public static string Build()
         {
-            if (Application.isPlaying) return "Stop Play mode first.";
-            if (EditorSceneManager.GetActiveScene().isDirty) return "The open scene has unsaved changes. Save it first.";
+            BuilderPreflight.Report pre = BuilderPreflight.Check(LayoutPath, TemplateScene, 3);
+            if (!pre.Ok) return pre.ToString();
+            if (pre.warnings.Count > 0) Debug.LogWarning("[Level01Builder] " + pre);
 
             pendingEyesMoments.Clear();
             pendingSwings.Clear();
+            pendingHands.Clear();
             List<Element> elements = Parse(out List<Vector2> sectionRanges);
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
-            AssetDatabase.DeleteAsset(ScenePath);
-            AssetDatabase.CopyAsset(TemplateScene, ScenePath);
+            // Overwrite the scene file in place, so its GUID (and the Build Settings entry) stays the same.
+            if (File.Exists(ScenePath))
+            {
+                File.Copy(TemplateScene, ScenePath, true);
+                AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
+            }
+            else AssetDatabase.CopyAsset(TemplateScene, ScenePath);
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
             foreach (string n in new[] { "Greybox", "LevelObjects" }) { var g = GameObject.Find(n); if (g != null) Object.DestroyImmediate(g); }
@@ -65,7 +75,6 @@ namespace Ojas.EditorTools.Build
             var heights = new Dictionary<int, float>(); // terrain surface per 1-unit column
             foreach (Element e in elements)
             {
-                if (e.section < first || e.section > last) continue;
                 maxX = Mathf.Max(maxX, sectionRanges[e.section - 1].y);
                 switch (e.code)
                 {
@@ -87,12 +96,14 @@ namespace Ojas.EditorTools.Build
                     case "K": SpikesAt(groups["Hazards"], e.a[0], e.a[1], e.a[2]); break;
                     case "F": FallingAt(groups["Hazards"], e.a[0], e.a[1], e.a[2], e.a.Length > 3 ? e.a[3] : 0f); break;
                     case "SWING": pendingSwings.Add(e); break; // after the terrain heights are known
+                    case "HAND": pendingHands.Add(e); break;   // after the systems (needs the camera composer)
+                    case "HINT": Hint(groups["Atmosphere"], e.a[0], e.a[1], e.key); break;
                     default: Debug.LogWarning($"[Level01Builder] '{e.code}' is not built yet (section {e.section})."); break;
                 }
             }
 
             // Start of the level: ground continues off screen to the left, behind a ruined wall Ojas can't pass.
-            if (first == 1 && heights.TryGetValue(0, out float startTop))
+            if (heights.TryGetValue(0, out float startTop))
             {
                 for (int x = -14; x < 0; x++) heights[x] = startTop;
                 var wallL = OjasPrefabFactory.Child(groups["Terrain"], "StartWall", new Vector3(-0.5f, startTop, 0f));
@@ -101,23 +112,20 @@ namespace Ojas.EditorTools.Build
                 Prop(groups["Props"], "Props/Prop_Pillar", new Vector3(-0.5f, startTop, 0f), new Vector2(1.6f, 1.7f), OjasPrefabFactory.OrderTerrain + 1, Color.black);
             }
 
-            // Temporary end of the build: a closed temple gate with a hint sign; the camera stops before the
-            // unfinished area (removed when the next section is built).
-            float cameraRight = maxX + 8f;
-            if (last < 5)
-            {
-                float endTop = heights.TryGetValue(Mathf.RoundToInt(maxX) - 1, out float t) ? t : 4f;
-                for (int x = Mathf.RoundToInt(maxX); x < maxX + 10; x++) heights[x] = endTop;
-                EndGate(groups["Props"], groups["Terrain"], maxX + 3.5f, endTop, last + 1);
-                cameraRight = maxX + 9f;
-            }
+            // End of the level: the temple behind the Great Diya, and a wall Ojas can't pass.
+            float endTop = heights.TryGetValue(Mathf.RoundToInt(maxX) - 1, out float t) ? t : 4f;
+            for (int x = Mathf.RoundToInt(maxX); x < maxX + 14; x++) heights[x] = endTop; // ground runs on past the camera edge
+            LevelEnd(groups["Props"], groups["Terrain"], maxX, endTop);
+            float cameraRight = maxX + 1f;
 
             for (int i = 0; i < pendingSwings.Count; i++) SwingAt(groups["Hazards"], groups["Props"], pendingSwings[i].a[0], pendingSwings[i].a[1], pendingSwings[i].a[2], i, pendingSwings[i].a.Length > 3 && pendingSwings[i].a[3] > 0f, heights);
             pendingSwings.Clear();
             TerrainShapes(groups["Terrain"], heights);
             LightShafts(groups["Atmosphere"], heights, maxX);
-            Section1Decor(groups["Props"], heights);
-            SetupSystems(start, scene.path);
+            LevelDecor(groups["Props"], heights);
+            SetupSystems(start, maxX, elements);
+            foreach (Element h in pendingHands) Hand(groups["Hazards"], h.a[0], h.a[1], h.a[2]);
+            pendingHands.Clear();
             CameraBounds(-3f, cameraRight);
             Background(start);
             Ambience(groups["Atmosphere"]);
@@ -125,7 +133,7 @@ namespace Ojas.EditorTools.Build
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
-            return $"Built sections {first}-{last} into {ScenePath}.";
+            return $"Built Level 1 into {ScenePath}. {pre}";
         }
 
         // ------------------------------------------------------------------ layout parsing
@@ -149,7 +157,8 @@ namespace Ojas.EditorTools.Build
                 string[] p = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
                 if (p[0] == "OFFSET") { offset = F(p[1]); continue; }
                 var e = new Element { code = p[0], section = section, a = new float[p.Length - 1] };
-                for (int i = 1; i < p.Length; i++) e.a[i - 1] = F(p[i]);
+                if (e.code == "HINT") { e.key = p[3]; e.a = new[] { F(p[1]), F(p[2]) }; }
+                else for (int i = 1; i < p.Length; i++) e.a[i - 1] = F(p[i]);
                 // x parameters get the offset: a[0] always; a[1] for spans (E L F K M R W C % LANT HAND).
                 e.a[0] += offset;
                 if (e.a.Length > 1 && "E L F K M R W C % LANT HAND".Split(' ').Contains(e.code)) e.a[1] += offset;
@@ -296,7 +305,7 @@ namespace Ojas.EditorTools.Build
         /// <summary>Light shafts with drifting dust over a few open spots of the built sections.</summary>
         static void LightShafts(Transform parent, Dictionary<int, float> heights, float maxX)
         {
-            foreach (float x in new[] { 28f, 72f, 131f, 161f, 194f, 229f })
+            foreach (float x in new[] { 28f, 72f, 131f, 161f, 194f, 229f, 279f })
             {
                 if (x > maxX) continue;
                 float g = heights.TryGetValue(Mathf.FloorToInt(x), out float h) ? h : 0f;
@@ -378,8 +387,8 @@ namespace Ojas.EditorTools.Build
             return sr;
         }
 
-        /// <summary>Ruined-village dressing for Section 1 (behind the gameplay plane, lighter than the walkable black).</summary>
-        static void Section1Decor(Transform props, Dictionary<int, float> heights)
+        /// <summary>Ruined-village dressing for Level 1 (behind the gameplay plane, lighter than the walkable black).</summary>
+        static void LevelDecor(Transform props, Dictionary<int, float> heights)
         {
             Color back = new Color(0.14f, 0.14f, 0.17f);
             Color front = new Color(0.05f, 0.05f, 0.06f);
@@ -416,42 +425,83 @@ namespace Ojas.EditorTools.Build
             Prop(props, "Props/Prop_Rubble", new Vector3(19f, H(19), 0f), new Vector2(1f, 1f), OjasPrefabFactory.OrderTerrain + 2, front);
             Prop(props, "Props/Prop_Rubble", new Vector3(69.3f, H(69), 0f), new Vector2(0.9f, 1.4f), OjasPrefabFactory.OrderFeatures + 3, front);
             Prop(props, "Props/Prop_Rubble", new Vector3(87f, H(87), 0f), new Vector2(0.8f, 0.8f), OjasPrefabFactory.OrderTerrain + 2, front);
+            // The chase run: broken houses fall away behind, then the temple court with pillars flanking the Great Diya.
+            Prop(props, "Props/Prop_HouseRuin", new Vector3(241f, H(241), 0f), new Vector2(1.3f, 1f), o, back);
+            Prop(props, "Props/Prop_Rubble", new Vector3(249.5f, H(249), 0f), new Vector2(0.7f, 0.6f), OjasPrefabFactory.OrderTerrain + 2, front);
+            Prop(props, "Props/Prop_Tree", new Vector3(262f, H(262), 0f), new Vector2(1.2f, 1.2f), o, back);
+            Prop(props, "Props/Prop_Pillar", new Vector3(276f, H(276), 0f), new Vector2(1.1f, 1.4f), o, back);
+            Prop(props, "Props/Prop_Pillar", new Vector3(281.5f, H(281), 0f), new Vector2(1.2f, 1.7f), o, back);
+            Prop(props, "Props/Prop_Pillar", new Vector3(290.5f, H(290), 0f), new Vector2(1.2f, 1.7f), o, back);
         }
 
-        /// <summary>Closed temple gate at the end of the built sections, with a glowing "coming soon" plaque.</summary>
-        static void EndGate(Transform props, Transform terrain, float x, float ground, int nextSection)
+        /// <summary>
+        /// End of the level: the village temple stands behind the Great Diya (dark silhouette, behind the
+        /// gameplay plane) and an invisible wall stops Ojas at the edge of the camera.
+        /// </summary>
+        static void LevelEnd(Transform props, Transform terrain, float x, float ground)
         {
-            var gate = new GameObject("TempEndGate").transform;
-            gate.SetParent(props, false);
-            gate.position = new Vector3(x + 1.5f, ground, 0f);
-            var art = OjasPrefabFactory.Sprite(gate, "Gate", "Props/Prop_TempleGate", Vector3.zero, OjasPrefabFactory.OrderTerrain + 1, OjasPrefabFactory.SpriteUnlit);
-            art.color = Color.white;
-
-            // Solid: Ojas stops at the doors.
-            var wall = OjasPrefabFactory.Child(terrain, "TempEndWall", new Vector3(x - 1f, ground, 0f));
+            var gate = Prop(props, "Props/Prop_TempleGate", new Vector3(x - 3.5f, ground, 0f), new Vector2(1.3f, 1.3f), OjasPrefabFactory.OrderProps + 2, new Color(0.12f, 0.12f, 0.15f));
+            gate.name = "Temple_End";
+            var wall = OjasPrefabFactory.Child(terrain, "EndWall", new Vector3(x + 0.5f, ground, 0f));
             wall.layer = OjasPrefabFactory.Ground;
-            var box = wall.AddComponent<BoxCollider2D>(); box.size = new Vector2(1f, 30f); box.offset = new Vector2(0f, 15f);
+            var box = wall.AddComponent<BoxCollider2D>(); box.size = new Vector2(1f, 40f); box.offset = new Vector2(0f, 20f);
+        }
 
-            // Glowing plaque on the doors.
-            var glow = OjasPrefabFactory.Sprite(gate, "SignGlow", "Features/Glow_Soft", new Vector3(0f, 2.6f, 0f), OjasPrefabFactory.OrderTerrain + 2, AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + "VFX_GlowAdd.mat"));
-            glow.transform.localScale = new Vector3(3.2f, 1.4f, 1f);
-            glow.color = new Color(1f, 0.72f, 0.3f, 0.55f);
-            var plaque = OjasPrefabFactory.Sprite(gate, "Sign", "Props/Sign_Plaque", new Vector3(0f, 2.6f, 0f), OjasPrefabFactory.OrderTerrain + 3, OjasPrefabFactory.SpriteUnlit);
-            plaque.transform.localScale = new Vector3(0.62f, 0.62f, 1f);
-            var textGo = OjasPrefabFactory.Child(gate, "SignText", new Vector3(0f, 2.6f, 0f));
+        /// <summary>Tutorial hint text in the world (GDD 9.2), shown while Ojas is near.</summary>
+        static void Hint(Transform parent, float x, float y, string key)
+        {
+            bool strike = key == "strike";
+            var go = OjasPrefabFactory.Child(parent, "Hint_" + key, new Vector3(x, y, 0f));
+            var trig = go.AddComponent<BoxCollider2D>();
+            trig.isTrigger = true;
+            trig.size = strike ? new Vector2(12f, 12f) : new Vector2(14f, 10f);
+            trig.offset = strike ? new Vector2(0f, -3f) : new Vector2(1f, -2f);
+
+            var glow = OjasPrefabFactory.Sprite(go.transform, "Glow", "Features/Glow_Soft", Vector3.zero, OjasPrefabFactory.OrderVfx - 3, AssetDatabase.LoadAssetAtPath<Material>(OjasPrefabFactory.Mats + "VFX_GlowAdd.mat"));
+            glow.transform.localScale = new Vector3(5.5f, 2f, 1f);
+            glow.color = new Color(1f, 0.62f, 0.22f, 0.22f);
+
+            var textGo = OjasPrefabFactory.Child(go.transform, "Text", Vector3.zero);
             var text = textGo.AddComponent<TextMesh>();
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.font = font;
-            text.text = "Section " + nextSection + "\ncoming soon";
-            text.fontSize = 64;
-            text.characterSize = 0.045f;
-            text.lineSpacing = 0.9f;
+            text.text = strike ? "J   Light Strike\nbreak the cage, free the spirit" : "A / D   move\nSPACE   jump  (hold for higher)";
+            text.fontSize = 56;
+            text.characterSize = 0.05f;
+            text.lineSpacing = 1.05f;
             text.anchor = TextAnchor.MiddleCenter;
             text.alignment = TextAlignment.Center;
-            text.color = new Color(1f, 0.82f, 0.45f);
+            text.color = new Color(1f, 0.85f, 0.5f, 0.95f);
             var mr = textGo.GetComponent<MeshRenderer>();
             mr.sharedMaterial = font.material;
-            mr.sortingOrder = OjasPrefabFactory.OrderTerrain + 4;
+            mr.sortingOrder = OjasPrefabFactory.OrderVfx - 2;
+
+            var hint = go.AddComponent<Ojas.UI.TutorialHint>();
+            OjasPrefabFactory.Set(hint, "text", text);
+            OjasPrefabFactory.Set(hint, "glow", glow);
+            var so = new SerializedObject(hint);
+            so.FindProperty("dismiss").enumValueIndex = (int)(strike ? Ojas.UI.TutorialHint.Dismiss.WhenSpiritFreed : Ojas.UI.TutorialHint.Dismiss.WhenPassed);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static readonly List<Element> pendingHands = new List<Element>();
+
+        /// <summary>
+        /// Rahu's Shadow Chase (GDD 5.14): the hand rises when Ojas passes triggerX and its front stops at endX
+        /// (just before the Great Diya). palmY is the hand's height while chasing.
+        /// </summary>
+        static void Hand(Transform parent, float triggerX, float endX, float palmY)
+        {
+            var go = Place("World/RahuHand", parent, new Vector3(triggerX - 12f, palmY - 12f, 0f));
+            go.name = "RahuHand_Chase";
+            var hand = go.GetComponent<Ojas.World.Chase.RahuHandChase>();
+            OjasPrefabFactory.SetF(hand, "triggerX", triggerX);
+            OjasPrefabFactory.SetF(hand, "endX", endX);
+            OjasPrefabFactory.SetF(hand, "chaseY", palmY);
+            OjasPrefabFactory.SetF(hand, "speedScale", Level1ChaseSpeedScale);
+            var cm = Object.FindFirstObjectByType<CinemachineCamera>();
+            OjasPrefabFactory.Set(hand, "composer", cm != null ? cm.GetComponent<CinemachinePositionComposer>() : null);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(hand);
         }
 
         /// <summary>Confines the follow camera to the built part of the level (eases near the edges).</summary>
@@ -487,8 +537,15 @@ namespace Ojas.EditorTools.Build
         }
 
         // ------------------------------------------------------------------ systems, camera, background
-        static void SetupSystems(Vector2 start, string scenePath)
+        static void SetupSystems(Vector2 start, float maxX, List<Element> elements)
         {
+            int orbs = 0, cages = 0, shards = 0;
+            foreach (Element e in elements)
+            {
+                if (e.code == "o") orbs++;
+                else if (e.code == "CAGE") cages++;
+                else if (e.code == "*") shards++;
+            }
             var ojas = GameObject.Find("Ojas");
             ojas.transform.position = start;
             var cmCam = Object.FindFirstObjectByType<CinemachineCamera>();
@@ -502,8 +559,13 @@ namespace Ojas.EditorTools.Build
 
             var lm = systems.GetComponent<LevelManager>();
             var so = new SerializedObject(lm);
-            so.FindProperty("totalShards").intValue = 3;
+            so.FindProperty("totalShards").intValue = shards;
+            so.FindProperty("totalOrbs").intValue = orbs;
+            so.FindProperty("totalSpirits").intValue = cages;
+            so.FindProperty("levelTitle").stringValue = "First Light";
+            so.FindProperty("levelNumber").intValue = 1;
             so.ApplyModifiedPropertiesWithoutUndo();
+            ResultsScreenBuilder.Build(lm, NextScene);
 
             var pm = new SerializedObject(systems.GetComponent<PoolManager>());
             SerializedProperty pools = pm.FindProperty("vfxPools");
@@ -545,8 +607,8 @@ namespace Ojas.EditorTools.Build
             OjasPrefabFactory.Set(flash, "config", vfxCfg);
 
             var kill = GameObject.Find("KillZone");
-            kill.transform.position = new Vector3(LevelLength * 0.5f, -12f, 0f);
-            kill.GetComponent<BoxCollider2D>().size = new Vector2(LevelLength + 60f, 4f);
+            kill.transform.position = new Vector3(maxX * 0.5f, -12f, 0f);
+            kill.GetComponent<BoxCollider2D>().size = new Vector2(maxX + 60f, 4f);
         }
 
         /// <summary>Parallax layers, placed for the camera's start position (ParallaxLayer offsets them from there).</summary>
@@ -636,8 +698,17 @@ namespace Ojas.EditorTools.Build
         static void AddToBuildSettings()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            foreach (var s in scenes) if (s.path == ScenePath) return;
-            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            var guid = new GUID(AssetDatabase.AssetPathToGUID(ScenePath));
+            int index = scenes.FindIndex(s => s.path == ScenePath);
+            if (index >= 0 && scenes[index].guid == guid) return;
+            if (index >= 0)
+            {
+                // A stale GUID: Unity keeps the old entry if only the GUID changes, so remove it first, then re-add.
+                scenes.RemoveAt(index);
+                EditorBuildSettings.scenes = scenes.ToArray();
+            }
+            else index = scenes.Count;
+            scenes.Insert(index, new EditorBuildSettingsScene(guid, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
     }

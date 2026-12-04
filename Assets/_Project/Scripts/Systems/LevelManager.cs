@@ -7,7 +7,7 @@ namespace Ojas.Systems
 {
     /// <summary>
     /// Runs one level (GDD 12.3): active checkpoint, shards, orbs, deaths, time, and completion when the
-    /// Great Diya is lit. The Results screen (M4) will read these values.
+    /// Great Diya is lit. LevelResultsUI shows these values when the level is complete.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LevelManager : MonoBehaviour
@@ -15,9 +15,22 @@ namespace Ojas.Systems
         [SerializeField] private OjasController player;
         [Tooltip("Surya Shards in this level (GDD 5.11: 3).")]
         [SerializeField, Range(0, 3)] private int totalShards = 3;
+        [Tooltip("Light orbs placed in this level (set by the level builder; shown on the Results screen).")]
+        [SerializeField, Min(0)] private int totalOrbs;
+        [Tooltip("Spirit cages in this level (GDD 5.13: 3).")]
+        [SerializeField, Range(0, 5)] private int totalSpirits = 3;
+        [Tooltip("Display name, shown on the Results screen.")]
+        [SerializeField] private string levelTitle = "First Light";
+        [SerializeField, Min(1)] private int levelNumber = 1;
 
         /// <summary>Where Ojas respawns: the last lit checkpoint Diya, or the level start.</summary>
         public Vector2 RespawnPosition { get; private set; }
+
+        public int TotalShards => totalShards;
+        public int TotalOrbs => totalOrbs;
+        public int TotalSpirits => totalSpirits;
+        public string LevelTitle => levelTitle;
+        public int LevelNumber => levelNumber;
 
         public int ShardsCollected { get; private set; }
         public int ShardMask { get; private set; }

@@ -1,0 +1,61 @@
+// Level 5 "Escape to the Great Diya" layout. Units; 1 unit = 1 tile. Moved from the old Level 1 Section 5 on 2026-12-04 (levels no longer have sections).
+// DRAFT, not built yet. Rebased to start at x 0 by the OFFSET below. This is the core of the level; it is extended to
+// 1.5-2.5 minutes for a first-time player (GDD 7.3) before it is built.
+// Render: powershell -ExecutionPolicy Bypass -File Tools/render_level_map.ps1 -DataFile Docs/Levels/Level05_Escape_Layout.txt
+// Elements (x in units, y = top surface row):
+//   E x1 x2 top          terrain: walkable top, solid mass below      L x1 x2 y       thin ledge
+//   W x1 x2 y1 y2        wall / ceiling block                         F x1 x2 y [s]   falling platform / collapsing bridge ([s] = shake time, default 0.6)
+//   K x1 x2 y            spikes                                       M x1 x2 y       moving platform (horizontal, x1 -> x2)
+//   V x _ y1 y2          moving platform (vertical)                   R x1 x2 y       saw on a rail
+//   C x1 x2 y1 y2        crusher block (hanging)                      % x1 x2 y1 y2   cracked wall
+//   single symbols at x y: O start, o orb, * shard, D Diya, G Great Diya, S slime, B bat, P spitter, X brute, A dart shooter, @ saw
+//   LANT x1 x2 y   lantern row (shown as L every 4 units)     CAGE x y   light-spirit cage (shown as K)
+//   EYES x y       Rahu's eyes open in the far background (shown as EE)
+//   HAND x1 x2 y   Rahu's hand rises at x1 and chases Ojas to x2 (shown as R....)
+//   SWING x y len [safe]  spiked swinging log: pivot at (x, y), chain length len, lowest point at y - len
+//                  (shown as + : J); safe = 1: no spikes underneath, so Ojas can slide under it
+// OFFSET n shifts every following x by n (later sections moved right when earlier ones grew). Each OFFSET replaces the last one.
+
+OFFSET -442
+SECTION | 442 592 -4 16 | LEVEL 5 - ESCAPE TO THE GREAT DIYA: brute, saws, combined traps, Diya, Rahu chase finale
+O 444 8
+E 442 476 7
+L 470 474 10
+E 476 480 11
+E 480 506 9
+L 482 488 13
+L 492 498 13
+R 484 494 10
+@ 500 9
+E 506 516 9
+F 516 540 9
+F 542 546 9
+F 549 553 10
+// Crusher moved before Diya 5: the chase after Diya 5 must never force a wait (fairness).
+W 498 508 15 15
+C 502 504 12 13
+E 556 566 10
+E 566 570 7
+K 566 570 8
+E 570 578 10
+W 578 580 10 12
+A 578 11
+E 580 592 8
+X 458 8
+D 510 10
+G 586 9
+LANT 444 468 11
+CAGE 496 14
+EYES 504 16
+// Rahu's Shadow Chase (about 12 s): the hand rises under the collapsing bridge after Diya 5 and chases Ojas to the Great Diya.
+HAND 517 584 6
+o 450 8
+o 466 8
+o 472 11
+o 485 14
+o 495 14
+o 497 10
+o 544 10
+o 551 11
+o 561 11
+o 574 11

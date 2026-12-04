@@ -28,6 +28,8 @@ namespace Ojas.World.Chase
         [SerializeField] private float chaseY;
         [Tooltip("Distance from the root to the hand's front (fingertips), in units.")]
         [SerializeField] private float frontOffset = 2f;
+        [Tooltip("Scales the normal chase speed for this level (Level 1 uses a gentler hand). The catch-up speed is not scaled.")]
+        [SerializeField, Range(0.5f, 1.2f)] private float speedScale = 1f;
         [SerializeField] private SpriteRenderer[] renderers = System.Array.Empty<SpriteRenderer>();
         [SerializeField] private ParticleSystem smoke;
         [SerializeField] private PooledVfx burnVfx;
@@ -95,7 +97,7 @@ namespace Ojas.World.Chase
                     break;
 
                 case State.Chasing:
-                    float speed = config.speed;
+                    float speed = config.speed * speedScale;
                     if (player != null)
                     {
                         float behind = player.transform.position.x - (rb.position.x + frontOffset);

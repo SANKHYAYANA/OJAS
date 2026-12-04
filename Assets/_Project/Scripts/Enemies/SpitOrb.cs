@@ -34,6 +34,7 @@ namespace Ojas.Enemies
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            onPlayerRespawned = OnPlayerRespawned; // cached: subscribing with a method group allocates each time
             hitbox = GetComponent<Collider2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             hitbox.isTrigger = true;
@@ -47,13 +48,13 @@ namespace Ojas.Enemies
         private void OnEnable()
         {
             DamageableRegistry.Register(hitbox, this);
-            GameEvents.PlayerRespawned += OnPlayerRespawned;
+            GameEvents.PlayerRespawned += onPlayerRespawned;
         }
 
         private void OnDisable()
         {
             DamageableRegistry.Unregister(hitbox);
-            GameEvents.PlayerRespawned -= OnPlayerRespawned;
+            GameEvents.PlayerRespawned -= onPlayerRespawned;
         }
 
         internal void Bind(IObjectPool<SpitOrb> owner) => pool = owner;
@@ -98,6 +99,8 @@ namespace Ojas.Enemies
             Burst(rb.position, true);
             return true;
         }
+
+        private System.Action<Vector2> onPlayerRespawned;
 
         private void OnPlayerRespawned(Vector2 position)
         {
