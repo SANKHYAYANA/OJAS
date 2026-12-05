@@ -1439,3 +1439,333 @@ MonoBehaviour:
     noise: 0.2
     maxParticles: 30
     sortingOrder: 29
+  - name: Ojas_EmberTrail
+    material: VFX_GlowDot
+    count: 0
+    rate: 0
+    ratePerUnit: 4
+    lifetime: {x: 0.3, y: 0.6}
+    speed: {x: 0.05, y: 0.25}
+    size: {x: 0.05, y: 0.12}
+    colorA: {r: 1, g: 0.62, b: 0.22, a: 0.95}
+    colorB: {r: 1, g: 0.82, b: 0.4, a: 0.85}
+    radius: 0.22
+    edgeOnly: 0
+    gravity: -0.25
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0.35
+    maxParticles: 24
+    sortingOrder: 9
+  - name: VFX_DashBurst
+    material: VFX_GlowDot
+    count: 16
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.22, y: 0.28}
+    speed: {x: 6, y: 7}
+    size: {x: 0.08, y: 0.16}
+    colorA: {r: 1, g: 0.76, b: 0.29, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.25
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashBurst/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.12}
+    speed: {x: 0, y: 0}
+    size: {x: 1.7, y: 1.9}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashHit
+    material: VFX_Spark
+    count: 10
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.3}
+    speed: {x: 6, y: 10}
+    size: {x: 0.25, y: 0.4}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.15
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashHit/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.12}
+    speed: {x: 0, y: 0}
+    size: {x: 1.9, y: 2.1}
+    colorA: {r: 1, g: 1, b: 1, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashKill
+    material: VFX_Shard
+    count: 12
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.35, y: 0.6}
+    speed: {x: 5, y: 9}
+    size: {x: 0.25, y: 0.42}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0.6
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashKill/Ring
+    material: VFX_GlowDot
+    count: 18
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.3, y: 0.4}
+    speed: {x: 7, y: 8}
+    size: {x: 0.1, y: 0.18}
+    colorA: {r: 1, g: 0.76, b: 0.29, a: 1}
+    colorB: {r: 1, g: 0.95, b: 0.8, a: 1}
+    radius: 0.3
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashKill/Flash
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.14, y: 0.16}
+    speed: {x: 0, y: 0}
+    size: {x: 2.8, y: 3}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.1
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashReady
+    material: VFX_GlowAdd
+    count: 1
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.18, y: 0.2}
+    speed: {x: 0, y: 0}
+    size: {x: 1.1, y: 1.2}
+    colorA: {r: 1, g: 0.85, b: 0.5, a: 0.7}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.01
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashReady/Glints
+    material: VFX_GlowDot
+    count: 6
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.25, y: 0.4}
+    speed: {x: 1, y: 2}
+    size: {x: 0.05, y: 0.1}
+    colorA: {r: 1, g: 0.95, b: 0.8, a: 1}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.45
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashBonk
+    material: VFX_Spark
+    count: 7
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.12, y: 0.22}
+    speed: {x: 3, y: 6}
+    size: {x: 0.15, y: 0.25}
+    colorA: {r: 1, g: 1, b: 1, a: 1}
+    colorB: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+    radius: 0.15
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_DashBonk/Dust
+    material: VFX_Smoke
+    count: 4
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.3, y: 0.5}
+    speed: {x: 0.5, y: 1.2}
+    size: {x: 0.25, y: 0.4}
+    colorA: {r: 0.55, g: 0.53, b: 0.5, a: 0.5}
+    colorB: {r: 0.45, g: 0.43, b: 0.4, a: 0.4}
+    radius: 0.2
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 360
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: VFX_RhythmRing
+    material: VFX_GlowDot
+    count: 14
+    rate: 0
+    ratePerUnit: 0
+    lifetime: {x: 0.22, y: 0.3}
+    speed: {x: 4, y: 4.5}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 1, g: 0.76, b: 0.29, a: 1}
+    colorB: {r: 1, g: 0.55, b: 0.18, a: 1}
+    radius: 0.2
+    edgeOnly: 1
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 0
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 0
+    sortingOrder: 0
+  - name: Ojas_SpeedLines
+    material: VFX_Spark
+    count: 0
+    rate: 110
+    ratePerUnit: 0
+    lifetime: {x: 0.1, y: 0.16}
+    speed: {x: 0, y: 0.2}
+    size: {x: 0.07, y: 0.12}
+    colorA: {r: 1, g: 0.92, b: 0.7, a: 0.8}
+    colorB: {r: 1, g: 0.7, b: 0.3, a: 0.6}
+    radius: 0.55
+    edgeOnly: 0
+    gravity: 0
+    coneAngle: 0
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 20
+    sortingOrder: 8
+  - name: Ojas_FlowSparks
+    material: VFX_Spark
+    count: 0
+    rate: 16
+    ratePerUnit: 0
+    lifetime: {x: 0.15, y: 0.3}
+    speed: {x: 1.5, y: 3}
+    size: {x: 0.06, y: 0.12}
+    colorA: {r: 1, g: 0.9, b: 0.6, a: 0.9}
+    colorB: {r: 1, g: 0.76, b: 0.29, a: 1}
+    radius: 0.3
+    edgeOnly: 0
+    gravity: 1.2
+    coneAngle: 35
+    rotation: 0
+    spin: 0
+    stretch: 1
+    delay: 0
+    radialPull: 0
+    noise: 0
+    maxParticles: 8
+    sortingOrder: 9

@@ -23,8 +23,50 @@ MonoBehaviour:
   coyoteTime: 0.1
   jumpBufferTime: 0.12
   maxFallSpeed: 18
-  flipAngle: 90
-  flipDuration: 0.3
+  maxEnergy: 100
+  strikeRange: 1.5
+  strikeHeight: 1.3
+  strikeDuration: 0.15
+  strikeCooldown: 0.4
+  strikeDamage: 1
+  strikeKnockback: 6
+  strikeLungeDistance: 0.3
+  strikeLungeTime: 0.08
+  hitStopDuration: 0.04
+  stompDamage: 1
+  stompBounceHeight: 3
+  stompTolerance: 0.3
+  dashDistance: 6
+  dashDuration: 0.18
+  dashRechargeTime: 30
+  dashOrbRechargeBonus: 1
+  dashWindupFreeze: 0.033
+  dashExitSpeed: 1
+  dashCornerCorrection: 0.35
+  dashDamage: 3
+  dashKnockback: 9
+  dashHitSize: {x: 1.4, y: 1.3}
+  dashHitStop: 0.05
+  dashKillRefills: 0
+  dashKillEnergy: 6
+  rhythmWindow: 0.12
+  rhythmSpeedStep: 0.05
+  rhythmSpeedMax: 0.1
+  rhythmResetTime: 0.3
+  hitEnergyLoss: 34
+  hitKnockbackDistance: 2
+  hitControlLockTime: 0.25
+  invulnerabilityTime: 1
+  hitFlashTime: 0.1
+  groundCheckDistance: 0.05
+  minGroundNormalY: 0.7
+  leanMaxAngle: 7
+  airTiltPerSpeed: 1.4
+  airTiltMax: 13
+  tiltStiffness: 220
+  tiltDamping: 17
+  turnDuration: 0.13
+  jumpStretchScale: {x: 0.86, y: 1.16}
   landingSquashScale: {x: 1.25, y: 0.75}
   squashRecoveryTime: 0.12
   minSquashFallSpeed: 2

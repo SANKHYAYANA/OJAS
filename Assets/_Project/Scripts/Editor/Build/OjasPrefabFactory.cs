@@ -39,6 +39,8 @@ namespace Ojas.EditorTools.Build
             ("VFX_JumpPuff", 2, 4), ("VFX_LandDust", 2, 4), ("VFX_SlideSparks", 1, 3), ("VFX_LogDust", 2, 4), ("VFX_SpikeGlint", 4, 10), ("VFX_WoodChips", 1, 2),
             ("VFX_PlatformCrumble", 2, 4), ("VFX_PlatformBreak", 2, 4), ("VFX_DiyaRing", 1, 2),
             ("VFX_OrbSparkle", 5, 6), ("VFX_ShardBurst", 1, 2),
+            // Dash and feel (OjasJuiceSetup)
+            ("VFX_DashBurst", 2, 3), ("VFX_DashHit", 3, 6), ("VFX_DashKill", 2, 4), ("VFX_DashReady", 1, 2), ("VFX_DashBonk", 1, 2), ("VFX_RhythmRing", 2, 3),
         };
 
         [MenuItem("OJAS/Build/Prefabs")]
@@ -55,6 +57,7 @@ namespace Ojas.EditorTools.Build
             UpgradeDiya();
             UpgradeOjas();
             UpgradeCollectibles();
+            OjasJuiceSetup.BuildAssets(); // dash and feel: VFX, player components, combo HUD
             EditorUtility.SetDirty(Config<VfxConfig>("VfxConfig"));
             AssetDatabase.SaveAssets();
             Debug.Log("[OjasPrefabFactory] Prefabs built.");
@@ -114,7 +117,7 @@ namespace Ojas.EditorTools.Build
             EditorUtility.SetDirty(m);
         }
 
-        static Material Mat(string name) => AssetDatabase.LoadAssetAtPath<Material>(Mats + name + ".mat");
+        internal static Material Mat(string name) => AssetDatabase.LoadAssetAtPath<Material>(Mats + name + ".mat");
 
         // ------------------------------------------------------------------ configs
         static void ConfigAssets()
@@ -190,10 +193,10 @@ namespace Ojas.EditorTools.Build
             return defaults;
         }
 
-        static VfxSpec S(string mat, int count, float rate, Vector2 life, Vector2 speed, Vector2 size, Color a, Color b) =>
+        internal static VfxSpec S(string mat, int count, float rate, Vector2 life, Vector2 speed, Vector2 size, Color a, Color b) =>
             new VfxSpec { material = mat, count = count, rate = rate, lifetime = life, speed = speed, size = size, colorA = a, colorB = b };
 
-        static VfxSpec With(this VfxSpec s, float radius = -1f, float gravity = 0f, float cone = 0f, float rotation = 0f, bool stretch = false,
+        internal static VfxSpec With(this VfxSpec s, float radius = -1f, float gravity = 0f, float cone = 0f, float rotation = 0f, bool stretch = false,
             float spin = 0f, float delay = 0f, float radialPull = 0f, float noise = 0f, bool edge = false, int max = 0, float perUnit = 0f, int order = 0)
         {
             if (radius >= 0f) s.radius = radius;
@@ -332,7 +335,7 @@ namespace Ojas.EditorTools.Build
         }
 
         /// <summary>A pooled one-shot effect: a root layer plus optional child layers (played together).</summary>
-        static void Pooled(string name, VfxSpec root, params (string child, VfxSpec spec)[] layers)
+        internal static void Pooled(string name, VfxSpec root, params (string child, VfxSpec spec)[] layers)
         {
             var go = new GameObject(name);
             VfxSpec rs = Spec(name, root);
@@ -864,7 +867,7 @@ namespace Ojas.EditorTools.Build
         }
 
         // ------------------------------------------------------------------ Ojas
-        static void UpgradeOjas()
+        internal static void UpgradeOjas()
         {
             string path = Prefabs + "Player/Ojas.prefab";
             GameObject root = PrefabUtility.LoadPrefabContents(path);
@@ -894,7 +897,8 @@ namespace Ojas.EditorTools.Build
                 Transform trailT = root.transform.Find("Trail");
                 if (trailT != null)
                 {
-                    Particles(trailT.gameObject, Spec("Ojas_Trail", S("VFX_GlowDot", 0, 0f, V(0.25f, 0.5f), V(0f, 0.15f), V(0.18f, 0.38f), new Color(1f, 0.95f, 0.8f, 0.9f), new Color(1f, 0.76f, 0.29f, 0.8f)).With(radius: 0.15f, noise: 0.1f, perUnit: 7f, order: 9)), true);
+                    // Knight look: small rising embers instead of the old big golden dots.
+                    Particles(trailT.gameObject, Spec("Ojas_EmberTrail", S("VFX_GlowDot", 0, 0f, V(0.3f, 0.6f), V(0.05f, 0.25f), V(0.05f, 0.12f), new Color(1f, 0.62f, 0.22f, 0.95f), new Color(1f, 0.82f, 0.4f, 0.85f)).With(radius: 0.22f, gravity: -0.25f, noise: 0.35f, max: 24, perUnit: 4f, order: 9)), true);
                     if (trailT.GetComponent<QualityScaledParticles>() == null) trailT.gameObject.AddComponent<QualityScaledParticles>();
                 }
 
@@ -904,6 +908,7 @@ namespace Ojas.EditorTools.Build
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            OjasKnightSetup.UpgradePrefab(); // knight look, eyes, facing root
         }
 
         // ------------------------------------------------------------------ collectibles
@@ -1017,6 +1022,6 @@ namespace Ojas.EditorTools.Build
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static Vector2 V(float x, float y) => new Vector2(x, y);
+        internal static Vector2 V(float x, float y) => new Vector2(x, y);
     }
 }

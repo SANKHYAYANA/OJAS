@@ -87,6 +87,59 @@ namespace Ojas.Player
         [Tooltip("Ojas counts as above an enemy if its bottom is no more than this below the enemy's top, in units.")]
         [Min(0f)] public float stompTolerance = 0.3f;
 
+        [Header("Divine Dash (GDD 5.5)")]
+        [Tooltip("Dash distance in units.")]
+        [Min(0.5f)] public float dashDistance = 6f;
+
+        [Tooltip("Dash duration in seconds (no gravity during the dash).")]
+        [Min(0.05f)] public float dashDuration = 0.18f;
+
+        [Tooltip("The dash is a power-up: after each dash it recharges for this long, in seconds (ground or air).")]
+        [Min(1f)] public float dashRechargeTime = 30f;
+
+        [Tooltip("Each light orb collected while recharging takes this many seconds off the wait.")]
+        [Min(0f)] public float dashOrbRechargeBonus = 1f;
+
+        [Tooltip("Freeze-frame before the dash moves (anticipation), in seconds.")]
+        [Min(0f)] public float dashWindupFreeze = 0.033f;
+
+        [Tooltip("Horizontal speed kept when the dash ends, as a fraction of max slide speed.")]
+        [Range(0f, 1.5f)] public float dashExitSpeed = 1f;
+
+        [Tooltip("If the dash clips a ledge by up to this much (units), Ojas is lifted over it.")]
+        [Min(0f)] public float dashCornerCorrection = 0.35f;
+
+        [Tooltip("Damage the dash deals to every enemy it passes through.")]
+        [Min(0)] public int dashDamage = 3;
+
+        [Tooltip("Knockback of a dash hit, in units/s.")]
+        [Min(0f)] public float dashKnockback = 9f;
+
+        [Tooltip("Hit-box of the dash attack around Ojas (width x height, units).")]
+        public Vector2 dashHitSize = new Vector2(1.4f, 1.3f);
+
+        [Tooltip("Freeze-frame when a dash hit lands, in seconds.")]
+        [Min(0f)] public float dashHitStop = 0.05f;
+
+        [Tooltip("Defeating an enemy with a dash refills the dash at once (off: the dash is a 30 s power-up).")]
+        public bool dashKillRefills = false;
+
+        [Tooltip("Energy gained per enemy defeated by a dash.")]
+        [Min(0f)] public float dashKillEnergy = 6f;
+
+        [Header("Bounce rhythm")]
+        [Tooltip("A jump within this time after landing counts as a rhythm jump, in seconds.")]
+        [Min(0f)] public float rhythmWindow = 0.12f;
+
+        [Tooltip("Extra max speed per rhythm jump in a row (0.05 = +5%).")]
+        [Range(0f, 0.2f)] public float rhythmSpeedStep = 0.05f;
+
+        [Tooltip("Most extra speed from rhythm jumps (0.1 = +10%).")]
+        [Range(0f, 0.5f)] public float rhythmSpeedMax = 0.1f;
+
+        [Tooltip("Time on the ground (or stopped) after which the rhythm bonus resets, in seconds.")]
+        [Min(0f)] public float rhythmResetTime = 0.3f;
+
         [Header("Taking hits (GDD 5.10)")]
         [Tooltip("Energy lost per enemy hit.")]
         [Min(0f)] public float hitEnergyLoss = 34f;
@@ -110,12 +163,27 @@ namespace Ojas.Player
         [Tooltip("A surface counts as ground only if its normal's Y is at least this (0.7 = slopes up to about 45 degrees).")]
         [Range(0f, 1f)] public float minGroundNormalY = 0.7f;
 
-        [Header("Jump flip - visual only (GDD 5.1)")]
-        [Tooltip("Degrees the visual rotates during a jump, in the facing direction.")]
-        public float flipAngle = 90f;
+        [Header("Lean and tilt - visual only (GDD 5.1)")]
+        [Tooltip("Forward lean in degrees at full slide speed (the knight leans into the run).")]
+        [Range(0f, 20f)] public float leanMaxAngle = 7f;
 
-        [Tooltip("Duration of the eased flip, in seconds. Snaps to the nearest 90 degrees on landing.")]
-        [Min(0.01f)] public float flipDuration = 0.3f;
+        [Tooltip("Air tilt in degrees per unit/s of vertical speed: nose up while rising, down while falling.")]
+        [Range(0f, 5f)] public float airTiltPerSpeed = 1.4f;
+
+        [Tooltip("Largest air tilt in degrees.")]
+        [Range(0f, 30f)] public float airTiltMax = 13f;
+
+        [Tooltip("Spring stiffness of the lean/tilt. Higher = snappier.")]
+        [Min(1f)] public float tiltStiffness = 220f;
+
+        [Tooltip("Spring damping of the lean/tilt. Lower = more wobble/overshoot.")]
+        [Min(0f)] public float tiltDamping = 17f;
+
+        [Tooltip("Time to turn around (the sprite mirrors through a thin 'paper turn'), in seconds.")]
+        [Min(0.01f)] public float turnDuration = 0.13f;
+
+        [Tooltip("Visual scale right after a jump starts (X thinner, Y taller); springs back to 1 x 1.")]
+        public Vector2 jumpStretchScale = new Vector2(0.86f, 1.16f);
 
         [Header("Landing squash - visual only (GDD 5.1)")]
         [Tooltip("Visual scale at full squash strength (X wider, Y shorter).")]

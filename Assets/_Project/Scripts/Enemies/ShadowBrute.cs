@@ -30,6 +30,9 @@ namespace Ojas.Enemies
 
         protected override EnemyConfig BaseConfig => config;
 
+        // The charge itself hits harder than a plain touch.
+        protected override float ContactDamage => State == EnemyState.Attack && phase == Phase.Charge ? config.chargeDamage : config.contactDamage;
+
         protected override void Awake()
         {
             base.Awake();

@@ -479,6 +479,7 @@ namespace Ojas.EditorTools.Build
             OjasPrefabFactory.Set(hint, "glow", glow);
             var so = new SerializedObject(hint);
             so.FindProperty("dismiss").enumValueIndex = (int)(strike ? Ojas.UI.TutorialHint.Dismiss.WhenSpiritFreed : Ojas.UI.TutorialHint.Dismiss.WhenPassed);
+            so.FindProperty("touchText").stringValue = Ojas.UI.TutorialHint.TouchTextFor(text.text); // phones show touch wording
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -586,6 +587,9 @@ namespace Ojas.EditorTools.Build
             so.FindProperty("levelNumber").intValue = 1;
             so.ApplyModifiedPropertiesWithoutUndo();
             ResultsScreenBuilder.Build(lm, NextScene);
+            TouchControlsBuilder.AddToOpenScene();
+            OjasJuiceSetup.AddToOpenScene(true, false, false); // dash on (player's choice); feel systems off (LevelAbilities)
+            HealthSetup.AddToOpenScene(); // light energy bar (energy = health)
 
             var pm = new SerializedObject(systems.GetComponent<PoolManager>());
             SerializedProperty pools = pm.FindProperty("vfxPools");

@@ -18,6 +18,7 @@ namespace Ojas.Systems
         private const string MusicVolumeParam = "MusicVolume";
         private const string SfxVolumeParam = "SfxVolume";
         private const string MusicPrefKey = "ojas.settings.musicVolume";
+        private const string MusicSetPrefKey = "ojas.settings.musicSet";
         private const string SfxPrefKey = "ojas.settings.sfxVolume";
 
         public static AudioManager Instance { get; private set; }
@@ -51,6 +52,24 @@ namespace Ojas.Systems
         private float lightLayerLevel;
         private float lightLayerTarget;
         private float duckLevel = 1f;
+        private float flowLift;        // 0..1 extra light-layer volume while Ojas is in flow
+        private float flowLiftTarget;
+
+        // Major pentatonic steps (semitones 0 2 4 7 9 12 14 16) as pitch ratios: orb chains climb a scale that
+        // always sounds sweet, never a wrong note.
+        private static readonly float[] PentatonicPitch =
+            { 1f, 1.12246f, 1.25992f, 1.49831f, 1.68179f, 2f, 2.24492f, 2.51984f };
+
+        /// <summary>Pitch ratio for step n of a climbing major pentatonic scale (clamped to the table).</summary>
+        public static float PentatonicStep(int step)
+        {
+            if (step < 0) step = 0;
+            if (step >= PentatonicPitch.Length) step = PentatonicPitch.Length - 1;
+            return PentatonicPitch[step];
+        }
+
+        /// <summary>Flow state 0..1: the music's light layer swells a little, even before a Diya is lit.</summary>
+        public void SetFlowLift(float amount01) => flowLiftTarget = Mathf.Clamp01(amount01);
         private float duckTarget = 1f;
 
         private float lastOrbTime = float.NegativeInfinity;
@@ -65,6 +84,25 @@ namespace Ojas.Systems
             get => musicVolume;
             set { musicVolume = Mathf.Clamp01(value); ApplyVolumes(); PlayerPrefs.SetFloat(MusicPrefKey, musicVolume); PlayerPrefs.Save(); }
         }
+
+        /// <summary>
+        /// Which level music set plays (Classic or Shadow). Saved immediately; restarts the level music if it is playing.
+        /// Falls back to Classic if the Shadow clips are missing.
+        /// </summary>
+        public MusicSet CurrentMusicSet
+        {
+            get => musicSet;
+            set
+            {
+                if (value == musicSet) return;
+                musicSet = value;
+                PlayerPrefs.SetInt(MusicSetPrefKey, (int)value);
+                PlayerPrefs.Save();
+                if (musicPlaying) PlayLevelMusic();
+            }
+        }
+
+        private MusicSet musicSet = MusicSet.Classic;
 
         /// <summary>Sound effects volume 0..1 (settings). Saved immediately.</summary>
         public float SfxVolume
@@ -100,6 +138,8 @@ namespace Ojas.Systems
 
             musicVolume = PlayerPrefs.GetFloat(MusicPrefKey, 1f);
             sfxVolume = PlayerPrefs.GetFloat(SfxPrefKey, 1f);
+            int defaultSet = library != null ? (int)library.defaultMusicSet : 0;
+            musicSet = PlayerPrefs.GetInt(MusicSetPrefKey, defaultSet) == (int)MusicSet.Shadow ? MusicSet.Shadow : MusicSet.Classic;
         }
 
         private AudioSource CreateSource(string sourceName, AudioMixerGroup group, bool loop)
@@ -262,8 +302,10 @@ namespace Ojas.Systems
             if (library == null) return;
             darkSource.Stop();
             lightSource.Stop();
-            darkSource.clip = library.darkLayer;
-            lightSource.clip = library.lightLayer;
+            bool shadow = musicSet == MusicSet.Shadow && library.shadowDarkLayer != null;
+            if (musicSet == MusicSet.Shadow && !shadow) Debug.LogWarning("[AudioManager] Shadow music clips are not assigned; playing Classic.", this);
+            darkSource.clip = shadow ? library.shadowDarkLayer : library.darkLayer;
+            lightSource.clip = shadow ? library.shadowLightLayer : library.lightLayer;
             lightLayerLevel = 0f;
             lightLayerTarget = 0f;
             duckLevel = duckTarget = 1f;
@@ -292,7 +334,7 @@ namespace Ojas.Systems
             // Equal-power crossfade between the level layers and the boss track.
             float level = Mathf.Cos(bossLevel * Mathf.PI * 0.5f), boss = Mathf.Sin(bossLevel * Mathf.PI * 0.5f);
             darkSource.volume = baseVolume * duckLevel * level;
-            lightSource.volume = baseVolume * duckLevel * lightLayerLevel * level;
+            lightSource.volume = baseVolume * duckLevel * Mathf.Min(1f, lightLayerLevel + flowLift) * level;
             bossSource.volume = baseVolume * duckLevel * boss;
         }
 
@@ -338,6 +380,7 @@ namespace Ojas.Systems
             if (musicPlaying)
             {
                 lightLayerLevel = Mathf.MoveTowards(lightLayerLevel, lightLayerTarget, dt / library.lightLayerFadeTime);
+                flowLift = Mathf.MoveTowards(flowLift, flowLiftTarget, dt * 0.8f);
                 duckLevel = Mathf.MoveTowards(duckLevel, duckTarget, dt / library.musicDuckTime);
                 bossLevel = Mathf.MoveTowards(bossLevel, bossTarget, dt / chaseCrossfadeTime);
                 if (bossLevel <= 0f && bossTarget <= 0f && bossSource.isPlaying) bossSource.Stop();
@@ -358,7 +401,7 @@ namespace Ojas.Systems
             float now = Time.time;
             orbChainStep = now - lastOrbTime <= library.orbChainWindow ? Mathf.Min(orbChainStep + 1, library.orbChainMaxSteps) : 0;
             lastOrbTime = now;
-            PlayInternal(GameSound.OrbCollect, 1f, 1f + orbChainStep * library.orbChainPitchStep);
+            PlayInternal(GameSound.OrbCollect, 1f, PentatonicStep(orbChainStep)); // climbs a major pentatonic scale
         }
 
         // GDD 5.14: the boss track crossfades in while the hand chases Ojas, and out when the chase ends.

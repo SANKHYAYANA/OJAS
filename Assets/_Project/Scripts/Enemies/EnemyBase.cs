@@ -54,6 +54,13 @@ namespace Ojas.Enemies
         public EnemyState State { get; private set; }
         public bool IsAlive => State != EnemyState.Dead;
         public int Health { get; private set; }
+        public int MaxHealth => BaseConfig != null ? BaseConfig.maxHealth : 1;
+
+        /// <summary>Raised when health changes (hit, or reset when Ojas respawns). Arguments: current, max.</summary>
+        public event System.Action<int, int> HealthChanged;
+
+        /// <summary>Light energy Ojas loses on touching this enemy right now (the Brute hits harder while charging).</summary>
+        protected virtual float ContactDamage => BaseConfig.contactDamage;
         public int Facing { get; private set; } = 1;
 
         protected Rigidbody2D rb;
@@ -233,7 +240,8 @@ namespace Ojas.Enemies
                 return false;
             }
 
-            Health -= hit.Damage;
+            Health = Mathf.Max(0, Health - hit.Damage);
+            HealthChanged?.Invoke(Health, BaseConfig.maxHealth);
             flashUntil = Time.time + BaseConfig.hitFlashTime;
             if (Health <= 0)
             {
@@ -288,7 +296,7 @@ namespace Ojas.Enemies
             }
 
             if (now < noContactUntil || !ContactHurts) return;
-            player.Hurt(rb.position);
+            player.Hurt(rb.position, ContactDamage);
         }
 
         private void Die(bool effects)
@@ -302,6 +310,7 @@ namespace Ojas.Enemies
             if (edgeSmoke != null) edgeSmoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             OnDied();
             if (!effects) return;
+            GameEvents.RaiseEnemyKilled(DeathPosition);
 
             if (PoolManager.Instance != null) PoolManager.Instance.PlayVfx(deathVfx, DeathPosition);
             AudioManager.PlayAt(GameSound.EnemyDie, DeathPosition);
@@ -326,6 +335,7 @@ namespace Ojas.Enemies
             rb.linearVelocity = Vector2.zero;
             kinematicKnock = Vector2.zero;
             Health = BaseConfig.maxHealth;
+            HealthChanged?.Invoke(Health, BaseConfig.maxHealth);
             flashUntil = warnUntil = float.NegativeInfinity;
             SetFacing(spawnFacing);
             SetVisualSquash(Vector2.one);

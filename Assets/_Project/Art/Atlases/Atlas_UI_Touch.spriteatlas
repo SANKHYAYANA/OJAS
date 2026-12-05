@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Atlas_UI_Touch
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: Android
+      m_MaxTextureSize: 1024
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: 50
+      m_TextureCompression: 1
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 1
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 0
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: c255ce7889ce0b746a80b4d4ed744959, type: 3}
+    - {fileID: 21300000, guid: 4e5bf4ffdd53dae44b5fcd8f117cd928, type: 3}
+    - {fileID: 21300000, guid: 316bf8e3d6a64e441ad17c76a0e64399, type: 3}
+    - {fileID: 21300000, guid: 8281f9d5db179d44194dab97f91589d7, type: 3}
+    - {fileID: 21300000, guid: 8521dcec12f4dc74983861ba96f59c68, type: 3}
+    - {fileID: 21300000, guid: df3f16eee1a49564c9a2aba0fb335910, type: 3}
+    - {fileID: 21300000, guid: 942c524e2dbb4674ca8acc144160d02d, type: 3}
+    - {fileID: 21300000, guid: c502a5995b863d94ba17c6dfcc104171, type: 3}
+    - {fileID: 21300000, guid: afd3fa0876cd20d4b9c0b61ad934beb0, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 316bf8e3d6a64e441ad17c76a0e64399: 21300000
+    - 8281f9d5db179d44194dab97f91589d7: 21300000
+    - afd3fa0876cd20d4b9c0b61ad934beb0: 21300000
+    - c255ce7889ce0b746a80b4d4ed744959: 21300000
+    - c502a5995b863d94ba17c6dfcc104171: 21300000
+    - 8521dcec12f4dc74983861ba96f59c68: 21300000
+    - 942c524e2dbb4674ca8acc144160d02d: 21300000
+    - df3f16eee1a49564c9a2aba0fb335910: 21300000
+    - 4e5bf4ffdd53dae44b5fcd8f117cd928: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: 316bf8e3d6a64e441ad17c76a0e64399, type: 3}
+  - {fileID: 21300000, guid: 8281f9d5db179d44194dab97f91589d7, type: 3}
+  - {fileID: 21300000, guid: afd3fa0876cd20d4b9c0b61ad934beb0, type: 3}
+  - {fileID: 21300000, guid: c255ce7889ce0b746a80b4d4ed744959, type: 3}
+  - {fileID: 21300000, guid: c502a5995b863d94ba17c6dfcc104171, type: 3}
+  - {fileID: 21300000, guid: 8521dcec12f4dc74983861ba96f59c68, type: 3}
+  - {fileID: 21300000, guid: 942c524e2dbb4674ca8acc144160d02d, type: 3}
+  - {fileID: 21300000, guid: df3f16eee1a49564c9a2aba0fb335910, type: 3}
+  - {fileID: 21300000, guid: 4e5bf4ffdd53dae44b5fcd8f117cd928, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - Touch_Ripple
+  - Touch_Halo
+  - Touch_Strike
+  - Touch_Disc
+  - Touch_CooldownRing
+  - Touch_Chevron
+  - Touch_Dash
+  - Touch_Jump
+  - Touch_Rim
+  m_RenderDataMap: {}
+  m_Tag: Atlas_UI_Touch
+  m_IsVariant: 0

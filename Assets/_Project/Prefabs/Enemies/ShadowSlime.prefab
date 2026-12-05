@@ -306,6 +306,7 @@ GameObject:
   - component: {fileID: 2572400033777953302}
   - component: {fileID: 2419251163097576803}
   - component: {fileID: 5613896451037154213}
+  - component: {fileID: 3377479504925787325}
   m_Layer: 11
   m_Name: ShadowSlime
   m_TagString: Untagged
@@ -431,6 +432,30 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4352
   config: {fileID: 11400000, guid: 25fa443408949c243930a5c4a29f34c9, type: 2}
+--- !u!114 &3377479504925787325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4943817437770663549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7024df4ff12b44b45ac7cc7ce8a48895, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.EnemyHealthPips
+  enemy: {fileID: 5613896451037154213}
+  pipSprite: {fileID: 21300000, guid: cc9c9924fd785064fbeebb83e6fcaa03, type: 3}
+  pipMaterial: {fileID: 2100000, guid: 058e570ad67d07042bc8bc7bdde0e3b6, type: 2}
+  height: 1.3
+  spacing: 0.34
+  pipSize: 0.27
+  sortingOrder: 40
+  fullColor: {r: 1, g: 0.22, b: 0.16, a: 1}
+  emptyColor: {r: 0.22, g: 0.05, b: 0.05, a: 0.75}
+  showTime: 1.6
+  fadeTime: 0.35
+  popTime: 0.22
 --- !u!1 &6874422620033726709
 GameObject:
   m_ObjectHideFlags: 0

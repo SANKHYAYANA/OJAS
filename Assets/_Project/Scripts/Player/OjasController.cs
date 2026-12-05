@@ -37,10 +37,31 @@ namespace Ojas.Player
         /// </summary>
         public static event Action<Collider2D> StoodOn;
 
+        /// <summary>Raised when a dash ends. Argument: true if it ran its full length, false if cut short (wall, blocked hit, knockback).</summary>
+        public event Action<bool> DashEnded;
+
+        /// <summary>Raised on a rhythm jump (jumping right as Ojas lands). Argument: rhythm jumps in a row (1, 2, ...).</summary>
+        public event Action<int> RhythmJumped;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => StoodOn = null;
 
         public bool IsGrounded => isGrounded;
+
+        /// <summary>True during a dash (no gravity, fixed speed).</summary>
+        public bool IsDashing => dashing;
+
+        /// <summary>Direction of the current or last dash (+1 right, -1 left).</summary>
+        public int DashDirection => dashDirection;
+
+        /// <summary>True if the last dash was stopped by a wall (for the bonk).</summary>
+        public bool DashHitWall => dashHitWall;
+
+        /// <summary>Current extra max speed from rhythm jumps (0 = none, 0.1 = +10%).</summary>
+        public float SpeedBonus => speedBonus;
+
+        /// <summary>Bounce rhythm on/off (set by OjasAbilities from the scene's LevelAbilities).</summary>
+        public bool RhythmEnabled { get; set; }
 
         /// <summary>Current Rigidbody2D velocity.</summary>
         public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
@@ -82,12 +103,25 @@ namespace Ojas.Player
         private float lungeUntil = float.NegativeInfinity;
         private float lungeSpeed;
 
+        private BoxCollider2D box;
+        private readonly RaycastHit2D[] dashHits = new RaycastHit2D[MaxGroundHits];
+        private bool dashing;
+        private bool dashHitWall;
+        private int dashDirection = 1;
+        private float dashUntil;
+        private float dashSpeed;
+
+        private float lastLandTime = float.NegativeInfinity;
+        private int rhythmCount;
+        private float speedBonus;
+
         /// <summary>The collider Ojas is standing on, or null in the air.</summary>
         public Collider2D GroundCollider => isGrounded ? groundCollider : null;
 
         /// <summary>Knocks Ojas with a velocity and blocks steering for a moment (enemy hits).</summary>
         public void Knockback(Vector2 velocity, float controlLockTime)
         {
+            if (dashing) StopDash(false);
             rb.linearVelocity = velocity;
             jumpRising = false;
             lungeUntil = float.NegativeInfinity;
@@ -115,9 +149,70 @@ namespace Ojas.Player
             lastFallSpeed = 0f;
         }
 
+        /// <summary>
+        /// Starts a dash in a direction (GDD 5.5): dashDistance units in dashDuration seconds, no gravity.
+        /// Rules (cooldown, air charges, unlock) live in OjasAbilities; this only moves the body.
+        /// </summary>
+        public void StartDash(int direction)
+        {
+            dashDirection = direction >= 0 ? 1 : -1;
+            facing = dashDirection;
+            dashSpeed = config.dashDistance / config.dashDuration;
+            dashUntil = Time.time + config.dashDuration;
+            dashHitWall = false;
+            dashing = true;
+            jumpRising = false;
+            lungeUntil = float.NegativeInfinity;
+            controlLockedUntil = float.NegativeInfinity;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = new Vector2(dashDirection * dashSpeed, 0f);
+        }
+
+        /// <summary>Ends the dash early (a blocked hit). Keeps momentum unless <paramref name="keepMomentum"/> is false.</summary>
+        public void StopDash(bool keepMomentum)
+        {
+            if (!dashing) return;
+            dashing = false;
+            rb.gravityScale = config.gravityScale;
+            float exit = keepMomentum ? dashDirection * config.maxSlideSpeed * config.dashExitSpeed : 0f;
+            rb.linearVelocity = new Vector2(exit, 0f);
+            DashEnded?.Invoke(keepMomentum);
+        }
+
+        // One physics step of a dash (ends it when time is up or a real wall is hit).
+        private void DashStep(float now, float dt)
+        {
+            if (now >= dashUntil) { StopDash(true); return; }
+
+            // Corner forgiveness: if the step would hit a wall whose top is just above Ojas's feet, lift him over it.
+            if (box != null && config.dashCornerCorrection > 0f)
+            {
+                Vector2 dir = new Vector2(dashDirection, 0f);
+                float step = dashSpeed * dt + 0.02f;
+                int count = rb.Cast(dir, groundFilter, dashHits, step);
+                bool wall = false;
+                for (int i = 0; i < count; i++) if (Mathf.Abs(dashHits[i].normal.x) > 0.7f) { wall = true; break; }
+                if (wall)
+                {
+                    Vector2 size = box.size * 0.96f;
+                    Vector2 origin = rb.position + box.offset;
+                    float lifted = -1f;
+                    for (int k = 1; k <= 3 && lifted < 0f; k++)
+                    {
+                        float lift = config.dashCornerCorrection * k / 3f;
+                        if (Physics2D.BoxCast(origin + Vector2.up * lift, size, 0f, dir, groundFilter, dashHits, step) == 0) lifted = lift;
+                    }
+                    if (lifted > 0f) rb.position += Vector2.up * (lifted + 0.01f);
+                    else { dashHitWall = true; StopDash(false); return; } // a real wall: stop dead (the bonk is handled by the feel layer)
+                }
+            }
+            rb.linearVelocity = new Vector2(dashDirection * dashSpeed, 0f);
+        }
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            box = GetComponent<BoxCollider2D>();
 
             bool valid = true;
             if (config == null) { Debug.LogError($"[OjasController] '{name}': OjasConfig is not assigned. Disabling.", this); valid = false; }
@@ -159,6 +254,9 @@ namespace Ojas.Player
             lastFallSpeed = 0f;
             lastGroundedTime = float.NegativeInfinity;
             lastJumpPressedTime = float.NegativeInfinity;
+            if (dashing) StopDash(false);
+            rhythmCount = 0;
+            speedBonus = 0f;
             controlLockedUntil = float.NegativeInfinity;
             lungeUntil = float.NegativeInfinity;
             groundCollider = null;
@@ -182,9 +280,24 @@ namespace Ojas.Player
                 if (!wasGrounded)
                 {
                     jumpRising = false;
+                    lastLandTime = now;
                     Landed?.Invoke(lastFallSpeed);
                 }
                 if (!wasGrounded || groundCollider != previousGround) StoodOn?.Invoke(groundCollider);
+
+                // Rhythm bonus fades if Ojas stays on the ground or slows down.
+                if (rhythmCount > 0 && (now - lastLandTime > config.rhythmResetTime || Mathf.Abs(v.x) < config.maxSlideSpeed * 0.5f))
+                {
+                    rhythmCount = 0;
+                    speedBonus = 0f;
+                }
+            }
+
+            if (dashing)
+            {
+                DashStep(now, dt);
+                if (!isGrounded) lastFallSpeed = 0f;
+                return;
             }
 
             // Moving platforms: steer relative to the platform so Ojas is carried along.
@@ -203,7 +316,7 @@ namespace Ojas.Player
             }
             else if (now >= controlLockedUntil)
             {
-                float targetX = moveX * config.maxSlideSpeed;
+                float targetX = moveX * config.maxSlideSpeed * (1f + speedBonus);
                 float decel = isGrounded ? config.GroundDeceleration : config.AirDeceleration;
                 float rate;
                 if (!hasInput) rate = decel;
@@ -224,6 +337,13 @@ namespace Ojas.Player
             if (jumpBuffered && canJump && !jumpRising)
             {
                 v.y = config.HoldJumpVelocity + Mathf.Max(0f, groundVelocity.y);
+                // Rhythm jump: jumping right as Ojas lands keeps a small, capped speed bonus going.
+                bool rhythm = RhythmEnabled && isGrounded && now - lastLandTime <= config.rhythmWindow && Mathf.Abs(v.x) >= config.maxSlideSpeed * 0.5f;
+                if (rhythm)
+                {
+                    rhythmCount++;
+                    speedBonus = Mathf.Min(rhythmCount * config.rhythmSpeedStep, config.rhythmSpeedMax);
+                }
                 jumpRising = true;
                 jumpStartTime = now;
                 jumpStartY = rb.position.y;
@@ -231,6 +351,7 @@ namespace Ojas.Player
                 lastGroundedTime = float.NegativeInfinity;    // consume coyote time
                 isGrounded = false;
                 Jumped?.Invoke();
+                if (rhythm) RhythmJumped?.Invoke(rhythmCount);
             }
             else if (jumpRising)
             {

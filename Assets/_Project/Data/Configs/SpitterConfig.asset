@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f483bdd7b982212469f05332278cee53, type: 3}
   m_Name: SpitterConfig
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.SpitterConfig
-  maxHealth: 1
+  maxHealth: 3
+  contactDamage: 30
   hitFlashTime: 0.08
   hitStunTime: 0.3
   knockbackScale: 1
@@ -26,3 +27,4 @@ MonoBehaviour:
   orbGravity: 8
   orbLifetime: 4
   orbPoolSize: 3
+  orbDamage: 20

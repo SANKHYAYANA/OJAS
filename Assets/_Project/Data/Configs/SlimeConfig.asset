@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6dc5b349ebdc67b49854b0cdc0a70064, type: 3}
   m_Name: SlimeConfig
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.SlimeConfig
-  maxHealth: 1
+  maxHealth: 2
+  contactDamage: 25
   hitFlashTime: 0.08
   hitStunTime: 0.3
   knockbackScale: 1

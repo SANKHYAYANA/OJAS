@@ -33,6 +33,10 @@ namespace Ojas.Core
         /// <summary>Rahu's Shadow Chase started (true) or ended (false) (GDD 5.14).</summary>
         public static event Action<bool> ChaseChanged;
 
+        /// <summary>Raised when an enemy is defeated (any cause). Argument: where it died.</summary>
+        public static event Action<Vector2> EnemyKilled;
+        public static void RaiseEnemyKilled(Vector2 position) => EnemyKilled?.Invoke(position);
+
         public static void RaiseSpiritFreed() => SpiritFreed?.Invoke();
         public static void RaiseChaseChanged(bool active) => ChaseChanged?.Invoke(active);
 
@@ -55,6 +59,7 @@ namespace Ojas.Core
             LevelCompleted = null;
             SpiritFreed = null;
             ChaseChanged = null;
+            EnemyKilled = null;
         }
     }
 }

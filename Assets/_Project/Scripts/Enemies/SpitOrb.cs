@@ -56,10 +56,13 @@ namespace Ojas.Enemies
             DamageableRegistry.Unregister(hitbox);
         }
 
+        private float damage = 20f;
+
         internal void Bind(IObjectPool<SpitOrb> owner) => pool = owner;
 
-        internal void Launch(Vector2 position, Vector2 launchVelocity, float orbGravity, float lifetime)
+        internal void Launch(Vector2 position, Vector2 launchVelocity, float orbGravity, float lifetime, float energyDamage)
         {
+            damage = energyDamage;
             transform.position = position;
             rb.position = position;
             velocity = launchVelocity;
@@ -88,7 +91,7 @@ namespace Ojas.Enemies
         {
             if (!flying || !other.CompareTag("Player")) return;
             OjasDamage player = OjasDamage.Instance;
-            if (player != null) player.Hurt(rb.position);
+            if (player != null) player.Hurt(rb.position, damage);
             Burst(rb.position, false);
         }
 

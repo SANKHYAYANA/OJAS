@@ -74,3 +74,9 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Unity Android build tool temp output
+/.utmp/
+
+# Unity build temp files
+.utmp/

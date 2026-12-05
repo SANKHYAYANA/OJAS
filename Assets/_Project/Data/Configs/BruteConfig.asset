@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71c718be65cf5f14d9ac7009103397eb, type: 3}
   m_Name: BruteConfig
   m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.BruteConfig
-  maxHealth: 1
+  maxHealth: 4
+  contactDamage: 34
   hitFlashTime: 0.08
   hitStunTime: 0.3
   knockbackScale: 1
@@ -29,3 +30,4 @@ MonoBehaviour:
   chargeRecoverTime: 0.8
   chargeHeightTolerance: 1.5
   gravityScale: 3
+  chargeDamage: 50

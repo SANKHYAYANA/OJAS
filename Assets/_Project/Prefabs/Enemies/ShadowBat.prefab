@@ -5078,6 +5078,7 @@ GameObject:
   - component: {fileID: 6227594034201699716}
   - component: {fileID: 2199823273891428990}
   - component: {fileID: 8713676136236907483}
+  - component: {fileID: 7477619209873811811}
   m_Layer: 11
   m_Name: ShadowBat
   m_TagString: Untagged
@@ -5202,6 +5203,30 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4352
   config: {fileID: 11400000, guid: fe0dafca90b0d4d4bb320ef946ece5ba, type: 2}
+--- !u!114 &7477619209873811811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6791508928213681242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7024df4ff12b44b45ac7cc7ce8a48895, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.EnemyHealthPips
+  enemy: {fileID: 8713676136236907483}
+  pipSprite: {fileID: 21300000, guid: cc9c9924fd785064fbeebb83e6fcaa03, type: 3}
+  pipMaterial: {fileID: 2100000, guid: 058e570ad67d07042bc8bc7bdde0e3b6, type: 2}
+  height: 1.1
+  spacing: 0.34
+  pipSize: 0.27
+  sortingOrder: 40
+  fullColor: {r: 1, g: 0.22, b: 0.16, a: 1}
+  emptyColor: {r: 0.22, g: 0.05, b: 0.05, a: 0.75}
+  showTime: 1.6
+  fadeTime: 0.35
+  popTime: 0.22
 --- !u!1 &7644474633957417182
 GameObject:
   m_ObjectHideFlags: 0

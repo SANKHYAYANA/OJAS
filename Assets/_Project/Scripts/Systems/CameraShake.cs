@@ -45,6 +45,13 @@ namespace Ojas.Systems
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>A directional camera kick (the camera jolts along a direction, e.g. the way Ojas dashes).</summary>
+        public static void Kick(Vector2 direction, float strength)
+        {
+            if (Instance == null || !enabledCache || strength <= 0f) return;
+            Instance.source.GenerateImpulseWithVelocity(new Vector3(direction.x, direction.y, 0f) * strength);
+        }
+
         /// <summary>Shakes the camera. Strength 0.1 = light tap, 0.3 = heavy slam.</summary>
         public static void Shake(float strength)
         {

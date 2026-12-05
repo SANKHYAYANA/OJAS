@@ -232,6 +232,41 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 202a5d951c543c7498ddb608202b890a, type: 3}
     volume: 0.45
     pitchRange: {x: 0.55, y: 0.7}
+  - id: 36
+    clips:
+    - {fileID: 8300000, guid: 7c3806de6df847545bb971c2e1aa68f3, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.97, y: 1.03}
+  - id: 37
+    clips:
+    - {fileID: 8300000, guid: f754fd5139dd05847b59e207769bb5c0, type: 3}
+    volume: 0.95
+    pitchRange: {x: 0.96, y: 1.04}
+  - id: 38
+    clips:
+    - {fileID: 8300000, guid: c57293086d1ef6b47a56375b6282634d, type: 3}
+    volume: 0.45
+    pitchRange: {x: 1, y: 1}
+  - id: 39
+    clips:
+    - {fileID: 8300000, guid: ee42823c86acdbf4d968c066b1a56402, type: 3}
+    volume: 0.6
+    pitchRange: {x: 1, y: 1}
+  - id: 40
+    clips:
+    - {fileID: 8300000, guid: 6dbace6789773c2448ff4325191ac5a3, type: 3}
+    volume: 0.55
+    pitchRange: {x: 1, y: 1}
+  - id: 41
+    clips:
+    - {fileID: 8300000, guid: 2158725c7dce7494780e9e40708f5cae, type: 3}
+    volume: 0.5
+    pitchRange: {x: 1, y: 1}
+  - id: 42
+    clips:
+    - {fileID: 8300000, guid: 02a491c8980ef2e4fbe904383a58236f, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.95, y: 1.05}
   landMinFallSpeed: 1.5
   landFullVolumeFallSpeed: 18
   landMinVolume: 0.25
@@ -248,6 +283,9 @@ MonoBehaviour:
   orbChainMaxSteps: 8
   worldFullVolumeDistance: 11
   worldSilentDistance: 18
+  defaultMusicSet: 0
+  shadowDarkLayer: {fileID: 8300000, guid: 572ded3b785118242b1eecbeea184025, type: 3}
+  shadowLightLayer: {fileID: 8300000, guid: d217373c95bb806489025717ad3afcb7, type: 3}
   darkLayer: {fileID: 8300000, guid: 09a0aa6f97dc5f6468027cdead53d5bf, type: 3}
   lightLayer: {fileID: 8300000, guid: 1f8cac78ca8202a4ab720d443d6635aa, type: 3}
   menuMusic: {fileID: 8300000, guid: d2f291a1b9a6a0343bd4057c3800a0fc, type: 3}

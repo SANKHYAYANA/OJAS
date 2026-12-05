@@ -15,6 +15,8 @@ namespace Ojas.UI
         public enum Dismiss { WhenPassed, WhenSpiritFreed }
 
         [SerializeField] private TextMesh text;
+        [Tooltip("Text shown instead on phones and tablets (touch controls). Empty = same text everywhere.")]
+        [SerializeField, TextArea] private string touchText;
         [Tooltip("Optional soft glow behind the text.")]
         [SerializeField] private SpriteRenderer glow;
         [SerializeField] private Dismiss dismiss = Dismiss.WhenPassed;
@@ -22,6 +24,16 @@ namespace Ojas.UI
         [SerializeField, Min(0.05f)] private float fadeOutTime = 0.6f;
         [Tooltip("Gentle bob of the text, in units (secondary motion while shown).")]
         [SerializeField, Min(0f)] private float bob = 0.08f;
+
+        /// <summary>Touch wording for a keyboard hint (used by the level builders). Empty = keep the same text.</summary>
+        public static string TouchTextFor(string keyboardText)
+        {
+            if (keyboardText == null) return string.Empty;
+            if (keyboardText.StartsWith("A / D")) return "LEFT / RIGHT   move\nJUMP   jump  (hold for higher)";
+            if (keyboardText.StartsWith("J   Light Strike")) return "STRIKE   Light Strike\nbreak the cage, free the spirit";
+            if (keyboardText.Contains("(or J   Light Strike)")) return keyboardText.Replace("(or J   Light Strike)", "(or STRIKE)");
+            return string.Empty;
+        }
 
         private MeshRenderer textRenderer;
         private float textAlpha, glowAlpha;
@@ -33,6 +45,7 @@ namespace Ojas.UI
         {
             GetComponent<Collider2D>().isTrigger = true;
             if (text == null) { Debug.LogError($"[TutorialHint] '{name}': Text is not assigned. Disabling.", this); done = true; enabled = false; return; }
+            if (Application.isMobilePlatform && !string.IsNullOrEmpty(touchText)) text.text = touchText; // once, at load
             textRenderer = text.GetComponent<MeshRenderer>();
             textAlpha = text.color.a;
             textHome = text.transform.localPosition;

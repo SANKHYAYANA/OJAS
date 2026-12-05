@@ -101,7 +101,7 @@ namespace Ojas.Enemies
             Vector2 d = target - from;
             // Ballistic launch that reaches the target in time t under gravity g.
             Vector2 velocity = new Vector2(d.x / t, (d.y + 0.5f * g * t * t) / t);
-            pool.Get().Launch(from, velocity, g, config.orbLifetime);
+            pool.Get().Launch(from, velocity, g, config.orbLifetime, config.orbDamage);
             AudioManager.PlayAt(GameSound.SpitterSpit, from);
         }
 

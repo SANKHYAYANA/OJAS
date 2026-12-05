@@ -17,5 +17,7 @@ namespace Ojas.Enemies
         [Min(0.5f)] public float orbLifetime = 4f;
         [Tooltip("Spit orbs pooled per Spitter.")]
         [Range(1, 6)] public int orbPoolSize = 3;
+        [Tooltip("Light energy Ojas loses when a spit orb hits him.")]
+        [Min(0f)] public float orbDamage = 20f;
     }
 }

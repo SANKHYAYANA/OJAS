@@ -47,6 +47,9 @@ namespace Ojas.Player
 
         public OjasConfig Config => config;
 
+        /// <summary>Raised when an enemy or projectile hit lands (not on instant death).</summary>
+        public event System.Action Hit;
+
         private void Awake()
         {
             bool valid = true;
@@ -76,12 +79,13 @@ namespace Ojas.Player
         }
 
         /// <summary>
-        /// Enemy or projectile hit from a world position: loses energy and is knocked away from the source.
+        /// Enemy or projectile hit from a world position: loses energy (each enemy says how much; -1 = the default) and is knocked away from the source.
         /// Ignored while invulnerable or dead. Returns true if the hit landed.
         /// </summary>
-        public bool Hurt(Vector2 sourcePosition)
+        public bool Hurt(Vector2 sourcePosition, float energyLoss = -1f)
         {
             if (!enabled || dead || IsInvulnerable) return false;
+            if (controller != null && controller.IsDashing) return false; // enemies can't hurt a dashing Ojas (traps still can)
 
             float now = Time.time;
             invulnerableUntil = now + config.invulnerabilityTime;
@@ -98,7 +102,8 @@ namespace Ojas.Player
             CameraShake.Shake(0.15f);
             if (PoolManager.Instance != null) PoolManager.Instance.PlayVfx(hitVfx, transform.position);
 
-            energy.Drain(config.hitEnergyLoss); // may reach 0: RespawnController handles that death
+            Hit?.Invoke();
+            energy.Drain(energyLoss >= 0f ? energyLoss : config.hitEnergyLoss); // may reach 0: RespawnController handles that death
             return true;
         }
 

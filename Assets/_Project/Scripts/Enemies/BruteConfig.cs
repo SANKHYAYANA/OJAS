@@ -20,5 +20,7 @@ namespace Ojas.Enemies
         [Tooltip("Ojas must be within this height difference for a charge, in units.")]
         [Min(0f)] public float chargeHeightTolerance = 1.5f;
         public float gravityScale = 3f;
+        [Tooltip("Light energy Ojas loses when hit by the charge itself (a plain touch uses Contact Damage).")]
+        [Min(0f)] public float chargeDamage = 50f;
     }
 }

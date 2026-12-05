@@ -19,7 +19,11 @@ namespace Ojas.Player
         [SerializeField] private PooledVfx landDust;
         [SerializeField] private PooledVfx slideSparks;
 
+        private const float StartDustSpeed = 2.5f; // units/s: crossing this from a standstill kicks up dust
+        private const float StopSpeed = 0.6f;
+
         private int lastFacing;
+        private bool running;
         private float sparkReadyTime;
 
         private void Awake()
@@ -59,6 +63,8 @@ namespace Ojas.Player
 
         private void FixedUpdate()
         {
+            CheckStartDust();
+
             int facing = controller.FacingDirection;
             if (facing == lastFacing) return;
             lastFacing = facing;
@@ -68,6 +74,19 @@ namespace Ojas.Player
             if (Time.time < sparkReadyTime) return;
             sparkReadyTime = Time.time + config.slideSparkCooldown;
             Play(slideSparks, Feet, vx < 0f, 1f);
+        }
+
+        // A small puff behind the feet when Ojas starts running from a standstill.
+        private void CheckStartDust()
+        {
+            float speed = Mathf.Abs(controller.Velocity.x);
+            if (!controller.IsGrounded) { running = speed > StopSpeed; return; }
+            if (!running && speed > StartDustSpeed)
+            {
+                running = true;
+                Play(jumpPuff, Feet - Vector3.right * (controller.FacingDirection * 0.3f), controller.FacingDirection > 0, 0.45f);
+            }
+            else if (running && speed < StopSpeed) running = false;
         }
 
         private static void Play(PooledVfx vfx, Vector3 position, bool flip, float intensity)

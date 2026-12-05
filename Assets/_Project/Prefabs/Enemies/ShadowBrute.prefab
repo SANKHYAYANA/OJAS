@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8070676780308546478}
   - component: {fileID: 6932581389901271727}
   - component: {fileID: 5121753581333832001}
+  - component: {fileID: 6760275036749014420}
   m_Layer: 11
   m_Name: ShadowBrute
   m_TagString: Untagged
@@ -139,6 +140,30 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 78e28e959835ad44f821b736205d02aa, type: 2}
   impactVfx: {fileID: 5590351613670285956, guid: a163ed35f63eaa64c8e72f7c83ffa7c7, type: 3}
   deflectVfx: {fileID: 554988348880620148, guid: 657c7a98f9281dd4092c864d85aba1a1, type: 3}
+--- !u!114 &6760275036749014420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2850120349572273080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7024df4ff12b44b45ac7cc7ce8a48895, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ojas.Enemies.EnemyHealthPips
+  enemy: {fileID: 5121753581333832001}
+  pipSprite: {fileID: 21300000, guid: cc9c9924fd785064fbeebb83e6fcaa03, type: 3}
+  pipMaterial: {fileID: 2100000, guid: 058e570ad67d07042bc8bc7bdde0e3b6, type: 2}
+  height: 2.8
+  spacing: 0.34
+  pipSize: 0.27
+  sortingOrder: 40
+  fullColor: {r: 1, g: 0.22, b: 0.16, a: 1}
+  emptyColor: {r: 0.22, g: 0.05, b: 0.05, a: 0.75}
+  showTime: 1.6
+  fadeTime: 0.35
+  popTime: 0.22
 --- !u!1 &2958742550459641236
 GameObject:
   m_ObjectHideFlags: 0

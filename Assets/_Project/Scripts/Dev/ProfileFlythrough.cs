@@ -178,6 +178,8 @@ namespace Ojas.Dev
         private int gcCount = -1;
         private float worstCleanVisibleDt, worstCleanVisibleAt, worstDirtyVisibleDt, worstDirtyVisibleAt;
         private long rawDrawMax;
+        private long lastGoodDraws;
+        private int emptyCounterFrames, emptyCounterTotal, mergedCounterFrames, drawFrames;
 
         private void OnBeginCamera(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera cam) { if (cam == mainCam) rendersThisFrame++; }
 
@@ -216,7 +218,27 @@ namespace Ojas.Dev
             long rawD = drawRec.LastValue;
             if (rawD > rawDrawMax) rawDrawMax = rawD;
             if (rendersLastFrame > 1) doubleRenderFrames++;
-            long d = rawD / rendersLastFrame, b = batchRec.LastValue / rendersLastFrame;
+            long rawB = batchRec.LastValue;
+            // In the Editor the render counters sometimes arrive late: a frame reads 0, and a later frame carries two
+            // frames' worth (e.g. 71, 0, 0, 142, 71), with one camera render per frame. Skip the empty reads and split
+            // the merged one back into per-frame values, so it is not reported as a 140+ draw-call frame.
+            if (rawD <= 0)
+            {
+                emptyCounterFrames++;
+                emptyCounterTotal++;
+                if (completeAt > 0f && t > completeAt + 4f) Finish();
+                return;
+            }
+            long split = rendersLastFrame;
+            if (emptyCounterFrames > 0 && lastGoodDraws > 0 && rawD > lastGoodDraws * 3 / 2)
+            {
+                split = System.Math.Max(split, (long)Mathf.Clamp(Mathf.RoundToInt(rawD / (float)lastGoodDraws), 1, emptyCounterFrames + 1));
+                mergedCounterFrames++;
+            }
+            emptyCounterFrames = 0;
+            long d = rawD / split, b = rawB / split;
+            lastGoodDraws = d;
+            drawFrames++;
             drawSum += d; batchSum += b;
             if (d > drawMax) drawMax = d;
             if (d > 100)
@@ -230,7 +252,7 @@ namespace Ojas.Dev
             if (gameplay && b > batchMaxGameplay) batchMaxGameplay = b;
             if (gameplay && dt > worstGameplayDt) { worstGameplayDt = dt; worstGameplayAt = rb.position.x; }
             if (b > batchMax) batchMax = b;
-            if (setPassRec.LastValue > setPassMax) setPassMax = setPassRec.LastValue;
+            if (setPassRec.LastValue / split > setPassMax) setPassMax = setPassRec.LastValue / split;
 
             if ((frames & 7) == 0)
             {
@@ -268,11 +290,12 @@ namespace Ojas.Dev
                 "Game work per frame (PlayerLoop, without the Editor): avg {40:F2} ms, worst during gameplay {41:F1} ms (at x {42:F0})",
                 sumDt, frames, warmup, frames / sumDt, worstDt * 1000f, worstAt,
                 gcFrames, gcBytesTotal, gcWorst, gcWorstAt,
-                frames > 0 ? (double)drawSum / frames : 0, drawMax, frames > 0 ? (double)batchSum / frames : 0, batchMax, setPassMax,
+                drawFrames > 0 ? (double)drawSum / drawFrames : 0, drawMax, drawFrames > 0 ? (double)batchSum / drawFrames : 0, batchMax, setPassMax,
                 particleSamples > 0 ? (double)particlesSum / particleSamples : 0, particlesMax, particlesMaxAt, systems.Length,
                 completeAt, worstGameplayDt * 1000f, worstGameplayAt, drawMaxGameplay, drawMaxAt, batchMaxGameplay, particlesMaxGameplay, particlesMaxGameplayAt, worstVisibleDt * 1000f, worstVisibleAt, over100, gapMin, gapMax, offScreenSteps, chaseSteps,
                 doubleRenderFrames, rawDrawMax, worstCleanVisibleDt * 1000f, worstCleanVisibleAt, worstDirtyVisibleDt * 1000f, worstDirtyVisibleAt,
                 frames > 0 ? gameMsSum / frames : 0, worstGameMs, worstGameAt);
+            Report += string.Format("\nRender counters (Editor): {0} empty reads skipped, {1} late merged reads split back into per-frame values", emptyCounterTotal, mergedCounterFrames);
             Debug.Log("[ProfileFlythrough]\n" + Report);
         }
     }

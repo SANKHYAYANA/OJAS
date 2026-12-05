@@ -8,6 +8,7 @@ namespace Ojas.Core
     {
         LightStrike = 0,
         Stomp = 1,
+        Dash = 2,
     }
 
     /// <summary>One hit from Ojas (GDD 5.12 Light Strike, 6.2 stomp).</summary>

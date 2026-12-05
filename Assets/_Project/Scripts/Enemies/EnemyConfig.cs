@@ -10,6 +10,8 @@ namespace Ojas.Enemies
     {
         [Header("Health and hits")]
         [Min(1)] public int maxHealth = 1;
+        [Tooltip("Light energy Ojas loses when he touches this enemy (Ojas has 100).")]
+        [Min(0f)] public float contactDamage = 34f;
         [Tooltip("White flash on being hit, in seconds.")]
         [Min(0f)] public float hitFlashTime = 0.08f;
         [Tooltip("Time the enemy is stunned by an ordinary hit (knockback), in seconds.")]

@@ -78,12 +78,13 @@ There are three kinds of characters in World 1: the hero Ojas, the villain Rahu,
 
 ### Ojas (player)
 
-- **What:** a small glowing golden cube of divine energy with a simple sun/lotus symbol on its face.
-- **Personality:** brave, curious, a little playful. Expresses emotion only through the face symbol (brightness and pulse), squash and stretch, and small sounds.
-- **Look:** warm golden body with slightly rounded corners, a brighter warm-white sun/lotus symbol on the face, soft outer glow, faint particle trail while moving.
+- **What:** a small knight-cube of divine light: a dark stone cube wearing a steel knight helmet, with a golden sun emblem and two glowing golden eyes. Reference art: Docs/Reference/Ojas_Knight_Reference.png.
+- **Personality:** brave, curious, a little playful. Expresses emotion through its glowing eyes (five expressions, blinks, eyes look where it is going), the sun emblem's pulse, squash and stretch, and small sounds.
+- **Look:** dark brown-black stone body with rounded corners and faint cracks, grey steel helmet with a raised visor, golden sun emblem on the left of the face, glowing golden eyes on the right (the face points the way Ojas faces; turning around mirrors the sprite). Soft golden outer glow, small rising embers while moving.
+- **Expressions:** Idle (round eyes, blinks every 2-5 s), Happy (closed arcs: collecting, freeing a spirit, lighting a Diya, level complete), Angry (slanted: Light Strike), Sad (droopy: hurt, low light, death), Alert (wide eyes with "!" marks: long falls).
 - **Size:** 1 x 1 Unity unit (the reference size for all level design).
-- **Motion:** Ojas slides along the ground and never rolls. In the air it flips 90 degrees (visual only) and always lands flat on a face. Every landing squashes it briefly.
-- **States:** idle (gentle pulse of the symbol), sliding, jumping (90-degree flip), falling, landing (squash), dashing (stretched streak), hurt (white flash), low light (dimmer, smaller glow), death (bursts into sparks).
+- **Motion:** Ojas slides along the ground and never rolls. It leans into the run, tilts nose-up while rising and nose-down while falling (springy, visual only) and always lands upright. Jumps stretch it; every landing squashes it briefly.
+- **States:** idle (gentle pulse of the sun emblem, blinking), sliding (lean, dust puff on start), jumping (stretch and tilt), falling, landing (squash), dashing (stretched streak), hurt (white flash), low light (dimmer, smaller glow), death (bursts into sparks).
 
 ### Rahu (villain)
 
@@ -140,7 +141,7 @@ The player slides Ojas through a dark level, uses light to reveal paths and beat
 | Right button | Bottom-left, next to Left | Slide right |
 | Jump button | Bottom-right | Jump (hold for higher jump) |
 | Attack button | Bottom-right, left of Jump (from Level 1) | Light Strike in the facing direction |
-| Dash button | Bottom-right, above Jump (unlocks in Level 8) | Divine Dash in the facing direction |
+| Dash button | Bottom-right, up and left of Jump, with a recharge ring (on from Level 1) | Divine Dash in the facing direction |
 | Burst button | Bottom-right, above Attack (unlocks in Level 9) | Light Burst |
 | Pause | Top-right corner | Pause menu |
 
@@ -160,9 +161,9 @@ All numbers below are starting values for the prototype. They will be tuned thro
 
 Ojas is a physics cube (Rigidbody2D + BoxCollider2D) that slides: movement sets horizontal velocity directly toward a target speed, with no torque and no rolling. The Rigidbody2D has rotation frozen, and the collider uses a zero-friction physics material so Ojas never sticks to walls; ground deceleration is handled in code.
 
-The flip and squash are visual only. They are applied to a child sprite object, never to the Rigidbody2D or collider, so they never change physics or hitboxes.
+The lean, tilt and squash are visual only. They are applied to a child sprite object, never to the Rigidbody2D or collider, so they never change physics or hitboxes.
 
-- **Jump flip:** on jump, the visual rotates 90 degrees in the facing direction over the time it takes to reach the top of the jump, eased. On landing it snaps to the nearest 90-degree angle, so Ojas always lands flat on a face. Because the cube is symmetric, every face looks the same.
+- **Lean and tilt (replaces the old 90-degree jump flip, because Ojas now has a face):** on the ground the visual leans forward up to 7 degrees at full speed; in the air it tilts up to 13 degrees, nose-up while rising and nose-down while falling. A spring (stiffness 220, damping 17) gives a small overshoot. Turning around mirrors the sprite in 0.13 s. Ojas always lands upright.
 - **Landing squash:** on landing, the visual squashes (wider and shorter), then springs back with easing. The squash is scaled by fall speed; tiny drops give only a small squash.
 
 | Parameter | Start value | Notes |
@@ -177,8 +178,9 @@ The flip and squash are visual only. They are applied to a child sprite object, 
 | Coyote time | 0.1 s | Can still jump just after leaving a ledge |
 | Jump buffer | 0.12 s | A jump pressed just before landing still counts |
 | Max fall speed | 18 units/s | Prevents passing through thin colliders |
-| Jump flip angle | 90 degrees | Visual only; direction follows facing |
-| Jump flip duration | 0.3 s | Eased; snaps to nearest 90 degrees on landing |
+| Run lean | 7 degrees at full speed | Visual only |
+| Air tilt | 1.4 degrees per unit/s, max 13 | Visual only; nose-up rising, nose-down falling |
+| Turn-around | 0.13 s | Sprite mirrors through a thin "paper turn" |
 | Landing squash | scale X 1.25, Y 0.75 at full strength | Visual only; full strength at max fall speed |
 | Squash recovery | 0.12 s | Eased spring back to 1 x 1 |
 | Min squash fall speed | 2 units/s | Below this, no squash |
@@ -199,19 +201,60 @@ Ojas's glow is a circle of light around the orb. It is the core mechanic.
 - Diyas also create a permanent glow area: Light Platforms near a lit Diya stay solid forever.
 - Rule for fairness: a Light Platform never disappears while Ojas is standing on it.
 
-### 5.4 Light energy meter
+### 5.4 Light energy meter (Ojas's health)
 
-- Ojas has 100 light energy, shown as the brightness and size of the orb plus a thin arc around it. No separate HUD bar is needed.
-- **Drains:** touching a darkness pool (25 per second), getting hit by an enemy (34 per hit, so 3 hits empty a full meter), using Light Burst (40).
+- Ojas has 100 light energy, and light energy is his health. It shows on Ojas (brightness, size, thin arc) and on a
+  slim golden energy bar with a sun icon at the top-left of the HUD (inside the safe area). On a hit the lost part
+  flashes white, then drains away; refills glide up and glow; below 25% the bar and the sun pulse red-gold.
+- **Drains:** touching a darkness pool (25 per second), using Light Burst (40), and enemy hits, which differ by attack:
+
+  | Attack | Energy lost |
+  |---|---|
+  | Spit orb | 20 |
+  | Shadow Bat (contact or dive) | 25 |
+  | Shadow Slime (contact or hop) | 25 |
+  | Shadow Spitter (contact) | 30 |
+  | Shadow Brute (contact) | 34 |
+  | Shadow Brute charge | 50 |
+
+  Values live in each enemy's config asset (contactDamage; Brute chargeDamage; Spitter orbDamage).
 - **Refills:** light orbs (+15 each), lighting a Diya (refills to 100), standing near a lit Diya (+20 per second).
 - **At 0 energy:** Ojas fades out and respawns at the last lit Diya.
 
-### 5.5 Divine Dash (unlocks in Level 8)
+### 5.5 Divine Dash (on from Level 1)
 
-- A fast horizontal burst: 6 units in 0.18 s, ignoring gravity during the dash.
+- A fast horizontal burst: 6 units in 0.18 s, ignoring gravity during the dash. Ojas keeps full run speed when it ends.
 - Passes through thin shadow walls and through Shadow Bats (destroying them).
-- One dash in the air; refreshes on landing. Cooldown on ground: 0.6 s.
+- **A power-up, not a spammable move:** one charge. After a dash it recharges for 30 s (on the ground or in the air).
+  Every light orb collected while it recharges takes 1 s off the wait.
 - Costs no energy.
+- **Dash attack:** the dash deals 3 damage to everything it passes through (enemies, spit orbs, cracked walls), so it
+  defeats a Bat, Slime or Spitter in one pass and leaves a Brute on 1. A Shadow Brute hit from the front blocks it
+  with a clang and bounces Ojas back. (Light Strike and stomp deal 1.)
+- **Dash chain:** each enemy defeated in the same dash gives a little energy (6) and raises the pitch of the hit
+  sounds. Kills do not refill the dash.
+- **Safe while dashing:** enemies and their attacks cannot hurt Ojas during the dash. Traps, spikes and pits still can.
+- Corner forgiveness: a dash that clips a ledge corner by up to 0.35 units slides up over it.
+- Feel: a 2-frame wind-up freeze, a gold burst ring, gold afterimages, speed lines, a long thin stretch, determined
+  eyes, a camera kick, shake and zoom punch, hit-stop and shake on hits, and a phone vibration (can be switched off).
+- Ready feedback: the button's ring fills over the 30 s; when charged it flashes, the button pops, a chime plays, the
+  sun emblem on Ojas flares, and the ring keeps a slow golden glow pulse while the dash is ready.
+- Controls: a Dash button above and left of Jump with a recharge ring (shown only once the dash is unlocked);
+  keyboard Left Shift or K.
+- Unlock: each level scene has a LevelAbilities switch. Prototype scene: on. Levels 1-2: on (the player's choice,
+  so the dash is part of the game from the start; the 30 s recharge keeps it a power-up). The Level 8 story unlock
+  in 8.1 needs revisiting.
+
+#### 5.5.1 Feel systems (Prototype; switch per level)
+
+Small rewards that make movement feel good. Turned on by the same LevelAbilities object ("Feel Systems").
+
+| System | Rule |
+|---|---|
+| Orb magnet | Light orbs within 2.5 units speed up toward Ojas and are collected. Orbs collected in a quick run climb a major pentatonic scale (always on, not just with this switch). |
+| Flow state | About 2 s at top speed (running, jumping or dashing) builds Flow: a thicker ember trail, sparks at the feet, a blazing sun emblem and a slightly warmer music layer. Slowing down fades it in 0.6 s. |
+| Combo counter | Orbs, enemy defeats, shards and freed spirits within 1.5 s of each other build a combo. From ×2 a gold counter pops in at the top of the screen; every 5th step chimes. |
+| Bounce rhythm | Jumping within 0.12 s of landing, while running, is a rhythm jump: +5% top speed each time in a row (max +10%), a bigger stretch, a rising "boing" and a gold ring. Resets after 0.3 s on the ground or when slowing down. |
 
 ### 5.6 Light Burst (unlocks in Level 9)
 
@@ -243,7 +286,7 @@ Ojas's glow is a circle of light around the orb. It is the core mechanic.
 
 ### 5.10 Damage and death
 
-- Enemy hit: -34 energy, Ojas flashes white, knockback of 2 units, 1 second of invulnerability (blinking).
+- Enemy hit: -20 to -50 energy depending on the attack (table in 5.4), Ojas flashes white, knockback of 2 units, 1 second of invulnerability (blinking).
 - Instant death (respawn at the last Diya): spikes, saws, falling off the level, being crushed, eclipse.
 - No lives system in World 1. Death only costs time. This keeps the game friendly for younger players.
 
@@ -335,10 +378,10 @@ Trap rules:
 
 | Enemy | Movement | How it hurts | How to defeat | Start values |
 | --- | --- | --- | --- | --- |
-| Shadow Slime | Patrols between platform edges (never walks off). When Ojas is within 4 units it hops toward him (only where it can land safely) | Side contact: -34 energy | Stomp, Light Strike, or Light Burst | Health 2; speed 1.5 units/s; hop warning: crouch + eyes flash 0.5 s; hop 2 units across, 1.2 high |
-| Shadow Bat | Flies a sine-wave patrol. When Ojas is within 5 units it hovers, flashes its eyes 0.5 s, dives at where Ojas was, then flies back up | Contact: -34 energy | Light Strike, stomp, Dash, or Light Burst | Health 1; speed 2.5 units/s; dive 7 units/s; 1.5 s between dives |
-| Shadow Spitter | Rooted on a ledge; turns to face Ojas within 8 units. Glows red and flashes its eyes 0.6 s, then spits a slow dark orb that arcs toward Ojas | Contact or spit orb: -34 energy | Light Strike or stomp. Spit orbs can be destroyed with Light Strike | Health 3; one spit every 2.5 s; orb flight 1.3 s, low gravity |
-| Shadow Brute | A big walker that patrols edge to edge. When Ojas is in front of it within 7 units and at a similar height, it roars for 1 s (wind-up, eyes flash, body shakes), then charges | Contact or charge: -34 energy | Only from behind, or while stunned. Charging into a wall stuns it for 1.5 s | Health 4; patrol 1.2 units/s; charge 7 units/s up to 10 units; stops at ledges; frontal hits clang off |
+| Shadow Slime | Patrols between platform edges (never walks off). When Ojas is within 4 units it hops toward him (only where it can land safely) | Side contact or hop: -25 energy | Stomp, Light Strike, or Light Burst | Health 2; speed 1.5 units/s; hop warning: crouch + eyes flash 0.5 s; hop 2 units across, 1.2 high |
+| Shadow Bat | Flies a sine-wave patrol. When Ojas is within 5 units it hovers, flashes its eyes 0.5 s, dives at where Ojas was, then flies back up | Contact or dive: -25 energy | Light Strike, stomp, Dash, or Light Burst | Health 1; speed 2.5 units/s; dive 7 units/s; 1.5 s between dives |
+| Shadow Spitter | Rooted on a ledge; turns to face Ojas within 8 units. Glows red and flashes its eyes 0.6 s, then spits a slow dark orb that arcs toward Ojas | Contact: -30 energy; spit orb: -20 energy | Light Strike or stomp. Spit orbs can be destroyed with Light Strike | Health 3; one spit every 2.5 s; orb flight 1.3 s, low gravity |
+| Shadow Brute | A big walker that patrols edge to edge. When Ojas is in front of it within 7 units and at a similar height, it roars for 1 s (wind-up, eyes flash, body shakes), then charges | Contact: -34 energy; charge: -50 energy | Only from behind, or while stunned. Charging into a wall stuns it for 1.5 s | Health 4; patrol 1.2 units/s; charge 7 units/s up to 10 units; stops at ledges; frontal hits clang off |
 | Dark Guardian (Level 7 mini-boss) | See 6.3 | Slam shockwave, rolling boulders | 3 head stomps while stunned | Health 3 |
 | Rahu's Shadow (Level 10 boss) | See 6.4 | Falling darkness, sweeping hands, eclipse | Hit glowing cracks; light 3 arena Diyas | Health 3 phases |
 
@@ -512,7 +555,7 @@ Progress comes from Surya Shards, and money comes mainly from rewarded ads. The 
 
 - Levels unlock in order: finishing a level unlocks the next one.
 - World 2 unlocks after beating Level 10 and holding at least 18 of 30 World 1 shards. This pushes some replay without forcing 100%.
-- Abilities unlock by story: Dash at Level 8, Light Burst at Level 9. They stay unlocked for all levels after that.
+- Abilities: the Dash is on from Level 1 (player's choice, 2026-12-05; Level 8 "Divine Dash" needs a new focus, for example a dash-heavy level). Light Burst unlocks by story at Level 9. Abilities stay unlocked for all levels after that.
 
 ### 8.2 Level rating
 
@@ -559,7 +602,7 @@ The player reaches gameplay in 2 taps from launch (Play, then a level), and ever
 | Intro Story | 3 story panels; Skip button | Level 1 directly |
 | Main Menu | Play, Skins, Settings; Ojas floating in the dark | World Map, Skin Shop, Settings |
 | World Map | Path of 10 level nodes over the village; shards per level; locked World 2 | Level (gameplay), Main Menu |
-| Gameplay HUD | Move, Jump, Dash, Burst buttons; Pause; shard counter (3 small suns, top-left) | Pause, Results, Death |
+| Gameplay HUD | Move, Jump, Strike, Dash, Burst buttons; Pause; energy bar (top-left); shard counter (3 small suns) | Pause, Results, Death |
 | Pause | Resume, Restart, Settings, Exit to Map | Gameplay, Settings, World Map |
 | Death | Instant respawn at last Diya (no screen). Boss levels: optional Revive ad prompt for 3 s | Gameplay |
 | Results | Level name; time, deaths, light orbs (collected / placed), spirits freed x/3 (built); later: spirit rating (part 2), shards, Map button, Double orbs (ad). Replay and Next (Next shows "coming soon" until the next level exists). Fades in after the Great Diya colour wave | Next level, same level, World Map |
@@ -568,7 +611,8 @@ The player reaches gameplay in 2 taps from launch (Play, then a level), and ever
 
 ### 9.2 HUD rules
 
-- The HUD shows only what the player needs: buttons, pause, shards. Energy is shown on Ojas itself.
+- The HUD shows only what the player needs: buttons, pause, shards, and the energy bar (light energy = health,
+  top-left). Enemies with more than 1 health show small red pips over their heads for a moment after each hit.
 - All HUD elements stay inside the phone's safe area (notches and rounded corners).
 - Tutorial hints appear as small glowing text near the relevant object, never as pop-up windows, and fade after the player performs the action.
 
@@ -680,6 +724,13 @@ Music is calm and mythic in the dark, and swells into warmth when light returns.
 
 The light layer is a separate stem that plays in sync with the dark track. Lighting a Diya raises its volume, so the music itself "turns on the light".
 
+**Music sets.** The level music comes in two sets the player can choose between (Settings, later); the default is set in the SoundLibrary (currently Classic):
+
+| Set | Dark layer | Light layer |
+| --- | --- | --- |
+| Classic | The original Dark village and Light layer tracks (kept unchanged) | As above |
+| Shadow | Original, generated in code (OJAS/Audio/Generate Shadow Music): a deep D drone with slow beating, hollow wind, an eerie hummed "oo" voice that drifts by a semitone and a tritone, rare distant metallic pings and far-off knocks, long echoes and a large dark reverb. Minimal and mostly near-silence; isolation and suspense rather than a tune. 2:00 seamless loop | A warm, soft D-major pad with faint high glints, same length, fades in when a Diya is lit |
+
 ### 11.2 Sound effects
 
 | Sound | Notes |
@@ -758,7 +809,7 @@ Assets/
 | OjasController | Physics movement, jump (coyote time, buffer), reads input from InputReader |
 | OjasLight | Glow radius, Light2D, trigger circle that activates Light Platforms |
 | OjasEnergy | Energy value, drains and refills, events: OnEnergyChanged, OnEnergyEmpty |
-| OjasAbilities | Dash and Light Burst, unlock flags, cooldowns |
+| OjasAbilities | Dash and Light Burst, unlock flags, the dash's 30 s recharge |
 | Diya | Checkpoint trigger, lights itself, raises OnDiyaLit(position) |
 | ColorRestoreController | Listens to OnDiyaLit, drives the global grayscale shader |
 | LightPlatform | Fades and enables its collider when inside any glow; grace timer |
