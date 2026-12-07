@@ -204,8 +204,10 @@ Ojas's glow is a circle of light around the orb. It is the core mechanic.
 ### 5.4 Light energy meter (Ojas's health)
 
 - Ojas has 100 light energy, and light energy is his health. It shows on Ojas (brightness, size, thin arc) and on a
-  slim golden energy bar with a sun icon at the top-left of the HUD (inside the safe area). On a hit the lost part
-  flashes white, then drains away; refills glide up and glow; below 25% the bar and the sun pulse red-gold.
+  ornate energy bar at the top-left of the HUD (inside the safe area): the knight medallion with its sun banner, a gold
+  frame and a "current / 100" number (art: Docs/Reference/HUD/HealthBar_Source.png). The fill is gold; on a hit the
+  bar flinches and the lost part flashes white, then drains away; refills glide up, glow and flare the knight's sun;
+  below 25% the fill turns red and the sun pulses red-gold.
 - **Drains:** touching a darkness pool (25 per second), using Light Burst (40), and enemy hits, which differ by attack:
 
   | Attack | Energy lost |
@@ -600,14 +602,16 @@ The player reaches gameplay in 2 taps from launch (Play, then a level), and ever
 | --- | --- | --- |
 | Splash | Studio logo, then OJAS logo with glow (max 3 s total) | Main Menu (first launch: Intro Story) |
 | Intro Story | 3 story panels; Skip button | Level 1 directly |
-| Main Menu | Play, Skins, Settings; Ojas floating in the dark | World Map, Skin Shop, Settings |
+| Main Menu (built) | Painted menu (knight on the cliff, eclipsed sun, temple). Play, Continue, Levels, Settings, Credits, Exit. Play starts the first unfinished level; Continue returns to the last level played (dimmed on a fresh install). Flickering diya flames, glowing title and drifting embers. Progress (unlocked levels, completed levels, last level) is saved to progress.json with atomic writes | Level, Levels, Settings, Credits; later World Map, Skin Shop |
+| Levels (built, simple) | One row per level; locked levels dimmed; until the World Map exists | Level, Main Menu |
+| Credits (built, simple) | Names and thanks | Main Menu |
 | World Map | Path of 10 level nodes over the village; shards per level; locked World 2 | Level (gameplay), Main Menu |
 | Gameplay HUD | Move, Jump, Strike, Dash, Burst buttons; Pause; energy bar (top-left); shard counter (3 small suns) | Pause, Results, Death |
-| Pause | Resume, Restart, Settings, Exit to Map | Gameplay, Settings, World Map |
+| Pause (built) | Pause button top-right (Esc / P / gamepad Start). Resume, Restart, Settings, Main Menu. Time and level music freeze; auto-pauses when the app is sent to the background | Gameplay, Settings, Main Menu (later World Map) |
 | Death | Instant respawn at last Diya (no screen). Boss levels: optional Revive ad prompt for 3 s | Gameplay |
-| Results | Level name; time, deaths, light orbs (collected / placed), spirits freed x/3 (built); later: spirit rating (part 2), shards, Map button, Double orbs (ad). Replay and Next (Next shows "coming soon" until the next level exists). Fades in after the Great Diya colour wave | Next level, same level, World Map |
+| Results | Level name; time, deaths, light orbs (collected / placed), spirits freed x/3 (built); later: spirit rating (part 2), shards, Map button, Double orbs (ad). Replay and Next (after the last built level, Next becomes Main Menu). Fades in after the Great Diya colour wave | Next level, same level, World Map |
 | Skin Shop | Ojas preview, skins grid, prices, trial button | Main Menu |
-| Settings | Music volume, SFX volume, vibration, screen shake, button size and layout, quality (Low/Medium/High), language, privacy policy, restore purchases | Previous screen |
+| Settings (built: music, sound, vibration, screen shake, graphics Auto/Low/Medium/High) | Music volume, SFX volume, vibration, screen shake, button size and layout, quality (Low/Medium/High), language, privacy policy, restore purchases | Previous screen |
 
 ### 9.2 HUD rules
 

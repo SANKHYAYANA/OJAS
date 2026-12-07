@@ -173,8 +173,10 @@ namespace Ojas.UI
             if (subtitle != null) subtitle.text = string.Format("Level {0} complete", levelManager.LevelNumber);
 
             bool hasNext = !string.IsNullOrEmpty(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName);
-            nextButton.interactable = hasNext;
-            if (nextLabel != null && !hasNext) nextLabel.text = string.Format("Level {0}\ncoming soon", levelManager.LevelNumber + 1);
+            bool hasMenu = Application.CanStreamedLevelBeLoaded(ProgressSave.MainMenuScene);
+            nextButton.interactable = hasNext || hasMenu; // no next level yet: Next goes back to the main menu
+            if (nextLabel != null && !hasNext)
+                nextLabel.text = hasMenu ? "Main Menu" : string.Format("Level {0}\ncoming soon", levelManager.LevelNumber + 1);
 
             canvas.enabled = true;
             rootGroup.alpha = 1f;
@@ -201,7 +203,7 @@ namespace Ojas.UI
         {
             replayButton.interactable = false;
             nextButton.interactable = false;
-            Time.timeScale = 1f;
+            GamePause.Clear();
             Scene active = SceneManager.GetActiveScene();
             if (active.buildIndex >= 0) SceneManager.LoadScene(active.buildIndex);
             else SceneManager.LoadScene(active.name);
@@ -209,11 +211,13 @@ namespace Ojas.UI
 
         private void OnNext()
         {
-            if (!Application.CanStreamedLevelBeLoaded(nextSceneName)) return;
+            string target = !string.IsNullOrEmpty(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName)
+                ? nextSceneName : ProgressSave.MainMenuScene;
+            if (!Application.CanStreamedLevelBeLoaded(target)) return;
             replayButton.interactable = false;
             nextButton.interactable = false;
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(nextSceneName);
+            GamePause.Clear();
+            SceneManager.LoadScene(target);
         }
 
         private static float EaseOutCubic(float t) { float u = 1f - t; return 1f - u * u * u; }

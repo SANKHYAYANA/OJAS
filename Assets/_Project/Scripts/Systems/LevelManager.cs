@@ -59,6 +59,7 @@ namespace Ojas.Systems
         {
             startTime = Time.time;
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelMusic();
+            ProgressSave.RecordStarted(gameObject.scene.name); // Continue (main menu) comes back here
         }
 
         private void OnEnable()
@@ -108,6 +109,7 @@ namespace Ojas.Systems
             IsComplete = true;
             completeTime = Time.time;
             player.InputEnabled = false;
+            ProgressSave.RecordCompleted(gameObject.scene.name); // unlocks the next level
             GameEvents.RaiseLevelCompleted();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"[LevelManager] Level complete. Shards {ShardsCollected}/{totalShards}, orbs {OrbsCollected}, spirits {SpiritsFreed}, deaths {Deaths}, time {ElapsedTime:F1} s.", this);

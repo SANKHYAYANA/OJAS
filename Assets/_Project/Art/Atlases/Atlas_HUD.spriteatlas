@@ -45,33 +45,29 @@ SpriteAtlas:
     secondaryTextureSettings: {}
     variantMultiplier: 1
     packables:
-    - {fileID: 21300000, guid: a2eece2fa5dbbba4f8b8df473dc33116, type: 3}
-    - {fileID: 21300000, guid: 0a97e82d427a75e42838a1884c3ff78a, type: 3}
-    - {fileID: 21300000, guid: d790b577b74e95c40abac635462a4fa0, type: 3}
     - {fileID: 21300000, guid: 2e4185ceebc930f4ca27c4eda09fddb6, type: 3}
     - {fileID: 21300000, guid: cc9c9924fd785064fbeebb83e6fcaa03, type: 3}
+    - {fileID: 21300000, guid: f712aeb104d01a84c94f68587b5649c4, type: 3}
+    - {fileID: 21300000, guid: c90b1ea7ff0c63b4996f1f1bbd34bd7b, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
     packedSpriteRenderDataKeys:
+    - f712aeb104d01a84c94f68587b5649c4: 21300000
     - cc9c9924fd785064fbeebb83e6fcaa03: 21300000
-    - d790b577b74e95c40abac635462a4fa0: 21300000
-    - 0a97e82d427a75e42838a1884c3ff78a: 21300000
+    - c90b1ea7ff0c63b4996f1f1bbd34bd7b: 21300000
     - 2e4185ceebc930f4ca27c4eda09fddb6: 21300000
-    - a2eece2fa5dbbba4f8b8df473dc33116: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
+  - {fileID: 21300000, guid: f712aeb104d01a84c94f68587b5649c4, type: 3}
   - {fileID: 21300000, guid: cc9c9924fd785064fbeebb83e6fcaa03, type: 3}
-  - {fileID: 21300000, guid: d790b577b74e95c40abac635462a4fa0, type: 3}
-  - {fileID: 21300000, guid: 0a97e82d427a75e42838a1884c3ff78a, type: 3}
+  - {fileID: 21300000, guid: c90b1ea7ff0c63b4996f1f1bbd34bd7b, type: 3}
   - {fileID: 21300000, guid: 2e4185ceebc930f4ca27c4eda09fddb6, type: 3}
-  - {fileID: 21300000, guid: a2eece2fa5dbbba4f8b8df473dc33116, type: 3}
   m_PackedSpriteNamesToIndex:
+  - HealthBar_Frame
   - Hud_Pip
-  - Hud_BarGlow
-  - Hud_BarFill
+  - HealthBar_Fill
   - Hud_Sun
-  - Hud_BarBack
   m_RenderDataMap: {}
   m_Tag: Atlas_HUD
   m_IsVariant: 0

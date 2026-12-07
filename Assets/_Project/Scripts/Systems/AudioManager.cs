@@ -82,7 +82,7 @@ namespace Ojas.Systems
         public float MusicVolume
         {
             get => musicVolume;
-            set { musicVolume = Mathf.Clamp01(value); ApplyVolumes(); PlayerPrefs.SetFloat(MusicPrefKey, musicVolume); PlayerPrefs.Save(); }
+            set { musicVolume = Mathf.Clamp01(value); ApplyVolumes(); PlayerPrefs.SetFloat(MusicPrefKey, musicVolume); } // saved when Settings closes or the app pauses
         }
 
         /// <summary>
@@ -108,7 +108,7 @@ namespace Ojas.Systems
         public float SfxVolume
         {
             get => sfxVolume;
-            set { sfxVolume = Mathf.Clamp01(value); ApplyVolumes(); PlayerPrefs.SetFloat(SfxPrefKey, sfxVolume); PlayerPrefs.Save(); }
+            set { sfxVolume = Mathf.Clamp01(value); ApplyVolumes(); PlayerPrefs.SetFloat(SfxPrefKey, sfxVolume); }
         }
 
         private void Awake()
@@ -166,6 +166,7 @@ namespace Ojas.Systems
             GameEvents.PlayerRespawned += OnPlayerRespawned;
             GameEvents.LevelCompleted += OnLevelCompleted;
             GameEvents.ChaseChanged += OnChaseChanged;
+            GamePause.Changed += OnGamePauseChanged;
         }
 
         private void OnDisable()
@@ -177,11 +178,20 @@ namespace Ojas.Systems
             GameEvents.PlayerRespawned -= OnPlayerRespawned;
             GameEvents.LevelCompleted -= OnLevelCompleted;
             GameEvents.ChaseChanged -= OnChaseChanged;
+            GamePause.Changed -= OnGamePauseChanged;
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        // Pause menu: music and loops hold their place; one-shots (UI clicks) keep playing.
+        private void OnGamePauseChanged(bool paused)
+        {
+            if (darkSource == null) return; // a duplicate AudioManager that is about to be destroyed
+            if (paused) { darkSource.Pause(); lightSource.Pause(); bossSource.Pause(); slideSource.Pause(); bladeSource.Pause(); }
+            else { darkSource.UnPause(); lightSource.UnPause(); bossSource.UnPause(); slideSource.UnPause(); bladeSource.UnPause(); }
         }
 
         private void OnApplicationPause(bool paused)

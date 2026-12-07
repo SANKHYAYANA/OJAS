@@ -34,7 +34,7 @@ namespace Ojas.Systems
 
         private void Begin(float duration)
         {
-            if (Time.timeScale <= 0f && !active) return; // game is paused by something else: don't fight it
+            if (Ojas.Core.GamePause.IsPaused || (Time.timeScale <= 0f && !active)) return; // paused by something else: don't fight it
             remaining = Mathf.Max(remaining, duration);
             active = true;
             Time.timeScale = 0f;
@@ -51,7 +51,7 @@ namespace Ojas.Systems
         {
             active = false;
             remaining = 0f;
-            Time.timeScale = 1f;
+            Time.timeScale = Ojas.Core.GamePause.IsPaused ? 0f : 1f; // never unpause the pause menu
         }
 
         private void OnDisable()

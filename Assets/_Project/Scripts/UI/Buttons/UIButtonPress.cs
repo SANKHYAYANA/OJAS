@@ -10,7 +10,8 @@ namespace Ojas.UI
     [DisallowMultipleComponent]
     public sealed class UIButtonPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        [SerializeField, Range(0.7f, 1f)] private float pressedScale = 0.93f;
+        [Tooltip("Below 1 the button sinks; above 1 it lifts (used where the art underneath must stay covered).")]
+        [SerializeField, Range(0.7f, 1.15f)] private float pressedScale = 0.93f;
         [SerializeField, Min(0.01f)] private float pressTime = 0.06f;
         [SerializeField, Min(0.01f)] private float releaseTime = 0.22f;
 
@@ -26,7 +27,7 @@ namespace Ojas.UI
 
         public void OnPointerDown(PointerEventData eventData) => Go(pressedScale, pressTime, false);
         public void OnPointerUp(PointerEventData eventData) => Go(1f, releaseTime, true);
-        public void OnPointerExit(PointerEventData eventData) { if (to < 1f) Go(1f, releaseTime, true); }
+        public void OnPointerExit(PointerEventData eventData) { if (!Mathf.Approximately(to, 1f)) Go(1f, releaseTime, true); }
 
         private void Go(float target, float time, bool release)
         {

@@ -57,6 +57,7 @@ namespace Ojas.UI.Controls
             gameObject.SetActive(show);
             enabled = false; // Update only runs while fading out, so events are wired in Awake/OnDestroy
             GameEvents.LevelCompleted += OnLevelCompleted;
+            GamePause.Changed += OnPauseChanged; // let go of held buttons when the game pauses
         }
 
         private OjasAbilities abilities;
@@ -77,8 +78,11 @@ namespace Ojas.UI.Controls
         private void OnDestroy()
         {
             GameEvents.LevelCompleted -= OnLevelCompleted;
+            GamePause.Changed -= OnPauseChanged;
             if (abilities != null) abilities.DashUnlockChanged -= OnDashUnlockChanged;
         }
+
+        private void OnPauseChanged(bool paused) { if (paused) ReleaseAll(); }
 
         private void OnApplicationFocus(bool focus) { if (!focus) ReleaseAll(); }
         private void OnApplicationPause(bool paused) { if (paused) ReleaseAll(); }

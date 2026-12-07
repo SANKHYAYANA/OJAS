@@ -24,8 +24,11 @@ namespace Ojas.EditorTools.Build
         const string AtlasPath = "Assets/_Project/Art/Atlases/Atlas_HUD.spriteatlas";
         const string HudPath = Prefabs + "UI/EnergyHUD.prefab";
         const string HudName = "EnergyHUD";
-        const int BarW = 512, BarH = 40;
-        static readonly string[] Sprites = { "Hud_BarBack", "Hud_BarFill", "Hud_BarGlow", "Hud_Sun", "Hud_Pip" };
+        // The bar art (HealthBarArt cuts it from the user's painting) is 1024 px wide; shown at this scale on the 1080p canvas.
+        const float BarScale = 0.625f;
+        static readonly string[] Sprites = { "Hud_Sun", "Hud_Pip", "HealthBar_Frame", "HealthBar_Fill" };
+        static readonly string[] OldSprites = { "Hud_BarBack", "Hud_BarFill", "Hud_BarGlow" };
+        static Rect fillRect = new Rect(255f, 109f, 756f, 61f); // set by HealthBarArt.Cut (halved crop pixels, top-left origin)
         static readonly string[] Scenes =
         {
             "Assets/_Project/Scenes/Prototype/Prototype.unity",
@@ -111,38 +114,12 @@ namespace Ojas.EditorTools.Build
         static void DrawSprites()
         {
             Directory.CreateDirectory(SpriteDir);
-            float r = BarH * 0.5f;
-            // Capsule distance (negative inside), for the bar pieces.
-            System.Func<float, float, float, float> capsule = (x, y, inset) =>
-            {
-                float cx = Mathf.Clamp(x, r, BarW - r);
-                float dx = x - cx, dy = y - r;
-                return Mathf.Sqrt(dx * dx + dy * dy) - (r - inset);
-            };
-            // Back: dark glass with a thin warm rim.
-            Draw("Hud_BarBack", BarW, BarH, (x, y) =>
-            {
-                float d = capsule(x, y, 1f);
-                float inside = Cover(-d);
-                float rim = Cover(1.6f - Mathf.Abs(d + 1.2f));
-                Color c = Color.Lerp(new Color(0.05f, 0.04f, 0.03f, 0.72f), new Color(1f, 0.85f, 0.55f, 0.9f), rim);
-                c.a *= Mathf.Max(inside, rim);
-                return c;
-            });
-            // Fill: white (tinted gold in UI), a little brighter along the top edge.
-            Draw("Hud_BarFill", BarW, BarH, (x, y) =>
-            {
-                float d = capsule(x, y, 5f);
-                float shade = Mathf.Lerp(0.78f, 1f, Mathf.Clamp01(y / BarH));
-                return new Color(shade, shade, shade, Cover(-d));
-            });
-            // Glow: a soft halo around the bar (flashed on refills).
-            Draw("Hud_BarGlow", BarW, BarH, (x, y) =>
-            {
-                float d = capsule(x, y, 8f);
-                float a = d < 0f ? 0.6f : Mathf.Exp(-(d * d) / (2f * 5f * 5f)) * 0.6f;
-                return White(a);
-            });
+            // The bar itself: the user's painted health bar, cut into a frame and a tintable fill.
+            foreach (string old in OldSprites)
+                if (File.Exists(SpriteDir + old + ".png")) AssetDatabase.DeleteAsset(SpriteDir + old + ".png");
+            var cut = HealthBarArt.Cut(SpriteDir);
+            if (cut.ok) fillRect = cut.fillRect;
+            else Debug.LogError("[HealthSetup] The health bar art could not be cut; the HUD will miss its frame.");
             // Sun: a disc with eight soft rays.
             const int S = 128; const float C = S * 0.5f;
             Draw("Hud_Sun", S, S, (x, y) =>
@@ -177,7 +154,7 @@ namespace Ojas.EditorTools.Build
                 s.alphaIsTransparency = true;
                 s.filterMode = FilterMode.Bilinear;
                 imp.SetTextureSettings(s);
-                imp.maxTextureSize = 512;
+                imp.maxTextureSize = n.StartsWith("HealthBar_") ? 1024 : 512;
                 imp.textureCompression = TextureImporterCompression.Uncompressed; // compressed once, in the atlas
                 imp.SaveAndReimport();
             }
@@ -238,21 +215,45 @@ namespace Ojas.EditorTools.Build
             safe.offsetMin = safe.offsetMax = Vector2.zero;
             safe.gameObject.AddComponent<Ojas.UI.SafeAreaFitter>();
 
-            // Top-left: sun icon, then the bar to its right.
+            // Top-left: the painted bar (knight medallion, sun banner, gold frame). Everything inside "Bar" is laid out
+            // in the art's own pixels times BarScale, from its top-left corner.
+            const float s = BarScale;
             var root = Rect("Bar", safe);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
-            root.pivot = new Vector2(0f, 1f);
-            root.anchoredPosition = new Vector2(48f, -44f);
-            root.sizeDelta = new Vector2(96f + 14f + BarW * 0.8f, 96f);
+            root.pivot = new Vector2(0.11f, 0.5f); // the medallion: hit flinches scale around it
+            root.sizeDelta = new Vector2(1024f * s, 295f * s);
+            root.anchoredPosition = new Vector2(28f + root.sizeDelta.x * root.pivot.x, -16f - root.sizeDelta.y * 0.5f);
 
-            Vector2 barSize = new Vector2(BarW * 0.8f, BarH * 0.8f);
-            Vector2 barPos = new Vector2(96f + 14f + barSize.x * 0.5f, -48f);
-            Image back = Img(root, "Back", Load("Hud_BarBack"), Color.white, barPos, barSize);
-            Image glow = Img(root, "Glow", Load("Hud_BarGlow"), new Color(1f, 0.9f, 0.6f, 1f), barPos, barSize + new Vector2(10f, 10f));
-            Image lag = Img(root, "Lag", Load("Hud_BarFill"), new Color(1f, 0.55f, 0.3f, 0.85f), barPos, barSize);
-            Image fill = Img(root, "Fill", Load("Hud_BarFill"), new Color(1f, 0.82f, 0.35f, 1f), barPos, barSize);
-            Image sun = Img(root, "Sun", Load("Hud_Sun"), new Color(1f, 0.82f, 0.35f, 1f), new Vector2(48f, -48f), new Vector2(96f, 96f));
-            back.transform.SetAsFirstSibling();
+            Vector2 framePos = new Vector2(root.sizeDelta.x * 0.5f, -root.sizeDelta.y * 0.5f);
+            Vector2 fillSize = new Vector2(fillRect.width * s, fillRect.height * s);
+            Vector2 fillPos = new Vector2((fillRect.x + fillRect.width * 0.5f) * s, -(fillRect.y + fillRect.height * 0.5f) * s);
+
+            Image frame = Img(root, "Frame", Load("HealthBar_Frame"), Color.white, framePos, root.sizeDelta, true);
+            Image lag = Img(root, "Lag", Load("HealthBar_Fill"), new Color(1f, 0.55f, 0.3f, 0.85f), fillPos, fillSize, true);
+            Image fill = Img(root, "Fill", Load("HealthBar_Fill"), new Color(1f, 0.82f, 0.35f, 1f), fillPos, fillSize, true);
+            Image glow = Img(root, "Glow", Load("HealthBar_Fill"), Color.white, fillPos, fillSize, true);
+            // The sun on the knight's face: a glow over the painted one (pulses when low, flares on a refill).
+            Image sun = Img(root, "SunGlow", Load("Hud_Sun"), new Color(1f, 0.82f, 0.35f, 0f), new Vector2(114f * s, -150f * s), new Vector2(58f, 58f), false);
+
+            // The live number, where the painting had "100 / 100".
+            var textRt = Rect("Value", root);
+            textRt.anchorMin = textRt.anchorMax = new Vector2(0f, 1f);
+            textRt.pivot = new Vector2(1f, 0.5f);
+            textRt.anchoredPosition = new Vector2((fillRect.xMax - 36f) * s, -(fillRect.y + fillRect.height * 0.5f) * s);
+            textRt.sizeDelta = new Vector2(220f, fillSize.y + 8f);
+            var text = textRt.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = Mathf.RoundToInt(fillSize.y * 0.62f);
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleRight;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.color = new Color(1f, 0.94f, 0.82f, 1f);
+            text.raycastTarget = false;
+            text.text = "100 / 100";
+            var outline = textRt.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.12f, 0.05f, 0.02f, 0.85f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
 
             var bar = go.AddComponent<EnergyBar>();
             Set(bar, "fill", fill);
@@ -260,6 +261,8 @@ namespace Ojas.EditorTools.Build
             Set(bar, "glow", glow);
             Set(bar, "sun", (RectTransform)sun.transform);
             Set(bar, "sunGraphic", sun);
+            Set(bar, "valueText", text);
+            Set(bar, "punchRoot", root);
             Save(go, HudPath);
         }
 
@@ -270,7 +273,7 @@ namespace Ojas.EditorTools.Build
             return rt;
         }
 
-        static Image Img(Transform parent, string name, Sprite sprite, Color color, Vector2 pos, Vector2 size)
+        static Image Img(Transform parent, string name, Sprite sprite, Color color, Vector2 pos, Vector2 size, bool preserve = false)
         {
             var rt = Rect(name, parent);
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
@@ -281,6 +284,7 @@ namespace Ojas.EditorTools.Build
             img.sprite = sprite;
             img.color = color;
             img.raycastTarget = false;
+            img.preserveAspect = preserve;
             return img;
         }
 

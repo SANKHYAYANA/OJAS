@@ -686,6 +686,7 @@ namespace Ojas.EditorTools.Build
             TouchControlsBuilder.AddToOpenScene();
             OjasJuiceSetup.AddToOpenScene(true, false, false); // dash on (player's choice); feel systems off (LevelAbilities)
             HealthSetup.AddToOpenScene(); // light energy bar (energy = health)
+            MenuBuilder.AddPauseToOpenScene(); // Pause button + pause menu
 
             var pm = new SerializedObject(systems.GetComponent<PoolManager>());
             SerializedProperty pools = pm.FindProperty("vfxPools");

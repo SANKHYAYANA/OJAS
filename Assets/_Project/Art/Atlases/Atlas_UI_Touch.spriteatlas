@@ -49,44 +49,52 @@ SpriteAtlas:
     - {fileID: 21300000, guid: 4e5bf4ffdd53dae44b5fcd8f117cd928, type: 3}
     - {fileID: 21300000, guid: 316bf8e3d6a64e441ad17c76a0e64399, type: 3}
     - {fileID: 21300000, guid: 8281f9d5db179d44194dab97f91589d7, type: 3}
-    - {fileID: 21300000, guid: 8521dcec12f4dc74983861ba96f59c68, type: 3}
-    - {fileID: 21300000, guid: df3f16eee1a49564c9a2aba0fb335910, type: 3}
-    - {fileID: 21300000, guid: 942c524e2dbb4674ca8acc144160d02d, type: 3}
     - {fileID: 21300000, guid: c502a5995b863d94ba17c6dfcc104171, type: 3}
-    - {fileID: 21300000, guid: afd3fa0876cd20d4b9c0b61ad934beb0, type: 3}
+    - {fileID: 21300000, guid: 517824168c597eb489b1893f27ba2d65, type: 3}
+    - {fileID: 21300000, guid: 3740ae9bf61423549bbf1323511f8cfc, type: 3}
+    - {fileID: 21300000, guid: 386d1eeaacae0ff4d96621b1e3f3b130, type: 3}
+    - {fileID: 21300000, guid: 683bd2dc06a1f1141aed18275133a2d2, type: 3}
+    - {fileID: 21300000, guid: d1b7fe752446bf243b821d553e14a12d, type: 3}
+    - {fileID: 21300000, guid: 81c3d2f73fc79e34b9a3075288617eb7, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
     packedSpriteRenderDataKeys:
     - 316bf8e3d6a64e441ad17c76a0e64399: 21300000
+    - d1b7fe752446bf243b821d553e14a12d: 21300000
     - 8281f9d5db179d44194dab97f91589d7: 21300000
-    - afd3fa0876cd20d4b9c0b61ad934beb0: 21300000
+    - 517824168c597eb489b1893f27ba2d65: 21300000
+    - 81c3d2f73fc79e34b9a3075288617eb7: 21300000
     - c255ce7889ce0b746a80b4d4ed744959: 21300000
     - c502a5995b863d94ba17c6dfcc104171: 21300000
-    - 8521dcec12f4dc74983861ba96f59c68: 21300000
-    - 942c524e2dbb4674ca8acc144160d02d: 21300000
-    - df3f16eee1a49564c9a2aba0fb335910: 21300000
+    - 386d1eeaacae0ff4d96621b1e3f3b130: 21300000
+    - 3740ae9bf61423549bbf1323511f8cfc: 21300000
+    - 683bd2dc06a1f1141aed18275133a2d2: 21300000
     - 4e5bf4ffdd53dae44b5fcd8f117cd928: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
   - {fileID: 21300000, guid: 316bf8e3d6a64e441ad17c76a0e64399, type: 3}
+  - {fileID: 21300000, guid: d1b7fe752446bf243b821d553e14a12d, type: 3}
   - {fileID: 21300000, guid: 8281f9d5db179d44194dab97f91589d7, type: 3}
-  - {fileID: 21300000, guid: afd3fa0876cd20d4b9c0b61ad934beb0, type: 3}
+  - {fileID: 21300000, guid: 517824168c597eb489b1893f27ba2d65, type: 3}
+  - {fileID: 21300000, guid: 81c3d2f73fc79e34b9a3075288617eb7, type: 3}
   - {fileID: 21300000, guid: c255ce7889ce0b746a80b4d4ed744959, type: 3}
   - {fileID: 21300000, guid: c502a5995b863d94ba17c6dfcc104171, type: 3}
-  - {fileID: 21300000, guid: 8521dcec12f4dc74983861ba96f59c68, type: 3}
-  - {fileID: 21300000, guid: 942c524e2dbb4674ca8acc144160d02d, type: 3}
-  - {fileID: 21300000, guid: df3f16eee1a49564c9a2aba0fb335910, type: 3}
+  - {fileID: 21300000, guid: 386d1eeaacae0ff4d96621b1e3f3b130, type: 3}
+  - {fileID: 21300000, guid: 3740ae9bf61423549bbf1323511f8cfc, type: 3}
+  - {fileID: 21300000, guid: 683bd2dc06a1f1141aed18275133a2d2, type: 3}
   - {fileID: 21300000, guid: 4e5bf4ffdd53dae44b5fcd8f117cd928, type: 3}
   m_PackedSpriteNamesToIndex:
   - Touch_Ripple
+  - Btn_Dash
   - Touch_Halo
-  - Touch_Strike
+  - Btn_Left
+  - Btn_Pause
   - Touch_Disc
   - Touch_CooldownRing
-  - Touch_Chevron
-  - Touch_Dash
-  - Touch_Jump
+  - Btn_Jump
+  - Btn_Right
+  - Btn_Strike
   - Touch_Rim
   m_RenderDataMap: {}
   m_Tag: Atlas_UI_Touch
